@@ -5,8 +5,8 @@ AmigaOS (1994–1996, source: https://github.com/rummeyer/amiga-RO). This is a
 **rewrite, not a port**: RO's 10,500 lines of SAS/C are wired to MUI (≈1,400
 MUI references), dos.library, ARexx, XPK and ARCHandler, none of which exist on
 macOS. What carries over is the *design*: two directory panes, a source/target
-model, a bank of freely programmable buttons, filetype actions, hotdirs and a
-plain-text config.
+model, a bank of freely programmable buttons, filetype actions and hotdirs.
+The config becomes JSON instead of RO's line format.
 
 Reference material from the original is in [`reference/`](reference/):
 
@@ -34,8 +34,8 @@ like RO:
   (by name pattern and/or magic bytes), falling back to the macOS default app.
 - **Drive buttons / hotdirs** for fast access, a **path history** (Buffers),
   a **Volumes** list.
-- Configured in a **plain-text file** close to `RO.prefs`, editable by hand
-  and later through a settings window.
+- Configured in a **JSON file** (`config.json`) with the same content as
+  `RO.prefs`, editable by hand and later through a settings window.
 
 ### Not goals (v1)
 
@@ -73,7 +73,7 @@ like RO:
 | Progress window, close = abort, iconify = background | Progress sheet with Cancel; "Continue in background" moves it to a small activity indicator |
 | AppIcon (drop files on the icon) | Dock icon drop → filetype action (`application(_:open:)`) |
 | Locale catalogs (en/de/fr/sv) | String Catalog (`Localizable.xcstrings`), English + German first |
-| `RO.prefs` in `S:` / `ENV:` | `~/Library/Application Support/macOS-RO/RO.prefs` (created from defaults on first run) |
+| `RO.prefs` in `S:` / `ENV:` | `~/Library/Application Support/macOS-RO/config.json` (created from defaults on first run) |
 
 ---
 
@@ -86,7 +86,7 @@ macOS-RO/
 │   ├── Views/             PaneView, InfoBar, PathField, DriveBar, ButtonBank, StatusBar, OutputView, ProgressSheet
 │   └── Platform/          QuickLook, Trash, NSWorkspace, global hotkeys, dock drop
 └── ROCore/                Swift package, no UI, unit-tested with `swift test`
-    ├── Config/            RO.prefs tokenizer + parser + writer, defaults
+    ├── Config/            Codable config types, load/save JSON, defaults, validation
     ├── Model/             Entry, Pane (path, entries, selection, sort), Workspace (two panes, active side)
     ├── FileTypes/         pattern (Amiga `#?` and shell globs) + magic-byte matcher
     ├── Commands/          placeholder expansion (%f %F %n %N %p %P %t %T %s %S %d %D %r %R, &b &c &C &d &r &R &w)
@@ -113,70 +113,104 @@ Key decisions:
   works; working directory from `&c`/`&C`; output captured to the output view.
   Placeholders are **shell-quoted** in the quoted variants (`%f`), raw in the
   unquoted ones (`%F`) — exactly RO's semantics.
-- **Config format:** keep RO's line format (`KEYWORD args…`, `;` comments,
-  quoted strings) so `RO.prefs` stays readable and the old file is a guide.
-  Unknown/Amiga-only keywords are ignored with a warning, not an error.
+- **Config format: JSON**, read and written with `Codable`
+  (`JSONEncoder` with `.prettyPrinted, .sortedKeys` so hand edits and diffs
+  stay readable). Every field is optional with a default, so a config that
+  lacks a newer field still loads; unknown keys are ignored. Invalid JSON →
+  the app keeps the last good config and shows the error with line/column.
 
 ---
 
-## 4. Config (RO.prefs for macOS)
+## 4. Config (`config.json`)
 
-Same keywords; macOS defaults. Example of what the shipped default becomes:
+The content of `RO.prefs` (see `reference/RO.prefs.default`), as JSON. Path:
+`~/Library/Application Support/macOS-RO/config.json`, written from the
+built-in defaults on first launch. Shortened example of the default:
 
+```json
+{
+  "version": 1,
+  "general": {
+    "quitVerify": true,
+    "history": 50,
+    "showHidden": false,
+    "output": "auto",
+    "completed": "flash",
+    "driveButtons": "normal"
+  },
+  "copy": { "keepDates": true, "keepAttributes": true, "verify": false, "checkFit": true, "overwrite": "verify" },
+  "delete": { "toTrash": true, "verify": true },
+  "panes": {
+    "left":  { "load": "~",           "page": "directory", "first": "dirs", "sort": "name", "order": "ascending", "columns": ["name", "size", "date", "time"] },
+    "right": { "load": "~/Downloads", "page": "directory", "first": "dirs", "sort": "name", "order": "ascending", "columns": ["name", "size", "date", "time"] }
+  },
+  "fileTypes": {
+    "text":    "open -t %f",
+    "binary":  "qlmanage -p %f >/dev/null 2>&1",
+    "default": "open %f",
+    "custom": [
+      { "pattern": "*",      "magic": "%PDF", "name": "PDF Document",   "action": "open -a Preview %f" },
+      { "pattern": "*.md",   "magic": "",     "name": "Markdown",       "action": "open -a 'Visual Studio Code' %f" },
+      { "pattern": "*.mod",  "magic": "",     "name": "Tracker Module", "action": "open -a OpenMPT %f" }
+    ]
+  },
+  "archiveTypes": [
+    { "pattern": "*.zip",    "name": "ZIP",    "list": "unzip -l %f", "extract": "ditto -x -k %f %T &C &R" },
+    { "pattern": "*.tar.gz", "name": "tar.gz", "list": "tar tzf %f",  "extract": "tar xzf %f -C %T &R" },
+    { "pattern": "*.lha",    "name": "LhA",    "list": "lha l %f",    "extract": "lha x %f &C &R" }
+  ],
+  "drives": [
+    { "label": "/",      "path": "/" },
+    { "label": "Home",   "path": "~" },
+    { "label": "Desk",   "path": "~/Desktop" },
+    { "label": "Down",   "path": "~/Downloads" },
+    { "label": "Docs",   "path": "~/Documents" },
+    { "label": "Apps",   "path": "/Applications" },
+    { "label": "Vol",    "path": "/Volumes" },
+    { "label": "iCloud", "path": "~/Library/Mobile Documents/com~apple~CloudDocs" }
+  ],
+  "hotDirs": ["~/Work"],
+  "buffers": [],
+  "menu": [ { "label": "Terminal here", "command": "open -a Terminal %P" } ],
+  "hotKeys": [ { "key": "cmd+shift+t", "command": "open -a Terminal %P" } ],
+  "banks": [
+    [
+      { "label": "Read",    "command": "open -t %f" },
+      { "label": "Run",     "command": "open %f" },
+      { "label": "_Delete", "function": "delete" },
+      { "label": "_Move",   "function": "move" },
+      { "label": "_Copy",   "function": "copy" },
+      { "label": "_Bytes",  "function": "bytes" },
+      { "label": "All",     "function": "all" },
+      { "label": "Arc",     "command": "zip -r %R %n &c &r" },
+      { "label": "View",    "function": "quicklook" },
+      { "label": "_Edit",   "command": "open -t %f" },
+      { "label": "Term",    "command": "open -a Terminal %P" }
+    ]
+  ]
+}
 ```
-; Filetypes
-FILETYPE    ASCII      "open -t %f"
-FILETYPE    BINARY     "qlmanage -p %f >/dev/null 2>&1"
-FILETYPE    DEFAULT    "open %f"
 
-; CUSTOMTYPE  pattern    magic           description         action
-CUSTOMTYPE  "#?"       "%PDF"          "PDF Document"      "open -a Preview %f"
-CUSTOMTYPE  "#?.md"    ""              "Markdown"          "open -a 'Visual Studio Code' %f"
-CUSTOMTYPE  "#?.mod"   ""              "Tracker Module"    "open -a OpenMPT %f"
+Rules:
 
-; ARCHIVETYPE pattern  magic  description  list-command  extract-command
-ARCHIVETYPE "#?.zip"   ""     "ZIP"        "unzip -l %f" "ditto -x -k %f %T &C &R"
-ARCHIVETYPE "#?.tar.gz" ""    "tar.gz"     "tar tzf %f"  "tar xzf %f -C %T &R"
-ARCHIVETYPE "#?.lha"   ""     "LhA"        "lha l %f"    "lha x %f &C &R"
-
-VARIABLE  DELVERIFY     "ON"
-VARIABLE  DELTRASH      "ON"          ; new: Delete moves to Trash
-VARIABLE  OVERWRITE     "VERIFY"      ; ALWAYS | NEVER | OLDER | VERIFY
-VARIABLE  SORTLEFT      "Name"        ; Name | Size | Date | Type
-VARIABLE  FIRSTLEFT     "Dirs"        ; Dirs | Files | Mixed
-VARIABLE  FORMATLEFT    "NSDT"        ; columns: N name, S size, P permissions, D date, T time, C comment/tags
-VARIABLE  HISTORY       "50"
-VARIABLE  SHOWHIDDEN    "OFF"         ; new
-VARIABLE  OUTPUT        "AUTO"        ; ON | OFF | AUTO (show output only if the command printed something)
-
-DRIVE   1  "/"      "/"
-DRIVE   2  "Home"   "~"
-DRIVE   3  "Desk"   "~/Desktop"
-DRIVE   4  "Down"   "~/Downloads"
-DRIVE   5  "Docs"   "~/Documents"
-DRIVE   6  "Apps"   "/Applications"
-DRIVE   7  "Vol"    "/Volumes"
-DRIVE   8  "iCloud" "~/Library/Mobile Documents/com~apple~CloudDocs"
-
-HOTDIR  1  "~/Work"
-
-BUTTON  1  COMMAND   "Read"     "open -t %f"
-BUTTON  2  COMMAND   "Run"      "open %f"
-BUTTON  3  FUNCTION  "_Delete"  DELETE
-BUTTON  4  FUNCTION  "_Move"    MOVE
-BUTTON  5  FUNCTION  "_Copy"    COPY
-BUTTON  6  FUNCTION  "_Bytes"   BYTES
-BUTTON  7  FUNCTION  "All"      ALL
-BUTTON  8  COMMAND   "Arc"      "zip -r %R %n &c &r"
-BUTTON  9  FUNCTION  "View"     QUICKLOOK  ; new
-BUTTON 10  COMMAND   "_Edit"    "open -t %f"
-BUTTON 11  COMMAND   "Term"     "open -a Terminal %P"
-...
-```
-
-Pattern syntax: accept Amiga patterns (`#?`, `?`, `(a|b)`, `~`) *and* plain
-shell globs (`*.zip`), so old configs read naturally. Magic: as in RO, ASCII
-with `?` wildcards or `$` + hex (`$424D`).
+- **Buttons:** `banks` is a list of banks, each a list of up to 24 buttons
+  (3 × 8, filled row by row). A button has `label` and either `function`
+  (internal, §5) or `command` (shell, with placeholders); `null` = empty slot.
+  `_` in the label marks the shortcut letter, as in RO.
+- **Placeholders** in commands keep RO's syntax (`%f %F %n %N %p %P %t %T
+  %s %S %d %D %r %R`, `&b &c &C &d &r &R &w`, `%%`, `&&`), so the manual in
+  `reference/` stays valid.
+- **Patterns:** shell globs (`*.zip`, `*.{jpg,png}`); Amiga patterns
+  (`#?`, `(a|b)`) are accepted too. **Magic:** ASCII with `?` wildcards, or
+  `$` + hex (`$424D`), as in RO.
+- **Enums** are lowercase strings (`"overwrite": "always" | "never" | "older" | "verify"`).
+- `RO.prefs` variables without a macOS meaning (`FLUSHMEMORY`, `CREATEICONS`,
+  `CLOCKPRI`, `COPYBUF`, `MIDDLEMOUSE`, `TEMPDIR`, …) are dropped.
+- A JSON Schema (`config.schema.json`, generated from the types or written by
+  hand) ships with the app, so editors like VS Code validate and complete the
+  file (`"$schema"` key at the top).
+- Optional later: a one-time importer for an old `RO.prefs` (buttons, drives,
+  hotdirs, filetypes) – nice to have, not needed.
 
 ---
 
@@ -244,12 +278,12 @@ highlighted, ⇥ switches active pane (RO used the backtick key). Sorting
 *Done when:* you can navigate the whole disk in both panes with the keyboard.
 
 **M2 – Config + buttons + drives**
-`ROCore/Config`: tokenizer, parser for `VARIABLE`, `BUTTON`, `DRIVE`,
-`HOTDIR`, `FILETYPE`, `CUSTOMTYPE`, `ARCHIVETYPE`, `MENU`, `BUFFER`,
-`HOTKEY` (parse only). Default config written on first launch. Drive bar,
+`ROCore/Config`: `Codable` types for the whole `config.json` (§4),
+defaults, load/save, tests for: missing fields → defaults, unknown keys
+ignored, invalid JSON → readable error, round trip load → save → load. Default config written on first launch. Drive bar,
 button grid with banks, underscore shortcuts, status bar (clock, bank).
 Buttons with `FUNCTION` call stubs that log.
-*Done when:* editing `RO.prefs` and pressing "Reload config" changes buttons
+*Done when:* editing `config.json` and pressing "Reload config" changes buttons
 and drives.
 
 **M3 – File operations**
@@ -275,7 +309,7 @@ history), Volumes page (live), hotdirs (⌘1…⌘0), user menu.
 *Done when:* every "keep"/"adapt" row in §5 is implemented.
 
 **M6 – Settings window + polish**
-Settings window writing `RO.prefs` (buttons editor with drag-to-reorder,
+Settings window writing `config.json` (buttons editor with drag-to-reorder,
 filetypes, drives, variables), German localisation, app icon, dock-drop,
 "Open with macOS-RO" for folders, signing + notarization script, README with
 screenshots.

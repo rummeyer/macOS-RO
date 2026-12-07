@@ -6,6 +6,7 @@
   manual, AmigaGuide markup) and `reference/RO.prefs.default`. Original source:
   https://github.com/rummeyer/amiga-RO (C, MUI) – for semantics only, do not
   port code line by line.
+- Config is JSON (`config.json`, Codable, PLAN.md §4) – not RO's line format.
 - Swift 6, SwiftUI, macOS 14+. Logic in the `ROCore` package with unit tests;
   the app target only displays and wires input.
 - Before each commit: `cd ROCore && swift test` passes and the app builds
