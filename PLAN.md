@@ -66,14 +66,14 @@ like RO:
 | User menus (MENU) | A "User" menu in the menu bar |
 | Datatypes / MultiView | Quick Look (`QLPreviewPanel`, space bar), `NSWorkspace.open` |
 | Shell commands, `Run`, `Execute`, output in `CON:` window | `Process` with `/bin/zsh -lc`; output in an output sheet/console window (`OUTPUT` variable → on/off/auto) |
-| Filenote (comment) | Finder comment (`kMDItemFinderComment` via AppleScript or `xattr com.apple.metadata:kMDItemFinderComment`) – or Finder tags |
+| Filenote (comment) | **Finder tags** (`URLResourceValues.tagNames`): visible in Finder, Spotlight and Files on iPhone; a "Tags" column in the panes |
 | Protection bits `rwed` / `hsparwed` | POSIX permissions + the "locked" flag (`URLResourceValues.isUserImmutable`) |
 | Delete | **Move to Trash** by default (`FileManager.trashItem`); real delete only with a config switch / ⌥ |
 | Copy with `COPYDATE`/`COPYFLAGS`/`COPYNOTE` | `copyfile(3)` with `COPYFILE_ALL` (+ `COPYFILE_CLONE` on APFS) keeps dates, permissions, xattrs, tags |
 | Progress window, close = abort, iconify = background | Progress sheet with Cancel; "Continue in background" moves it to a small activity indicator |
 | AppIcon (drop files on the icon) | Dock icon drop → filetype action (`application(_:open:)`) |
 | Locale catalogs (en/de/fr/sv) | String Catalog (`Localizable.xcstrings`), English + German first |
-| `RO.prefs` in `S:` / `ENV:` | `~/Library/Application Support/macOS-RO/config.json` (created from defaults on first run) |
+| `RO.prefs` in `S:` / `ENV:` | `~/Library/Application Support/RO/config.json` (created from defaults on first run) |
 
 ---
 
@@ -81,7 +81,7 @@ like RO:
 
 ```
 macOS-RO/
-├── ROApp/                 Xcode app target (SwiftUI, macOS 14+)
+├── RO/                    Xcode app target "RO" (SwiftUI, macOS 26+)
 │   ├── ROApp.swift        @main, window, menus, commands
 │   ├── Views/             PaneView, InfoBar, PathField, DriveBar, ButtonBank, StatusBar, OutputView, ProgressSheet
 │   └── Platform/          QuickLook, Trash, NSWorkspace, global hotkeys, dock drop
@@ -100,8 +100,18 @@ without a UI. The app only displays and wires input to it.
 
 Key decisions:
 
-- **Swift 6, SwiftUI, macOS 14 (Sonoma) minimum.** `Table`, `@Observable`,
-  structured concurrency for file operations.
+- **App name "RO"** (dock, menu bar, bundle ID `com.rummeyer.RO`); the
+  repository stays `macOS-RO`.
+- **Swift 6, SwiftUI, macOS 26 (Tahoe) minimum, Xcode 26.** Newest SwiftUI
+  only (`Table`, `@Observable`, the Liquid Glass design), no availability
+  checks for older systems. Structured concurrency for file operations.
+- **Look:** the standard macOS 26 look (light/dark) with RO's layout. A
+  **retro theme** (Amiga grey/blue, white/black/orange pens, a Topaz-style
+  pixel font) can be switched on in the settings (`general.theme`); built in
+  M6. Views take colours and fonts from a `Theme` value, never hard-coded,
+  so the retro theme needs no second set of views. The original Topaz font
+  belongs to the Amiga ROMs: use a freely licensed look-alike and check its
+  licence before bundling it.
 - **Model:** `@Observable final class Pane { url, entries, selection, sort, page }`,
   `@Observable final class Workspace { left, right, active }`. Directory loads
   via `FileManager.contentsOfDirectory(at:includingPropertiesForKeys:)` with the
@@ -124,7 +134,7 @@ Key decisions:
 ## 4. Config (`config.json`)
 
 The content of `RO.prefs` (see `reference/RO.prefs.default`), as JSON. Path:
-`~/Library/Application Support/macOS-RO/config.json`, written from the
+`~/Library/Application Support/RO/config.json`, written from the
 built-in defaults on first launch. Shortened example of the default:
 
 ```json
@@ -136,13 +146,14 @@ built-in defaults on first launch. Shortened example of the default:
     "showHidden": false,
     "output": "auto",
     "completed": "flash",
-    "driveButtons": "normal"
+    "driveButtons": "normal",
+    "theme": "modern"
   },
   "copy": { "keepDates": true, "keepAttributes": true, "verify": false, "checkFit": true, "overwrite": "verify" },
   "delete": { "toTrash": true, "verify": true },
   "panes": {
-    "left":  { "load": "~",           "page": "directory", "first": "dirs", "sort": "name", "order": "ascending", "columns": ["name", "size", "date", "time"] },
-    "right": { "load": "~/Downloads", "page": "directory", "first": "dirs", "sort": "name", "order": "ascending", "columns": ["name", "size", "date", "time"] }
+    "left":  { "load": "~",           "page": "directory", "first": "dirs", "sort": "name", "order": "ascending", "columns": ["name", "size", "date", "time", "tags"] },
+    "right": { "load": "~/Downloads", "page": "directory", "first": "dirs", "sort": "name", "order": "ascending", "columns": ["name", "size", "date", "time", "tags"] }
   },
   "fileTypes": {
     "text":    "open -t %f",
@@ -234,7 +245,7 @@ Internal functions from RO (see `reference/RO.guide.english.txt`, nodes
 | DUP | keep | Duplicate in place ("name copy") |
 | MAKEDIR (+ load) | keep | New folder, optionally enter it |
 | TOUCH / SETDATE | keep | Set modification date / create empty file |
-| NOTE (Comment) | adapt | Finder comment, or Finder tags (decide, §8) |
+| NOTE (Comment) | adapt → TAGS | Edit Finder tags of the selection (add/remove, with the system's tag colours); `note` is accepted as an alias in the config |
 | PROTECT | adapt | POSIX permissions + locked flag |
 | INFO | adapt | Show info sheet (size, dates, kind, permissions, UTI) or open Finder's Get Info |
 | DISK | adapt | Volume info: name, format, capacity, free |
@@ -264,7 +275,7 @@ Each milestone ends with something runnable. Write `ROCore` tests first where
 logic is involved.
 
 **M0 – Skeleton (½ day)**
-Xcode project `macOS-RO` (app, macOS 14) + local Swift package `ROCore`
+Xcode project `RO` (app, macOS 26) + local Swift package `ROCore`
 (library + test target). App opens one window with two empty panes.
 `swift test` in `ROCore/` runs. CI: GitHub Actions `macos-latest` running
 `swift test` and `xcodebuild build`.
@@ -304,14 +315,14 @@ multi-selection.
 
 **M5 – The rest of the functions + pages**
 Selection functions (ALL, NONE, TOGGLE, BYNAME, UPDATE), BYTES, FIT, INFO,
-DISK, PROTECT, NOTE, SETDATE, CHANGE, LCOPY, LSWAP, LFOLD; Buffers page (path
+DISK, PROTECT, TAGS, SETDATE, CHANGE, LCOPY, LSWAP, LFOLD; Buffers page (path
 history), Volumes page (live), hotdirs (⌘1…⌘0), user menu.
 *Done when:* every "keep"/"adapt" row in §5 is implemented.
 
 **M6 – Settings window + polish**
 Settings window writing `config.json` (buttons editor with drag-to-reorder,
-filetypes, drives, variables), German localisation, app icon, dock-drop,
-"Open with macOS-RO" for folders, signing + notarization script, README with
+filetypes, drives, variables), retro theme, German localisation, app icon,
+dock-drop, "Open with RO" for folders, signing + notarization script, README with
 screenshots.
 
 **Later:** global hotkeys, AppleScript/App Intents (replacement for the ARexx
@@ -333,25 +344,26 @@ tabs per pane, FTP/SFTP via `rclone`?, archive browsing as folders.
 
 ---
 
-## 8. Open questions (decide on the Mac)
+## 8. Decisions (07.12.2026)
 
-1. **Name** of the app: "RO", "macOS-RO", something new?
-2. **Look:** modern macOS look with RO's layout — or a retro skin (Amiga
-   grey/blue, Topaz-like font) as an option?
-3. **NOTE:** Finder comments (closest to Amiga filenotes) or Finder tags (more
-   useful on macOS)?
-4. **Licence:** private for now; MIT like the original, or something else if
-   it is ever sold?
-5. **Minimum macOS:** 14 is assumed; 15 would allow newer SwiftUI APIs.
+| Question | Decision |
+|---|---|
+| App name | **RO** (bundle ID `com.rummeyer.RO`); repository stays `macOS-RO` |
+| Look | **Modern macOS look**, **retro Amiga theme** as an option in the settings (M6) |
+| Filenotes (NOTE) | **Finder tags**, function `TAGS` (alias `NOTE`), "Tags" column |
+| Minimum macOS | **macOS 26 Tahoe**, Xcode 26 |
+| Licence | **None for now**: private repository, all rights reserved; decide when publishing or selling |
 
 ---
 
 ## 9. Getting started on the Mac
 
-1. Install Xcode 16 or newer (App Store), then `xcode-select --install`.
+1. Install Xcode 26 or newer (App Store), then `xcode-select --install`.
+   The Mac needs macOS 26 Tahoe.
 2. `git clone git@github.com:rummeyer/macOS-RO.git && cd macOS-RO`
 3. Start with **M0**: in Xcode *File › New › Project › macOS › App*
-   (SwiftUI, Swift, no tests, no Core Data), name `macOS-RO`, save into the
+   (SwiftUI, Swift, no tests, no Core Data), product name `RO`, organisation
+   identifier `com.rummeyer`, save into the
    repo root; then *File › New › Package* `ROCore` into the repo and add it to
    the app target (*Frameworks, Libraries…* → `ROCore`).
    Or let Claude Code do it: open the folder in Claude Code on the Mac and say
