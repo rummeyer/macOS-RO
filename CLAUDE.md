@@ -1,0 +1,18 @@
+# macOS-RO – notes for Claude Code
+
+- The plan is in `PLAN.md`; work milestone by milestone (M0 first). Tick off
+  what is done in PLAN.md (add "✅" to the milestone heading) in the same commit.
+- Reference for behaviour: `reference/RO.guide.english.txt` (the original
+  manual, AmigaGuide markup) and `reference/RO.prefs.default`. Original source:
+  https://github.com/rummeyer/amiga-RO (C, MUI) – for semantics only, do not
+  port code line by line.
+- Swift 6, SwiftUI, macOS 14+. Logic in the `ROCore` package with unit tests;
+  the app target only displays and wires input.
+- Before each commit: `cd ROCore && swift test` passes and the app builds
+  (`xcodebuild -scheme macOS-RO build`).
+- Commit and push finished, tested work without asking; no releases unless
+  asked. Never commit secrets or personal data.
+- File operations are destructive: test with temporary directories only,
+  never against the user's real folders. Delete goes to the Trash by default.
+- The user writes German (often with autocorrect typos); answer in German.
+  Code, comments, commits and docs in English.
