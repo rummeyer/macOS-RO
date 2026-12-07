@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+:root{--bg:#e9e9ee;--win:#f6f6f8;--pane:#fff;--line:#e3e3e8;--text:#1d1d1f;--dim:#8a8a90;--accent:#0a84ff;--sel:#d6e7ff;--selact:#0a84ff;--btn:#ffffffcc;--glass:rgba(255,255,255,.62);--font:-apple-system,"SF Pro Text","Inter","Helvetica Neue",Arial,sans-serif;--mono:"SF Mono",Menlo,"DejaVu Sans Mono",monospace;--r:10px}
+*{box-sizing:border-box}
+body{margin:0;padding:44px;background:radial-gradient(1200px 700px at 20% 10%,#a9c8ff 0,#c9b8ff 35%,#f3c6d9 70%,#ffd9b0 100%);font-family:var(--font);color:var(--text);font-size:13px}
+.win{width:1180px;margin:auto;background:var(--win);border-radius:22px;box-shadow:0 30px 80px rgba(40,30,90,.35),0 0 0 .5px rgba(0,0,0,.18);overflow:hidden}
+.title{height:52px;display:flex;align-items:center;padding:0 18px;gap:14px;background:var(--glass);backdrop-filter:blur(30px);border-bottom:1px solid var(--line)}
+.lights{display:flex;gap:8px}.lights i{width:12px;height:12px;border-radius:50%;display:block}
+.lights i:nth-child(1){background:#ff5f57}.lights i:nth-child(2){background:#febc2e}.lights i:nth-child(3){background:#28c840}
+.title .name{font-weight:600;font-size:13px;margin-left:6px}
+.tb{margin-left:auto;display:flex;gap:8px}
+.pill{background:var(--btn);border-radius:999px;padding:6px 12px;box-shadow:0 0 0 .5px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.06);font-size:12px;color:#333}
+.panes{display:grid;grid-template-columns:1fr 6px 1fr;gap:0;padding:12px 12px 0}
+.pane{background:var(--pane);border-radius:14px;box-shadow:0 0 0 .5px rgba(0,0,0,.12);overflow:hidden;display:flex;flex-direction:column}
+.split{width:6px}
+.seg{display:flex;margin:10px auto 8px;background:#ececf0;border-radius:9px;padding:2px;width:max-content}
+.seg span{padding:4px 16px;border-radius:7px;font-size:12px;color:#444}
+.seg span.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.15);font-weight:600;color:#111}
+.info{margin:0 10px 8px;padding:6px 10px;border-radius:8px;background:#f2f2f5;font-size:12px;color:#555;display:flex;justify-content:space-between}
+.pane.active .info{background:linear-gradient(90deg,#0a84ff,#5e5ce6);color:#fff}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{font-weight:500;color:var(--dim);text-align:left;padding:4px 10px;border-bottom:1px solid var(--line);font-size:11.5px}
+td{padding:4px 10px;white-space:nowrap}
+tr:nth-child(even) td{background:#fafafc}
+td.n{display:flex;align-items:center;gap:7px}
+.ic{width:16px;height:13px;border-radius:3px;display:inline-block}
+.fd{background:linear-gradient(#5ac8fa,#1e90ff);border-radius:2px 4px 3px 3px}
+.fl{width:12px;height:15px;background:#fff;border:1px solid #c8c8d0;border-radius:2px}
+.pdf{background:#ff3b30;border:0}.img{background:linear-gradient(#ffcc00,#ff9500);border:0}.zip{background:#8e8e93;border:0}.app{background:linear-gradient(#64d2ff,#5e5ce6);border-radius:4px;border:0;width:15px;height:15px}
+td.s,th.s{text-align:right;color:#555;font-variant-numeric:tabular-nums}
+td.d{color:#666;font-variant-numeric:tabular-nums}
+tr.sel td{background:var(--selact)!important;color:#fff}
+tr.sel td.s,tr.sel td.d{color:#e8f1ff}
+.tag{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:2px;vertical-align:middle}
+.t-r{background:#ff453a}.t-o{background:#ff9f0a}.t-g{background:#30d158}.t-b{background:#0a84ff}.t-p{background:#bf5af2}
+.rows{flex:1;height:318px;overflow:hidden}
+.path{margin:8px 10px 10px;border-radius:8px;box-shadow:inset 0 0 0 1px #d8d8de;padding:6px 10px;font-family:var(--mono);font-size:12px;color:#333;background:#fbfbfd}
+.drives{display:grid;grid-template-columns:repeat(16,1fr);gap:6px;padding:10px 12px 0}
+.drives span{background:var(--btn);text-align:center;padding:5px 0;border-radius:8px;font-size:11.5px;box-shadow:0 0 0 .5px rgba(0,0,0,.12),0 1px 1px rgba(0,0,0,.05)}
+.bank{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;padding:10px 12px 0}
+.bank span{background:var(--glass);backdrop-filter:blur(20px);text-align:center;padding:8px 0;border-radius:10px;font-size:12.5px;box-shadow:0 0 0 .5px rgba(0,0,0,.14),0 1px 2px rgba(0,0,0,.06)}
+.bank span u{text-decoration-thickness:1.5px;text-underline-offset:2px}
+.bank span.f{color:#0a63c9}
+.status{display:flex;justify-content:space-between;align-items:center;margin:10px 12px 12px;padding:7px 12px;background:#efeff3;border-radius:10px;font-size:12px;color:#555}
+.dots{display:flex;gap:5px}.dots i{width:7px;height:7px;border-radius:50%;background:#c5c5cc;display:block}.dots i.on{background:#0a84ff}
+
+/* retro */
+body.retro{background:#0055aa;padding:44px}
+.retro .win{border-radius:0;background:#aaaaaa;box-shadow:6px 6px 0 #000;font-family:"Topaz","DejaVu Sans Mono",monospace}
+.retro *{font-family:"DejaVu Sans Mono",monospace!important;letter-spacing:-.2px}
+.retro .title{background:#fff;border-bottom:2px solid #000;height:30px;backdrop-filter:none}
+.retro .lights{display:none}
+.retro .title .name{color:#0055aa;font-weight:700}
+.retro .pill{border-radius:0;background:#aaa;box-shadow:inset 1px 1px 0 #fff,inset -1px -1px 0 #000;color:#000}
+.retro .pane{border-radius:0;background:#aaa;box-shadow:inset 1px 1px 0 #fff,inset -1px -1px 0 #000}
+.retro .seg{background:transparent;border-radius:0;gap:2px}
+.retro .seg span{border-radius:0;background:#aaa;box-shadow:inset 1px 1px 0 #fff,inset -1px -1px 0 #000;color:#000}
+.retro .seg span.on{background:#aaa;box-shadow:inset -1px -1px 0 #fff,inset 1px 1px 0 #000;font-weight:400}
+.retro .info{white-space:nowrap;font-size:11px;border-radius:0;background:#aaa;color:#000;box-shadow:inset -1px -1px 0 #fff,inset 1px 1px 0 #000}
+.retro .pane.active .info{background:repeating-linear-gradient(45deg,#6688bb 0 2px,#aaa 2px 4px);color:#000;font-weight:700}
+.retro table{background:#aaa}
+.retro th{color:#000;border-bottom:1px solid #000}
+.retro tr:nth-child(even) td{background:#aaa}
+.retro td,.retro td.s,.retro td.d{color:#000}
+.retro tr.sel td{background:#0055aa!important;color:#fff}
+.retro tr.sel td.s,.retro tr.sel td.d{color:#fff}
+.retro .ic{display:none}
+.retro td.n .dir{color:#fff}
+.retro .path{border-radius:0;background:#aaa;box-shadow:inset -1px -1px 0 #fff,inset 1px 1px 0 #000;color:#000}
+.retro .drives span,.retro .bank span{border-radius:0;background:#aaa;backdrop-filter:none;box-shadow:inset 1px 1px 0 #fff,inset -1px -1px 0 #000;color:#000}
+.retro .bank span.f{color:#000}
+.retro .status{border-radius:0;background:#aaa;box-shadow:inset -1px -1px 0 #fff,inset 1px 1px 0 #000;color:#000}
+.retro .dots i{border-radius:0;background:#fff}.retro .dots i.on{background:#ff8800}
+.retro .tag{border-radius:0}
+</style></head><body>
+<div class="win">
+ <div class="title"><div class="lights"><i></i><i></i><i></i></div><div class="name">RO</div>
+  <div class="tb"><span class="pill">◀ ▶</span><span class="pill">⌕ Pattern</span><span class="pill">␣ Quick Look</span><span class="pill">⚙︎</span></div></div>
+ <div class="panes">
+  <div class="pane active">
+   <div class="seg"><span class="on">Directory</span><span>Buffers</span><span>Volumes</span></div>
+   <div class="info"><span>2 Dateien, 1 Ordner ausgewählt · 48,2 MB</span><span>Macintosh HD · 61 % belegt · 388 GB frei</span></div>
+   <div class="rows"><table>
+    <tr><th>Name</th><th class="s">Größe</th><th>Datum</th><th>Zeit</th><th>Tags</th></tr>
+    <tr><td class="n"><i class="ic fd"></i><span class="dir">Archiv</span></td><td class="s">Ordner</td><td class="d">02.12.26</td><td class="d">09:14</td><td></td></tr>
+    <tr class="sel"><td class="n"><i class="ic fd"></i><span class="dir">Projekte</span></td><td class="s">Ordner</td><td class="d">07.12.26</td><td class="d">18:02</td><td><i class="tag t-b"></i></td></tr>
+    <tr><td class="n"><i class="ic fd"></i><span class="dir">Rechnungen 2026</span></td><td class="s">Ordner</td><td class="d">01.12.26</td><td class="d">07:00</td><td><i class="tag t-g"></i></td></tr>
+    <tr><td class="n"><i class="ic fd"></i><span class="dir">Screenshots</span></td><td class="s">Ordner</td><td class="d">06.12.26</td><td class="d">21:37</td><td></td></tr>
+    <tr class="sel"><td class="n"><i class="ic fl pdf"></i>Angebot_Muster_GmbH.pdf</td><td class="s">412 KB</td><td class="d">05.12.26</td><td class="d">14:25</td><td><i class="tag t-r"></i><i class="tag t-o"></i></td></tr>
+    <tr><td class="n"><i class="ic fl"></i>Notizen.md</td><td class="s">6 KB</td><td class="d">07.12.26</td><td class="d">11:48</td><td></td></tr>
+    <tr class="sel"><td class="n"><i class="ic fl zip"></i>Backup_Dezember.zip</td><td class="s">47,8 MB</td><td class="d">07.12.26</td><td class="d">03:00</td><td></td></tr>
+    <tr><td class="n"><i class="ic fl img"></i>Logo.png</td><td class="s">88 KB</td><td class="d">28.11.26</td><td class="d">16:10</td><td><i class="tag t-p"></i></td></tr>
+    <tr><td class="n"><i class="ic fl"></i>Reiseplan.txt</td><td class="s">2 KB</td><td class="d">03.12.26</td><td class="d">08:31</td><td></td></tr>
+    <tr><td class="n"><i class="ic fl pdf"></i>Vertrag_2027.pdf</td><td class="s">1,2 MB</td><td class="d">30.11.26</td><td class="d">10:02</td><td><i class="tag t-r"></i></td></tr>
+    <tr><td class="n"><i class="ic fl img"></i>Whiteboard.heic</td><td class="s">2,4 MB</td><td class="d">04.12.26</td><td class="d">15:44</td><td></td></tr>
+    <tr><td class="n"><i class="ic fl"></i>todo.txt</td><td class="s">1 KB</td><td class="d">07.12.26</td><td class="d">17:20</td><td><i class="tag t-o"></i></td></tr>
+   </table></div>
+   <div class="path">~/Documents/</div>
+  </div>
+  <div class="split"></div>
+  <div class="pane">
+   <div class="seg"><span class="on">Directory</span><span>Buffers</span><span>Volumes</span></div>
+   <div class="info"><span>Backup SSD · 34 % belegt · 1,3 TB frei</span><span>14 Einträge</span></div>
+   <div class="rows"><table>
+    <tr><th>Name</th><th class="s">Größe</th><th>Datum</th><th>Zeit</th><th>Tags</th></tr>
+    <tr><td class="n"><i class="ic fd"></i><span class="dir">2024</span></td><td class="s">Ordner</td><td class="d">31.12.24</td><td class="d">23:10</td><td></td></tr>
+    <tr><td class="n"><i class="ic fd"></i><span class="dir">2025</span></td><td class="s">Ordner</td><td class="d">31.12.25</td><td class="d">22:58</td><td></td></tr>
+    <tr><td class="n"><i class="ic fd"></i><span class="dir">2026</span></td><td class="s">Ordner</td><td class="d">07.12.26</td><td class="d">03:00</td><td><i class="tag t-g"></i></td></tr>
+    <tr><td class="n"><i class="ic fd"></i><span class="dir">Fotos</span></td><td class="s">Ordner</td><td class="d">19.11.26</td><td class="d">12:00</td><td></td></tr>
+    <tr><td class="n"><i class="ic fd"></i><span class="dir">Amiga</span></td><td class="s">Ordner</td><td class="d">24.11.95</td><td class="d">00:49</td><td><i class="tag t-p"></i></td></tr>
+    <tr><td class="n"><i class="ic app"></i>DeliTracker.app</td><td class="s">3,1 MB</td><td class="d">14.04.96</td><td class="d">10:00</td><td></td></tr>
+    <tr><td class="n"><i class="ic fl"></i>mod.space_debris</td><td class="s">213 KB</td><td class="d">12.03.91</td><td class="d">20:15</td><td></td></tr>
+    <tr><td class="n"><i class="ic fl zip"></i>RO_v127.lha</td><td class="s">184 KB</td><td class="d">14.04.96</td><td class="d">18:22</td><td></td></tr>
+    <tr><td class="n"><i class="ic fl zip"></i>Workbench31.zip</td><td class="s">2,8 MB</td><td class="d">02.01.26</td><td class="d">09:41</td><td></td></tr>
+    <tr><td class="n"><i class="ic fl"></i>README.txt</td><td class="s">3 KB</td><td class="d">01.12.26</td><td class="d">08:00</td><td></td></tr>
+   </table></div>
+   <div class="path">/Volumes/Backup SSD/</div>
+  </div>
+ </div>
+ <div class="drives">
+  <span>/</span><span>Home</span><span>Desk</span><span>Down</span><span>Docs</span><span>Apps</span><span>Vol</span><span>iCloud</span>
+  <span>/</span><span>Home</span><span>Desk</span><span>Down</span><span>Docs</span><span>Apps</span><span>Vol</span><span>iCloud</span>
+ </div>
+ <div class="bank">
+  <span>Read</span><span>Run</span><span class="f"><u>D</u>elete</span><span class="f"><u>M</u>ove</span><span class="f"><u>C</u>opy</span><span class="f"><u>B</u>ytes</span><span class="f">All</span><span>Arc</span>
+  <span class="f">View</span><span><u>E</u>dit</span><span class="f">Touch</span><span class="f">Move As</span><span class="f">Copy As</span><span class="f">Fit</span><span class="f">None</span><span class="f">ListArc</span>
+  <span class="f"><u>A</u>ction</span><span>Term</span><span class="f">MakeDir</span><span class="f"><u>R</u>ename</span><span class="f">Dup</span><span class="f">Refresh</span><span class="f"><u>P</u>attern</span><span class="f">UnArc</span>
+ </div>
+ <div class="status"><span>Montag, 7. Dezember 2026 · 18:42</span><div class="dots"><i class="on"></i><i></i><i></i><i></i><i></i></div><span>Bank 1 von 5 · Klick wechselt</span></div>
+</div>
+<script>if(location.hash==='#retro'){document.body.classList.add('retro');document.querySelector('.title .name').textContent='RO  —  © 2026 Rummeyer Consulting GmbH'}</script>
+</body></html>
