@@ -9,3 +9,7 @@ and milestones M0–M6. The original's default config, manual and screenshots
 are in [`reference/`](reference/).
 
 ![RO on the Amiga](reference/screenshot-main.png)
+
+---
+
+© 2026 Rummeyer Consulting GmbH. All rights reserved, see [LICENSE](LICENSE).
