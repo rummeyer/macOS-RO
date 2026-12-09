@@ -274,7 +274,7 @@ Internal functions from RO (see `reference/RO.guide.english.txt`, nodes
 Each milestone ends with something runnable. Write `ROCore` tests first where
 logic is involved.
 
-**M0 – Skeleton (½ day)**
+**M0 – Skeleton (½ day) ✅**
 Xcode project `RO` (app, macOS 26) + local Swift package `ROCore`
 (library + test target). App opens one window with two empty panes.
 `swift test` in `ROCore/` runs. CI: GitHub Actions `macos-latest` running
