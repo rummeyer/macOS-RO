@@ -1,5 +1,8 @@
-// Makes the app icon sizes from docs/icon-source.png:
-//   swift scripts/make-icon.swift docs/icon-source.png RO/Assets.xcassets/AppIcon.appiconset
+// Makes the app icon artwork from docs/icon-source.png:
+//   swift scripts/make-icon.swift docs/icon-source.png RO/AppIcon.icon/Assets/RO.png
+//
+// The icon is an Icon Composer file (RO/AppIcon.icon, the macOS 26 format,
+// which other docks such as MagicDock render too); this writes its one layer.
 //
 // macOS 26 masks app icons itself and shrinks icons that bring their own
 // shape into a grey frame. So the icon is full-bleed: the inside of the
@@ -44,7 +47,4 @@ func render(_ size: Int) -> Data {
     return NSBitmapImageRep(cgImage: c.makeImage()!).representation(using: .png, properties: [:])!
 }
 
-for (name, px) in [("16", 16), ("16@2x", 32), ("32", 32), ("32@2x", 64), ("128", 128), ("128@2x", 256),
-                   ("256", 256), ("256@2x", 512), ("512", 512), ("512@2x", 1024)] {
-    try! render(px).write(to: URL(fileURLWithPath: "\(args[2])/icon_\(name).png"))
-}
+try! render(1024).write(to: URL(fileURLWithPath: args[2]))
