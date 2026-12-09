@@ -32,6 +32,13 @@ struct Theme: Sendable {
     /// nil = follow the system (light/dark).
     var colorScheme: ColorScheme?
     var selectionBackground: Color?
+    /// MUI look: 3D bevels, register tabs, prop-gadget scrollbars (views/Retro.swift).
+    var bevels: Bool
+    /// The four Workbench pens, for AppKit drawing and bevels.
+    var backgroundPen: NSColor
+    var shinePen: NSColor
+    var shadowPen: NSColor
+    var textPen: NSColor
 
     static let modern = Theme(
         id: "modern",
@@ -60,13 +67,19 @@ struct Theme: Sendable {
         buttonVerticalPadding: 3,
         alternatingRows: true,
         colorScheme: nil,
-        selectionBackground: nil)
+        selectionBackground: nil,
+        bevels: false,
+        backgroundPen: .windowBackgroundColor,
+        shinePen: .separatorColor,
+        shadowPen: .separatorColor,
+        textPen: .labelColor)
 
     /// Amiga Workbench 2 look: grey, black, white and blue pens, square buttons.
     /// Uses the system monospaced font; a Topaz look-alike can be bundled once
     /// its licence is checked (PLAN.md §3).
     static let retro: Theme = {
-        let grey = Color(red: 0xAA / 255, green: 0xAA / 255, blue: 0xAA / 255)
+        let greyPen = NSColor(srgbRed: 0xAA / 255, green: 0xAA / 255, blue: 0xAA / 255, alpha: 1)
+        let grey = Color(nsColor: greyPen)
         let blue = Color(red: 0x66 / 255, green: 0x88 / 255, blue: 0xBB / 255)
         let mono = NSFont.monospacedSystemFont(ofSize: 12, weight: .regular)
         return Theme(
@@ -96,7 +109,12 @@ struct Theme: Sendable {
             buttonVerticalPadding: 2,
             alternatingRows: false,
             colorScheme: .light,
-            selectionBackground: blue)
+            selectionBackground: blue,
+            bevels: true,
+            backgroundPen: greyPen,
+            shinePen: .white,
+            shadowPen: .black,
+            textPen: .black)
     }()
 }
 

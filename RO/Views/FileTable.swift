@@ -14,7 +14,7 @@ struct FileTable: NSViewRepresentable {
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
-    func makeNSView(context: Context) -> NSScrollView {
+    func makeNSView(context: Context) -> ROScrollView {
         let table = ROTableView()
         table.side = pane.side
         table.model = model
@@ -36,21 +36,27 @@ struct FileTable: NSViewRepresentable {
         table.setDraggingSourceOperationMask([.copy, .move, .generic], forLocal: true)
         table.setDraggingSourceOperationMask([.copy, .move, .generic], forLocal: false)
         table.draggingDestinationFeedbackStyle = .regular
+        // As on the Amiga: dragging up or down selects entries; dragging
+        // sideways out of the list starts drag & drop.
+        table.verticalMotionCanBeginDrag = false
         context.coordinator.table = table
         context.coordinator.configureColumns(columns)
 
-        let scroll = NSScrollView()
+        let scroll = ROScrollView()
         scroll.documentView = table
-        scroll.hasVerticalScroller = true
-        scroll.autohidesScrollers = true
-        scroll.borderType = .noBorder
-        scroll.drawsBackground = false
+        context.coordinator.headerView = table.headerView
         return scroll
     }
 
-    func updateNSView(_ scroll: NSScrollView, context: Context) {
+    func updateNSView(_ scroll: ROScrollView, context: Context) {
         let c = context.coordinator
         c.parent = self
+        scroll.retro = theme.bevels
+        // MUI listviews have no column titles; sort with CHANGE.
+        if let table = c.table, (table.headerView == nil) != theme.bevels {
+            table.headerView = theme.bevels ? nil : c.headerView
+            scroll.tile()
+        }
         if c.columnIDs != columns { c.configureColumns(columns) }
         // Reading these registers the view for updates.
         let entries = pane.entries
@@ -65,10 +71,28 @@ struct FileTable: NSViewRepresentable {
         weak var table: ROTableView?
         var entries: [Entry] = []
         var columnIDs: [Column] = []
+        var headerView: NSTableHeaderView?
         private var theme: Theme?
         private var updatingSelection = false
 
         init(_ parent: FileTable) { self.parent = parent }
+
+        /// Date and time columns as wide as the longest date and time in the
+        /// user's format (12-hour clocks need "12:59 PM").
+        func fitDateColumns(_ theme: Theme) {
+            guard let table else { return }
+            let sample = DateComponents(calendar: .current, year: 2026, month: 12, day: 28, hour: 22, minute: 58).date ?? Date()
+            func width(_ text: String) -> CGFloat {
+                ceil((text as NSString).size(withAttributes: [.font: theme.listNSFont]).width) + 10
+            }
+            for col in table.tableColumns {
+                switch Column(rawValue: col.identifier.rawValue) {
+                case .date: col.width = max(col.minWidth, width(sample.formatted(date: .numeric, time: .omitted)))
+                case .time: col.width = max(col.minWidth, width(sample.formatted(date: .omitted, time: .shortened)))
+                default: break
+                }
+            }
+        }
 
         func configureColumns(_ ids: [Column]) {
             guard let table else { return }
@@ -91,6 +115,7 @@ struct FileTable: NSViewRepresentable {
                 }
                 table.addTableColumn(col)
             }
+            fitDateColumns(parent.theme)
         }
 
         func apply(entries new: [Entry], selection: Set<Entry.ID>, sort: SortSpec, theme: Theme) {
@@ -104,6 +129,7 @@ struct FileTable: NSViewRepresentable {
                 table.usesAlternatingRowBackgroundColors = theme.alternatingRows
                 table.gridStyleMask = []
                 table.style = theme.id == "retro" ? .plain : .inset
+                if themeChanged { fitDateColumns(theme) }
                 table.reloadData()
                 if dirChanged { table.scrollRowToVisible(0) }
             }

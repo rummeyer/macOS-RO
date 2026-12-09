@@ -79,18 +79,28 @@ struct ThemedButtonStyle: ButtonStyle {
     @Environment(\.theme) private var theme
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
+        let label = configuration.label
             .lineLimit(1)
             .padding(.horizontal, 6)
             .padding(.vertical, theme.buttonVerticalPadding)
             .frame(maxWidth: .infinity)
-            .background(configuration.isPressed ? theme.buttonPressedBackground : theme.buttonBackground,
-                        in: .rect(cornerRadius: theme.buttonCornerRadius))
-            .overlay {
-                RoundedRectangle(cornerRadius: theme.buttonCornerRadius)
-                    .strokeBorder(theme.buttonBorder, lineWidth: theme.buttonBorderWidth)
-            }
-            .contentShape(.rect)
+        if theme.bevels {
+            // MUI button: raised bevel, recessed while pressed.
+            label
+                .offset(x: configuration.isPressed ? 1 : 0, y: configuration.isPressed ? 1 : 0)
+                .background(configuration.isPressed ? theme.buttonPressedBackground : theme.buttonBackground)
+                .bevel(configuration.isPressed ? .recessed : .raised, theme: theme)
+                .contentShape(.rect)
+        } else {
+            label
+                .background(configuration.isPressed ? theme.buttonPressedBackground : theme.buttonBackground,
+                            in: .rect(cornerRadius: theme.buttonCornerRadius))
+                .overlay {
+                    RoundedRectangle(cornerRadius: theme.buttonCornerRadius)
+                        .strokeBorder(theme.buttonBorder, lineWidth: theme.buttonBorderWidth)
+                }
+                .contentShape(.rect)
+        }
     }
 }
 

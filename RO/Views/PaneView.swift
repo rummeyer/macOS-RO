@@ -9,15 +9,33 @@ struct PaneView: View {
     private var isActive: Bool { model.workspace.activeSide == pane.side }
 
     var body: some View {
-        VStack(spacing: 4) {
-            Picker("Page", selection: $pane.page) {
-                Text("Directory").tag(PanePage.directory)
-                Text("Buffers").tag(PanePage.buffers)
-                Text("Volumes").tag(PanePage.volumes)
+        VStack(spacing: 0) {
+            if theme.bevels {
+                RetroRegister(page: $pane.page)
+                group.padding(4).bevel(.raisedOpenTop, theme: theme)
+            } else {
+                Picker("Page", selection: $pane.page) {
+                    Text("Directory").tag(PanePage.directory)
+                    Text("Buffers").tag(PanePage.buffers)
+                    Text("Volumes").tag(PanePage.volumes)
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .padding(.bottom, 4)
+                group
             }
-            .pickerStyle(.segmented)
-            .labelsHidden()
+            if model.config.general.driveButtons == .normal {
+                DriveBar(side: pane.side).padding(.top, 4)
+            }
+        }
+        .frame(minWidth: 300)
+        .padding(.horizontal, 2)
+    }
 
+    /// Information bar, listview and path field (in the retro theme: the
+    /// register's group).
+    private var group: some View {
+        VStack(spacing: 4) {
             InfoBar(text: pane.infoText, isActive: isActive, isLoading: pane.isLoading) {
                 model.activate(pane.side)
                 model.parent(pane.side)
@@ -31,14 +49,11 @@ struct PaneView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .padding(theme.bevels ? 1 : 0)
+            .bevel(.recessed, theme: theme)
 
             PathField(pane: pane)
-            if model.config.general.driveButtons == .normal {
-                DriveBar(side: pane.side)
-            }
         }
-        .frame(minWidth: 300)
-        .padding(.horizontal, 2)
     }
 }
 
@@ -61,7 +76,9 @@ struct InfoBar: View {
             .padding(.horizontal, 8)
             .padding(.vertical, 3)
             .frame(maxWidth: .infinity)
-            .background(isActive ? theme.activeInfoBackground : theme.inactiveInfoBackground, in: .rect(cornerRadius: 5))
+            .background(isActive ? theme.activeInfoBackground : theme.inactiveInfoBackground,
+                        in: .rect(cornerRadius: theme.bevels ? 0 : 5))
+            .bevel(.recessed, theme: theme)
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
@@ -76,8 +93,7 @@ struct PathField: View {
     @State private var text = ""
 
     var body: some View {
-        TextField("Path", text: $text)
-            .textFieldStyle(.roundedBorder)
+        field
             .font(theme.listFont.monospaced())
             .onSubmit {
                 model.activate(pane.side)
@@ -85,6 +101,21 @@ struct PathField: View {
             }
             .onAppear(perform: sync)
             .onChange(of: pane.url) { sync() }
+    }
+
+    @ViewBuilder private var field: some View {
+        if theme.bevels {
+            // MUI string gadget: a recessed field in the background pen.
+            TextField("Path", text: $text)
+                .textFieldStyle(.plain)
+                .foregroundStyle(Color(nsColor: theme.textPen))
+                .padding(.horizontal, 4)
+                .padding(.vertical, 3)
+                .background(Color(nsColor: theme.backgroundPen))
+                .bevel(.recessed, theme: theme)
+        } else {
+            TextField("Path", text: $text).textFieldStyle(.roundedBorder)
+        }
     }
 
     private func sync() {
