@@ -1,0 +1,22 @@
+#if DEBUG
+import AppKit
+
+/// Debug builds only: `RO_SNAPSHOT=/path/to.png` writes a picture of the main
+/// window after `RO_SNAPSHOT_DELAY` seconds (default 2), so the UI can be
+/// checked without screen-recording permission.
+enum DebugSnapshot {
+    @MainActor
+    static func scheduleIfRequested() {
+        let env = ProcessInfo.processInfo.environment
+        guard let path = env["RO_SNAPSHOT"] else { return }
+        let delay = Double(env["RO_SNAPSHOT_DELAY"] ?? "") ?? 2
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+            guard let window = NSApp.windows.first(where: { $0.isVisible && $0.contentView != nil }),
+                  let view = window.contentView?.superview ?? window.contentView,
+                  let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return }
+            view.cacheDisplay(in: view.bounds, to: rep)
+            try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path))
+        }
+    }
+}
+#endif

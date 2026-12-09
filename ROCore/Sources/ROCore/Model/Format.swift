@@ -1,0 +1,33 @@
+import Foundation
+
+/// Text for the information field and status bar.
+public enum Format {
+    public static func bytes(_ n: Int64) -> String {
+        let f = ByteCountFormatter()
+        f.countStyle = .file
+        f.allowsNonnumericFormatting = false
+        return f.string(fromByteCount: n)
+    }
+
+    public static func volume(_ v: VolumeInfo?) -> String {
+        guard let v else { return "No Directory" }
+        return "\(v.name)  \(v.percentFull)% full, \(bytes(v.available)) free, \(bytes(v.used)) in use"
+    }
+
+    public static func selection(dirs: Int, files: Int, bytes n: Int64?) -> String {
+        var parts: [String] = []
+        if dirs > 0 { parts.append(dirs == 1 ? "1 dir" : "\(dirs) dirs") }
+        if files > 0 { parts.append(files == 1 ? "1 file" : "\(files) files") }
+        if let n { parts.append(bytes(n)) }
+        return parts.joined(separator: ", ") + " selected"
+    }
+
+    /// Path for display: the home directory becomes `~`.
+    public static func path(_ url: URL, home: URL = FileManager.default.homeDirectoryForCurrentUser) -> String {
+        let p = url.standardizedFileURL.path
+        let h = home.standardizedFileURL.path
+        if p == h { return "~" }
+        if p.hasPrefix(h + "/") { return "~" + p.dropFirst(h.count) }
+        return p
+    }
+}

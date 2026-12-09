@@ -280,7 +280,7 @@ Xcode project `RO` (app, macOS 26) + local Swift package `ROCore`
 `swift test` in `ROCore/` runs. CI: GitHub Actions `macos-latest` running
 `swift test` and `xcodebuild build`.
 
-**M1 – Two panes that browse**
+**M1 – Two panes that browse ✅**
 `Pane` model, directory loading, `Table` with name/size/date columns,
 double-click on folder enters it, ⌫/⌘↑ = parent, path field (enter path,
 `~`, completion), info bar (free space; selection summary), active pane

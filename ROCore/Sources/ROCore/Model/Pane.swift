@@ -1,0 +1,119 @@
+import Foundation
+import Observation
+
+public enum Side: String, Codable, CaseIterable, Sendable {
+    case left, right
+    public var other: Side { self == .left ? .right : .left }
+}
+
+/// The three pages of a pane (RO's register group).
+public enum PanePage: String, Codable, CaseIterable, Sendable {
+    case directory, buffers, volumes
+}
+
+/// One directory pane: what is loaded, how it is sorted, what is selected.
+@MainActor @Observable
+public final class Pane {
+    public let side: Side
+    public private(set) var url: URL?
+    public private(set) var entries: [Entry] = []
+    public var selection: Set<Entry.ID> = []
+    public var sort: SortSpec { didSet { if sort != oldValue { entries = sort.sorted(entries) } } }
+    public var showHidden: Bool
+    public var page: PanePage = .directory
+    /// Visited paths, newest first (RO's Buffers page).
+    public private(set) var history: [URL] = []
+    public var historyLimit: Int
+    public private(set) var volume: VolumeInfo?
+    public private(set) var isLoading = false
+    private var generation = 0
+
+    public init(side: Side, sort: SortSpec = SortSpec(), showHidden: Bool = false, historyLimit: Int = 50) {
+        self.side = side
+        self.sort = sort
+        self.showHidden = showHidden
+        self.historyLimit = historyLimit
+    }
+
+    // MARK: Loading
+
+    /// Loads a directory. On error the pane keeps showing what it showed before.
+    public func load(_ newURL: URL) async throws {
+        let target = newURL.standardizedFileURL
+        let showHidden = self.showHidden
+        generation += 1
+        let myGeneration = generation
+        isLoading = true
+        defer { if myGeneration == generation { isLoading = false } }
+        let loaded = try await Task.detached(priority: .userInitiated) {
+            (try DirectoryLoader.load(target, showHidden: showHidden), VolumeInfo.of(target))
+        }.value
+        guard myGeneration == generation else { return } // a newer load won
+        let same = target == url
+        url = target
+        entries = sort.sorted(loaded.0)
+        volume = loaded.1
+        if same {
+            let names = Set(entries.map(\.id))
+            selection = selection.intersection(names)
+        } else {
+            selection = []
+            remember(target)
+        }
+        page = .directory
+    }
+
+    public func reload() async throws {
+        guard let url else { return }
+        try await load(url)
+    }
+
+    public func parent() async throws {
+        guard let url else { return }
+        let up = url.deletingLastPathComponent().standardizedFileURL
+        let previous = url.lastPathComponent
+        try await load(up == url ? url : up)
+        // Select the directory we came from, like a file manager should.
+        if up != url, entries.contains(where: { $0.name == previous }) { selection = [previous] }
+    }
+
+    public func root() async throws {
+        guard let url else { return }
+        try await load(VolumeInfo.of(url)?.url ?? URL(fileURLWithPath: "/"))
+    }
+
+    /// Sets the listing directly (used by tests and by fast in-memory updates).
+    public func setListing(_ url: URL, entries: [Entry]) {
+        self.url = url.standardizedFileURL
+        self.entries = sort.sorted(entries)
+        selection = selection.intersection(Set(self.entries.map(\.id)))
+    }
+
+    // MARK: History (Buffers)
+
+    public func remember(_ url: URL) {
+        history.removeAll { $0 == url }
+        history.insert(url, at: 0)
+        if history.count > historyLimit { history.removeLast(history.count - historyLimit) }
+    }
+
+    public func setHistory(_ urls: [URL]) {
+        history = Array(urls.prefix(historyLimit))
+    }
+
+    // MARK: Selection
+
+    public var selectedEntries: [Entry] { entries.filter { selection.contains($0.id) } }
+
+    public func entry(named name: String) -> Entry? { entries.first { $0.name == name } }
+
+    /// Info text: the selection summary, or the volume when nothing is selected.
+    public var infoText: String {
+        let sel = selectedEntries
+        guard !sel.isEmpty else { return url == nil ? "No Directory" : Format.volume(volume) }
+        let dirs = sel.filter(\.isFolder).count
+        let files = sel.count - dirs
+        let bytes = sel.compactMap { $0.isFolder ? nil : $0.size }.reduce(0, +)
+        return Format.selection(dirs: dirs, files: files, bytes: files > 0 ? bytes : nil)
+    }
+}

@@ -1,0 +1,294 @@
+import AppKit
+import SwiftUI
+import UniformTypeIdentifiers
+import ROCore
+
+/// The directory listing: an `NSTableView`, so focus, keys, double-click,
+/// drag & drop and large folders behave like a real Mac list.
+struct FileTable: NSViewRepresentable {
+    let pane: Pane
+    let model: AppModel
+    let theme: Theme
+    let columns: [ListColumn]
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+    func makeNSView(context: Context) -> NSScrollView {
+        let table = ROTableView()
+        table.side = pane.side
+        table.model = model
+        table.usesAlternatingRowBackgroundColors = true
+        table.allowsMultipleSelection = true
+        table.allowsEmptySelection = true
+        table.allowsColumnReordering = true
+        table.allowsColumnResizing = true
+        table.columnAutoresizingStyle = .firstColumnOnlyAutoresizingStyle
+        table.style = .inset
+        table.rowHeight = 20
+        table.intercellSpacing = NSSize(width: 6, height: 0)
+        table.dataSource = context.coordinator
+        table.delegate = context.coordinator
+        table.target = context.coordinator
+        table.doubleAction = #selector(Coordinator.doubleClicked(_:))
+        context.coordinator.table = table
+        context.coordinator.configureColumns(columns)
+
+        let scroll = NSScrollView()
+        scroll.documentView = table
+        scroll.hasVerticalScroller = true
+        scroll.autohidesScrollers = true
+        scroll.borderType = .noBorder
+        scroll.drawsBackground = false
+        return scroll
+    }
+
+    func updateNSView(_ scroll: NSScrollView, context: Context) {
+        let c = context.coordinator
+        c.parent = self
+        if c.columnIDs != columns { c.configureColumns(columns) }
+        // Reading these registers the view for updates.
+        let entries = pane.entries
+        let selection = pane.selection
+        let sort = pane.sort
+        let focusToken = model.focusToken
+        let isActive = model.workspace.activeSide == pane.side
+        c.apply(entries: entries, selection: selection, sort: sort, theme: theme)
+        if focusToken != c.lastFocusToken {
+            c.lastFocusToken = focusToken
+            if isActive, let table = c.table, let window = table.window, window.firstResponder !== table {
+                window.makeFirstResponder(table)
+            }
+        }
+    }
+
+    @MainActor
+    final class Coordinator: NSObject, NSTableViewDataSource, NSTableViewDelegate {
+        var parent: FileTable
+        weak var table: ROTableView?
+        var entries: [Entry] = []
+        var columnIDs: [ListColumn] = []
+        var lastFocusToken = -1
+        private var theme: Theme?
+        private var updatingSelection = false
+
+        init(_ parent: FileTable) { self.parent = parent }
+
+        func configureColumns(_ ids: [ListColumn]) {
+            guard let table else { return }
+            columnIDs = ids
+            for col in table.tableColumns { table.removeTableColumn(col) }
+            for id in ids {
+                let col = NSTableColumn(identifier: NSUserInterfaceItemIdentifier(id.rawValue))
+                col.title = id.title
+                switch id {
+                case .name: col.width = 260; col.minWidth = 100
+                case .size: col.width = 70; col.minWidth = 40
+                    col.headerCell.alignment = .right
+                case .date: col.width = 80; col.minWidth = 50
+                case .time: col.width = 48; col.minWidth = 36
+                case .tags: col.width = 80; col.minWidth = 30
+                case .kind: col.width = 110; col.minWidth = 40
+                }
+                if let key = id.sortKey {
+                    col.sortDescriptorPrototype = NSSortDescriptor(key: key.rawValue, ascending: true)
+                }
+                table.addTableColumn(col)
+            }
+        }
+
+        func apply(entries new: [Entry], selection: Set<Entry.ID>, sort: SortSpec, theme: Theme) {
+            guard let table else { return }
+            let themeChanged = self.theme.map { $0.id != theme.id } ?? true
+            self.theme = theme
+            if new != entries || themeChanged {
+                let dirChanged = new.first?.url.deletingLastPathComponent() != entries.first?.url.deletingLastPathComponent()
+                entries = new
+                table.backgroundColor = NSColor(theme.paneBackground)
+                table.reloadData()
+                if dirChanged { table.scrollRowToVisible(0) }
+            }
+            let rows = IndexSet(entries.indices.filter { selection.contains(entries[$0].id) })
+            if rows != table.selectedRowIndexes {
+                updatingSelection = true
+                table.selectRowIndexes(rows, byExtendingSelection: false)
+                updatingSelection = false
+                if let first = rows.first { table.scrollRowToVisible(first) }
+            }
+            let descriptor = NSSortDescriptor(key: sort.key.rawValue, ascending: sort.order == .ascending)
+            if table.sortDescriptors.first.map({ $0.key != descriptor.key || $0.ascending != descriptor.ascending }) ?? true {
+                updatingSelection = true
+                table.sortDescriptors = [descriptor]
+                updatingSelection = false
+            }
+        }
+
+        // MARK: Data source / delegate
+
+        func numberOfRows(in tableView: NSTableView) -> Int { entries.count }
+
+        func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
+            guard let tableColumn, row < entries.count, let column = ListColumn(rawValue: tableColumn.identifier.rawValue),
+                  let theme else { return nil }
+            let e = entries[row]
+            let cell = (tableView.makeView(withIdentifier: tableColumn.identifier, owner: nil) as? FileCell)
+                ?? FileCell(identifier: tableColumn.identifier, withIcon: column == .name)
+            let text: String
+            switch column {
+            case .name: text = e.name
+            case .size: text = e.isFolder ? "Dir" : e.isPackage ? "Pkg" : Format.bytes(e.size ?? 0)
+            case .date: text = e.modified?.formatted(date: .numeric, time: .omitted) ?? ""
+            case .time: text = e.modified?.formatted(date: .omitted, time: .shortened) ?? ""
+            case .tags: text = e.tagText
+            case .kind: text = e.isFolder ? "Folder" : (UTType(filenameExtension: e.fileExtension)?.localizedDescription ?? "Document")
+            }
+            cell.textField?.stringValue = text
+            cell.textField?.font = NSFont(theme.listNSFont, bold: column == .name && e.isFolder)
+            cell.textField?.textColor = column == .name
+                ? NSColor(e.isFolder ? theme.directoryForeground : theme.fileForeground)
+                : NSColor(theme.secondaryForeground)
+            cell.textField?.alignment = column == .size ? .right : .left
+            if column == .name {
+                cell.imageView?.image = theme.showsIcons ? Icons.icon(for: e) : nil
+                cell.imageView?.isHidden = !theme.showsIcons
+            }
+            return cell
+        }
+
+        func tableViewSelectionDidChange(_ notification: Notification) {
+            guard !updatingSelection, let table else { return }
+            let ids = Set(table.selectedRowIndexes.compactMap { $0 < entries.count ? entries[$0].id : nil })
+            if ids != parent.pane.selection { parent.pane.selection = ids }
+            if !ids.isEmpty { parent.model.activate(parent.pane.side) }
+        }
+
+        func tableView(_ tableView: NSTableView, sortDescriptorsDidChange oldDescriptors: [NSSortDescriptor]) {
+            guard !updatingSelection, let d = tableView.sortDescriptors.first,
+                  let key = d.key.flatMap(SortKey.init(rawValue:)) else { return }
+            var spec = parent.pane.sort
+            spec.key = key
+            spec.order = d.ascending ? .ascending : .descending
+            parent.pane.sort = spec
+        }
+
+        func tableView(_ tableView: NSTableView, typeSelectStringFor tableColumn: NSTableColumn?, row: Int) -> String? {
+            tableColumn?.identifier.rawValue == ListColumn.name.rawValue ? entries[row].name : nil
+        }
+
+        @objc func doubleClicked(_ sender: NSTableView) {
+            let row = sender.clickedRow
+            guard row >= 0, row < entries.count else { return }
+            parent.model.activate(parent.pane.side)
+            parent.model.open(parent.pane.side, entries[row],
+                              enterPackages: NSEvent.modifierFlags.contains(.option))
+        }
+    }
+}
+
+/// The table itself: reports focus and hands keys to the model first.
+final class ROTableView: NSTableView {
+    var side: Side = .left
+    weak var model: AppModel?
+
+    override func becomeFirstResponder() -> Bool {
+        let ok = super.becomeFirstResponder()
+        if ok { model?.activate(side) }
+        return ok
+    }
+
+    override func keyDown(with event: NSEvent) {
+        if model?.handleKey(event, side: side) == true { return }
+        super.keyDown(with: event)
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        model?.activate(side)
+        super.mouseDown(with: event)
+    }
+}
+
+final class FileCell: NSTableCellView {
+    init(identifier: NSUserInterfaceItemIdentifier, withIcon: Bool) {
+        super.init(frame: .zero)
+        self.identifier = identifier
+        let text = NSTextField(labelWithString: "")
+        text.lineBreakMode = .byTruncatingMiddle
+        text.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(text)
+        textField = text
+        if withIcon {
+            let image = NSImageView()
+            image.translatesAutoresizingMaskIntoConstraints = false
+            addSubview(image)
+            imageView = image
+            NSLayoutConstraint.activate([
+                image.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 2),
+                image.centerYAnchor.constraint(equalTo: centerYAnchor),
+                image.widthAnchor.constraint(equalToConstant: 16),
+                image.heightAnchor.constraint(equalToConstant: 16),
+                text.leadingAnchor.constraint(equalTo: image.trailingAnchor, constant: 5),
+            ])
+        } else {
+            text.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 2).isActive = true
+        }
+        NSLayoutConstraint.activate([
+            text.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -2),
+            text.centerYAnchor.constraint(equalTo: centerYAnchor),
+        ])
+    }
+
+    required init?(coder: NSCoder) { fatalError() }
+}
+
+/// Columns of the directory listing (RO's FORMAT variable).
+enum ListColumn: String, CaseIterable {
+    case name, size, date, time, tags, kind
+
+    var title: String {
+        switch self {
+        case .name: "Name"
+        case .size: "Size"
+        case .date: "Date"
+        case .time: "Time"
+        case .tags: "Tags"
+        case .kind: "Kind"
+        }
+    }
+
+    var sortKey: SortKey? {
+        switch self {
+        case .name: .name
+        case .size: .size
+        case .date, .time: .date
+        case .kind: .type
+        case .tags: nil
+        }
+    }
+}
+
+private extension NSFont {
+    convenience init(_ base: NSFont, bold: Bool) {
+        let d = bold ? base.fontDescriptor.withSymbolicTraits(.bold) : base.fontDescriptor
+        self.init(descriptor: d, size: base.pointSize)!
+    }
+}
+
+/// Cached Finder icons.
+@MainActor
+enum Icons {
+    private static var cache: [String: NSImage] = [:]
+
+    static func icon(for e: Entry) -> NSImage {
+        // Folders and plain files share icons by type; apps, packages and links get their own.
+        let key: String
+        if e.isPackage || e.isSymlink { key = e.url.path }
+        else if e.isFolder { key = "/folder" }
+        else { key = "." + e.fileExtension }
+        if let img = cache[key] { return img }
+        let img: NSImage
+        if e.isPackage || e.isSymlink { img = NSWorkspace.shared.icon(forFile: e.url.path) }
+        else if e.isFolder { img = NSWorkspace.shared.icon(for: .folder) }
+        else { img = NSWorkspace.shared.icon(for: UTType(filenameExtension: e.fileExtension) ?? .data) }
+        cache[key] = img
+        return img
+    }
+}
