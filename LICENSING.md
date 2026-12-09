@@ -1,6 +1,6 @@
 # Licensing
 
-RO for macOS is free for private use; for a business it needs a license.
+RO for macOS is **source-available**: its code is public, its use is licensed.
 The licensor is **Rummeyer Consulting GmbH**, which holds the rights to it.
 
 | Use | License | Cost |
