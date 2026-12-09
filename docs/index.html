@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="de" data-lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RO – der Amiga-Dateimanager für den Mac</title>
+<meta name="description" content="RO für macOS: zwei Listen, frei belegbare Knöpfe, Dateitypen und Shell-Befehle – der MUI-Dateimanager vom Amiga, neu für macOS 26.">
+<meta property="og:title" content="RO for macOS">
+<meta property="og:description" content="The Amiga two-pane file manager, native on macOS.">
+<meta property="og:image" content="https://rummeyer.github.io/macOS-RO/site-retro.png">
+<meta property="og:type" content="website">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+  :root {
+    --paper: #fafaf8; --page: #ededeb; --ink: #1b1b1b; --soft: #5f6368; --line: #d9d9d4; --card: #fff;
+    --wb-grey: #aaaaaa; --wb-blue: #6688bb; --wb-navy: #002288;
+    --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 17px/1.6 var(--sans); }
+  html[data-lang="de"] [lang="en"], html[data-lang="en"] [lang="de"] { display: none !important; }
+  a { color: inherit; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  .sheet { background: var(--paper); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+
+  header.top { position: sticky; top: 0; z-index: 10; background: rgba(250,250,248,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  header.top .wrap { display: flex; align-items: center; gap: 28px; height: 60px; }
+  .brand { font: 600 14px var(--mono); letter-spacing: .12em; text-transform: uppercase; text-decoration: none; display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
+  .brand img { width: 28px; height: 28px; flex: none; }
+  nav.links { display: flex; gap: 22px; margin-left: auto; }
+  nav.links a { font: 12px var(--mono); letter-spacing: .14em; text-transform: uppercase; text-decoration: none; color: var(--soft); }
+  nav.links a:hover { color: var(--ink); }
+  @media (max-width: 720px) { nav.links { display: none; } .langs { margin-left: auto; } }
+  .langs { font: 12px var(--mono); letter-spacing: .12em; color: var(--soft); white-space: nowrap; }
+  .langs button { background: none; border: 0; font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer; padding: 4px; }
+  .langs button[aria-pressed="true"] { color: var(--ink); font-weight: 700; }
+
+  .hero { text-align: center; padding: 56px 0 64px; }
+  .hero .logo { width: 112px; height: 112px; }
+  .kicker { font: 12px var(--mono); letter-spacing: .32em; text-transform: uppercase; color: var(--soft); margin: 18px 0 8px; }
+  h1 { font-size: clamp(34px, 5.2vw, 56px); line-height: 1.08; letter-spacing: -.02em; margin: 6px auto 18px; max-width: 18ch; }
+  .lead { font-size: clamp(17px, 2vw, 20px); color: #3a3d42; max-width: 46rem; margin: 0 auto 30px; }
+  .cta { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .btn { display: inline-block; font: 600 13px var(--mono); letter-spacing: .14em; text-transform: uppercase; text-decoration: none; padding: 14px 22px; border: 1px solid var(--ink); }
+  .btn.dark { background: var(--ink); color: #fff; box-shadow: 3px 3px 0 #9a9a96; }
+  .btn.dark:hover { transform: translate(1px,1px); box-shadow: 2px 2px 0 #9a9a96; }
+  .btn.light:hover { background: #fff; }
+  .chips { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 28px; }
+  .chip { font: 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; padding: 5px 10px; border: 1px dashed #b9b9b3; color: var(--soft); }
+  .shot { margin: 44px auto 0; max-width: 1000px; }
+  .shot img, .show img { width: 100%; height: auto; border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(20,24,35,.12); background: #fff; }
+
+  section { padding: 76px 0; }
+  section + section { border-top: 1px dotted var(--line); }
+  h2 { font: 600 13px var(--mono); letter-spacing: .3em; text-transform: uppercase; color: var(--soft); margin: 0 0 10px; }
+  h3.big { font-size: clamp(26px, 3.4vw, 36px); line-height: 1.18; letter-spacing: -.01em; margin: 0 0 18px; max-width: 26ch; }
+  p.intro { color: #3a3d42; max-width: 44rem; margin: 0 0 34px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+  .feature { background: var(--card); border: 1px solid var(--line); padding: 22px 22px 20px; position: relative; }
+  .feature::before { content: ""; position: absolute; left: -1px; top: -1px; width: 38px; height: 3px; background: var(--wb-blue); }
+  .feature h4 { margin: 0 0 8px; font-size: 18px; }
+  .feature p { margin: 0; color: #3a3d42; font-size: 15.5px; }
+  .feature .tag { font: 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--soft); display: block; margin-bottom: 8px; }
+  code { font: 14px var(--mono); background: #f0f0ec; padding: 1px 5px; }
+
+  .show { display: grid; grid-template-columns: 1fr 1.6fr; gap: 44px; align-items: center; margin: 0 0 70px; }
+  .show:last-child { margin-bottom: 0; }
+  .show.flip { grid-template-columns: 1.6fr 1fr; }
+  .show.flip .text { order: 2; }
+  @media (max-width: 820px) { .show, .show.flip { grid-template-columns: 1fr; } .show.flip .text { order: 0; } }
+  .show h4 { font-size: 24px; margin: 0 0 10px; line-height: 1.25; }
+  .show p { color: #3a3d42; margin: 0 0 12px; }
+  .show ul { margin: 0; padding-left: 18px; color: #3a3d42; }
+  .show li { margin: 4px 0; }
+  .show img.amiga { image-rendering: pixelated; }
+
+  .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+  .plan { background: var(--card); border: 1px solid var(--line); padding: 26px; display: flex; flex-direction: column; }
+  .plan.main { border: 2px solid var(--ink); box-shadow: 6px 6px 0 #cfcfca; }
+  .plan h4 { font: 600 13px var(--mono); letter-spacing: .22em; text-transform: uppercase; margin: 0 0 6px; }
+  .plan .price { font-size: 30px; font-weight: 700; margin: 4px 0 14px; letter-spacing: -.01em; }
+  .plan .price .per { display: block; font-size: 13px; font-weight: 400; letter-spacing: 0; opacity: .7; margin-top: 2px; }
+  .plan ul { padding-left: 18px; margin: 0 0 22px; color: #3a3d42; flex: 1; }
+  .plan li { margin: 5px 0; }
+  .plan .btn { align-self: flex-start; }
+  .note { font-size: 14px; color: var(--soft); margin-top: 22px; max-width: 52rem; }
+
+  footer { padding: 34px 0 48px; font: 12px/1.8 var(--mono); color: var(--soft); letter-spacing: .04em; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+  footer a { color: var(--soft); }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#"><img src="icon.png" alt="">RO</a>
+    <nav class="links">
+      <a href="#features"><span lang="de">Funktionen</span><span lang="en">Features</span></a>
+      <a href="#tour"><span lang="de">Rundgang</span><span lang="en">Tour</span></a>
+      <a href="#amiga">Amiga</a>
+      <a href="#license"><span lang="de">Lizenz</span><span lang="en">License</span></a>
+    </nav>
+    <div class="langs"><button data-set="de" aria-pressed="true">DE</button>·<button data-set="en" aria-pressed="false">EN</button></div>
+  </div>
+</header>
+
+<main class="sheet">
+  <div class="wrap">
+    <section class="hero">
+      <img class="logo" src="icon.png" alt="RO">
+      <p class="kicker"><span lang="de">Zwei Listen · 24 Knöpfe · Dateitypen</span><span lang="en">Two lists · 24 buttons · filetypes</span></p>
+      <h1><span lang="de">Der Amiga-Dateimanager, jetzt auf dem Mac.</span><span lang="en">The Amiga file manager, now on the Mac.</span></h1>
+      <p class="lead">
+        <span lang="de">RO war 1994 ein MUI-Dateimanager für AmigaOS. Jetzt gibt es ihn nativ für macOS 26: links die Quelle, rechts das Ziel, darunter frei belegbare Knöpfe für alles, was du täglich mit Dateien tust – ohne Maus, wenn du willst.</span>
+        <span lang="en">RO was an MUI file manager for AmigaOS in 1994. Now it is native on macOS 26: the source on the left, the target on the right, and below them freely programmable buttons for everything you do with files every day – without the mouse, if you like.</span>
+      </p>
+      <div class="cta">
+        <a class="btn dark" href="https://github.com/rummeyer/macOS-RO/releases/latest"><span lang="de">Herunterladen</span><span lang="en">Download</span></a>
+        <a class="btn light" href="#license"><span lang="de">Lizenz</span><span lang="en">License</span></a>
+      </div>
+      <div class="chips">
+        <span class="chip">macOS 26+</span><span class="chip">Apple silicon &amp; Intel</span><span class="chip"><span lang="de">Deutsch &amp; Englisch</span><span lang="en">English &amp; German</span></span><span class="chip"><span lang="de">Privat kostenlos</span><span lang="en">Free for private use</span></span>
+      </div>
+      <div class="shot"><img src="site-modern.png" alt="RO: zwei Verzeichnislisten, Laufwerksknöpfe und drei Reihen Befehlsknöpfe" data-en-alt="RO: two directory lists, drive buttons and three rows of command buttons"></div>
+    </section>
+
+    <section id="features">
+      <h2><span lang="de">Funktionen</span><span lang="en">Features</span></h2>
+      <h3 class="big"><span lang="de">Alles, was RO auf dem Amiga konnte – und was der Mac dazu kann.</span><span lang="en">Everything RO did on the Amiga – plus what the Mac adds.</span></h3>
+      <div class="grid">
+        <div class="feature">
+          <span class="tag"><span lang="de">Zwei Listen</span><span lang="en">Two panes</span></span>
+          <h4><span lang="de">Quelle links, Ziel rechts</span><span lang="en">Source left, target right</span></h4>
+          <p><span lang="de">Jede Liste mit Verzeichnis, Puffern (dem Verlauf) und Laufwerken. Pfadfeld mit Vervollständigung, Laufwerksknöpfe, Hot-Dirs auf ⌘1 … ⌘0.</span><span lang="en">Each with directory, buffers (the history) and volumes. A path field with completion, drive buttons, hot dirs on ⌘1 … ⌘0.</span></p>
+        </div>
+        <div class="feature">
+          <span class="tag"><span lang="de">Knöpfe</span><span lang="en">Buttons</span></span>
+          <h4><span lang="de">3 × 8 Knöpfe, so viele Bänke du willst</span><span lang="en">3 × 8 buttons, as many banks as you like</span></h4>
+          <p><span lang="de">Blau eine eingebaute Funktion, schwarz ein Shell-Befehl, der unterstrichene Buchstabe die Taste dazu.</span><span lang="en">Blue for a built-in function, black for a shell command, the underlined letter is its key.</span></p>
+        </div>
+        <div class="feature">
+          <span class="tag"><span lang="de">Dateien</span><span lang="en">Files</span></span>
+          <h4><span lang="de">Kopieren, ohne Angst</span><span lang="en">Copy without fear</span></h4>
+          <p><span lang="de">Kopieren, Bewegen, Löschen in den Papierkorb – mit Fortschritt, Abbruch, Hintergrundbetrieb und Nachfrage bei vorhandenen Dateien. Aus der Quelle wird erst gelöscht, wenn die Kopie steht.</span><span lang="en">Copy, move, delete to the Trash – with progress, cancel, background mode and a question for existing files. Nothing leaves the source before its copy is complete.</span></p>
+        </div>
+        <div class="feature">
+          <span class="tag"><span lang="de">Befehle</span><span lang="en">Commands</span></span>
+          <h4><span lang="de">Die Shell auf Knopfdruck</span><span lang="en">The shell at a press</span></h4>
+          <p><span lang="de">Platzhalter wie beim Amiga: <code>zip -r %R %n &amp;c &amp;r</code>. Dateinamen sind immer sicher maskiert, die Ausgabe landet in einem eigenen Fenster.</span><span lang="en">Placeholders as on the Amiga: <code>zip -r %R %n &amp;c &amp;r</code>. File names are always safely quoted; the output goes to its own window.</span></p>
+        </div>
+        <div class="feature">
+          <span class="tag"><span lang="de">Dateitypen</span><span lang="en">Filetypes</span></span>
+          <h4><span lang="de">Doppelklick, und das Richtige passiert</span><span lang="en">Double-click, and the right thing happens</span></h4>
+          <p><span lang="de">Erkannt am Namen (<code>*.mod</code>, <code>#?.info</code>) und an den ersten Bytes. Archive listen und entpacken mit einem Knopf.</span><span lang="en">Recognised by name (<code>*.mod</code>, <code>#?.info</code>) and by the first bytes. List and extract archives with one button.</span></p>
+        </div>
+        <div class="feature">
+          <span class="tag"><span lang="de">Einstellungen</span><span lang="en">Settings</span></span>
+          <h4><span lang="de">RO-Prefs, eingebaut</span><span lang="en">RO-Prefs, built in</span></h4>
+          <p><span lang="de">Alles im Einstellungsfenster mit Sichern, Benutzen, Abbrechen – oder in einer lesbaren JSON-Datei, die dein Editor dank Schema prüft.</span><span lang="en">Everything in the Settings window with Save, Use, Cancel – or in a readable JSON file your editor checks with its schema.</span></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="tour">
+      <h2><span lang="de">Rundgang</span><span lang="en">Tour</span></h2>
+      <h3 class="big"><span lang="de">Modern oder wie 1994 – du entscheidest.</span><span lang="en">Modern or like 1994 – your choice.</span></h3>
+      <p class="intro"><span lang="de">Alle Bilder zeigen erfundene Daten.</span><span lang="en">All screenshots show invented data.</span></p>
+      <div class="show">
+        <div class="text">
+          <h4><span lang="de">Das Retro-Theme</span><span lang="en">The retro theme</span></h4>
+          <p><span lang="de">Workbench-Grau, Blau, Schwarz und Weiß. Knöpfe und Felder mit 3D-Kante, Registerreiter und Scrollbalken mit Pfeilknöpfen wie bei MUI.</span><span lang="en">Workbench grey, blue, black and white. 3D buttons and fields, register tabs and scrollbars with arrow buttons as in MUI.</span></p>
+          <ul>
+            <li><span lang="de">Markieren durch Ziehen nach oben und unten, wie auf dem Amiga</span><span lang="en">Select by dragging up and down, as on the Amiga</span></li>
+            <li><span lang="de">Umschalten in den Einstellungen, sofort wirksam</span><span lang="en">Switch in the Settings, takes effect at once</span></li>
+          </ul>
+        </div>
+        <img src="site-retro.png" alt="RO im Retro-Theme" data-en-alt="RO in the retro theme">
+      </div>
+      <div class="show flip">
+        <div class="text">
+          <h4><span lang="de">Ganz Mac</span><span lang="en">All Mac</span></h4>
+          <p><span lang="de">Quick Look mit der Leertaste, Drag &amp; Drop mit dem Finder, Finder-Tags, der Papierkorb, Terminal hier öffnen. Listen, die sich selbst aktualisieren.</span><span lang="en">Quick Look with Space, drag &amp; drop with the Finder, Finder tags, the Trash, open Terminal here. Lists that update themselves.</span></p>
+        </div>
+        <img src="site-modern.png" alt="RO im modernen Theme" data-en-alt="RO in the modern theme">
+      </div>
+    </section>
+
+    <section id="amiga">
+      <h2>Amiga</h2>
+      <h3 class="big"><span lang="de">Das Original: RO für AmigaOS, 1994–1996.</span><span lang="en">The original: RO for AmigaOS, 1994–1996.</span></h3>
+      <div class="show">
+        <div class="text">
+          <p><span lang="de">RO lief auf Amigas mit MUI und war Shareware. Der Quelltext von damals liegt auf GitHub; die Mac-Fassung ist neu geschrieben – in Swift, mit denselben Ideen.</span><span lang="en">RO ran on Amigas with MUI and was shareware. The original source is on GitHub; the Mac version is written anew – in Swift, with the same ideas.</span></p>
+          <p><a href="https://github.com/rummeyer/amiga-RO">github.com/rummeyer/amiga-RO</a></p>
+        </div>
+        <img class="amiga" src="amiga.png" alt="RO auf dem Amiga" data-en-alt="RO on the Amiga">
+      </div>
+    </section>
+
+    <section id="license">
+      <h2><span lang="de">Lizenz</span><span lang="en">License</span></h2>
+      <h3 class="big"><span lang="de">Privat kostenlos. Für die Arbeit ein kleiner Betrag.</span><span lang="en">Free at home. A small fee for work.</span></h3>
+      <div class="plans">
+        <div class="plan">
+          <h4><span lang="de">Privat</span><span lang="en">Private</span></h4>
+          <div class="price"><span lang="de">kostenlos</span><span lang="en">free</span></div>
+          <ul>
+            <li><span lang="de">Zu Hause, als Hobby, zum Ausprobieren</span><span lang="en">At home, as a hobby, to try it out</span></li>
+            <li><span lang="de">Schulen, Vereine, gemeinnützige Organisationen</span><span lang="en">Schools, charities, non-profits</span></li>
+            <li>PolyForm Noncommercial 1.0.0</li>
+          </ul>
+          <a class="btn light" href="https://github.com/rummeyer/macOS-RO/releases/latest"><span lang="de">Herunterladen</span><span lang="en">Download</span></a>
+        </div>
+        <div class="plan main">
+          <h4><span lang="de">Geschäftlich</span><span lang="en">Business</span></h4>
+          <div class="price">20 €<span class="per"><span lang="de">pro Person, einmalig, zzgl. MwSt.</span><span lang="en">per person, once, plus VAT</span></span></div>
+          <ul>
+            <li><span lang="de">Für Firmen, Agenturen und Freiberufler</span><span lang="en">For companies, agencies and freelancers</span></li>
+            <li><span lang="de">Eine Person, auf allen ihren Macs</span><span lang="en">One person, on all of their Macs</span></li>
+            <li><span lang="de">Alle Versionen bis 1.x</span><span lang="en">All versions up to 1.x</span></li>
+          </ul>
+          <a class="btn dark" id="buy" href="https://rummeyer.github.io/feed-my-accounting/impressum.html"><span lang="de">Lizenz anfragen</span><span lang="en">Request a license</span></a>
+        </div>
+      </div>
+      <p class="note"><span lang="de">Lizenzgeber ist die Rummeyer Consulting GmbH. Die Bedingungen im Einzelnen: </span><span lang="en">The licensor is Rummeyer Consulting GmbH. The terms in detail: </span><a href="https://github.com/rummeyer/macOS-RO/blob/main/LICENSING.md">LICENSING.md</a>.</p>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Rummeyer Consulting GmbH · <a href="https://rummeyer.github.io/feed-my-accounting/impressum.html"><span lang="de">Impressum</span><span lang="en">Legal notice</span></a> · <a href="https://rummeyer.github.io/feed-my-accounting/datenschutz.html"><span lang="de">Datenschutz</span><span lang="en">Privacy</span></a></span>
+    <span><span lang="de">Amiga, AmigaOS, MUI, Apple und macOS sind Marken ihrer Inhaber; kein Bezug zu ihnen.</span><span lang="en">Amiga, AmigaOS, MUI, Apple and macOS are trademarks of their owners; no affiliation.</span></span>
+  </div>
+</footer>
+
+<script>
+  // Buying: Stripe's payment link for the license (Stripe › Payment Links), once there is one.
+  // Without it the button leads to the contact details.
+  const STRIPE_LINK = '';
+  if (STRIPE_LINK) document.getElementById('buy').href = STRIPE_LINK;
+
+  // The language: the visitor's, kept once chosen.
+  const root = document.documentElement;
+  const alts = [...document.querySelectorAll('img[data-en-alt]')].map((img) => [img, img.alt]);
+  function setLang(lang) {
+    root.dataset.lang = lang;
+    root.lang = lang;
+    document.querySelectorAll('.langs button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.set === lang)));
+    for (const [img, de] of alts) img.alt = lang === 'en' ? img.dataset.enAlt : de;
+    document.title = lang === 'en' ? 'RO – the Amiga file manager for the Mac' : 'RO – der Amiga-Dateimanager für den Mac';
+  }
+  let saved = null;
+  try { saved = localStorage.getItem('ro-site-lang'); } catch (e) { /* private mode */ }
+  setLang(saved || ((navigator.language || 'de').toLowerCase().startsWith('de') ? 'de' : 'en'));
+  document.querySelectorAll('.langs button').forEach((b) => b.addEventListener('click', () => {
+    setLang(b.dataset.set);
+    try { localStorage.setItem('ro-site-lang', b.dataset.set); } catch (e) { /* private mode */ }
+  }));
+</script>
+</body>
+</html>

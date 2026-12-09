@@ -1,4 +1,14 @@
-# RO for macOS
+<h1 align="center"><img src="docs/icon.png" alt="" width="32" height="32" align="absmiddle"> RO for macOS</h1>
+
+<p align="center">
+  <a href="https://github.com/rummeyer/macOS-RO/releases"><img src="https://img.shields.io/github/v/release/rummeyer/macOS-RO?label=release" alt="Release"></a>
+  <a href="https://github.com/rummeyer/macOS-RO/actions/workflows/ci.yml"><img src="https://github.com/rummeyer/macOS-RO/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-PolyForm%20Noncommercial-blue" alt="Licence: PolyForm Noncommercial"></a>
+  <img src="https://img.shields.io/badge/macOS-26%2B-black" alt="macOS 26+">
+  <img src="https://img.shields.io/badge/Swift-6-f05138" alt="Swift 6">
+</p>
+
+<p align="center"><b><a href="https://rummeyer.github.io/macOS-RO/">rummeyer.github.io/macOS-RO</a></b></p>
 
 <p align="center">
   <img src="docs/screenshot-modern.png" width="900" alt="RO on macOS">
