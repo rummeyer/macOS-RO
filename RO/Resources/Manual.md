@@ -46,21 +46,13 @@ you'd rather not be asked folder by folder, grant RO *Full Disk Access* in
 
 ## Main window
 
-From top to bottom:
+![The main window](../../docs/screenshot-modern.png)
 
-```
-┌ Directory │ Buffers │ Volumes ┐ ┌ Directory │ Buffers │ Volumes ┐   pages
-│ 52 % full, 210 GB free        │ │ 3 files, 1 dir, 12 MB         │   information bar
-│ ▸ Documents                   │ │   notes.txt          1.2 KB   │
-│ ▸ Downloads                   │ │ ▸ Pictures                    │   listviews
-│   todo.md           842 B     │ │   song.mod         184 KB     │
-│ ~/                            │ │ ~/Music/                      │   path fields
-│ /  Home  Desk  Down  Docs  …  │ │ /  Home  Desk  Down  Docs  …  │   drive buttons
-│ Read   Run   Delete   Move   Copy   Bytes   All   Arc            │
-│ View   Edit  Touch    Move As  Copy As  Fit  None  ListArc       │   command buttons
-│ Action Info  MakeDir  Rename  Dup  Refresh  Pattern  UnArc       │
-└ Copied 3 files                     Wed 9 Dec 2026 19:04   Bank 1 ┘   status bar
-```
+From top to bottom: the **pages** (Directory, Buffers, Volumes) and the
+**information bar** above each listview, the two **listviews**, the
+**path fields**, the **drive buttons**, the **command buttons** and the
+**status bar**. The left side is active here – its information bar is
+coloured.
 
 ### Pages (the register)
 
@@ -93,15 +85,18 @@ to load the parent directory.
 Shows the directory: name, size, date, time and Finder tags (the columns
 are configurable, see *Listviews*). Directories are shown with a ▸ and
 sorted first (configurable). Click a column title to sort by it, click
-again to reverse.
+again to reverse. (The retro theme has no column titles, like RO on the
+Amiga; sort with CHANGE or in *Settings › Listviews*.)
 
-- **Select** with click, ⌘-click and ⇧-click, or with the keyboard.
+- **Select** with click, ⌘-click and ⇧-click, or with the keyboard. As
+  on the Amiga, clicking and dragging up or down selects all entries the
+  mouse passes.
 - **Double-click a directory** to load it.
 - **Double-click a file** to run the command of its filetype (see
   *Filetypes*): RO looks at the name and at the first bytes of the file to
   find out what it is.
-- **Drag & drop**: drag entries to the other listview to copy them, hold
-  ⌥ to move. You can also drag to and from the Finder and other apps.
+- **Drag & drop**: drag the selection sideways out of the list – onto
+  the other listview to copy it, hold ⌥ to move. You can also drag to and from the Finder and other apps.
 - The listview **updates itself** when the directory changes on disk.
 
 You can change the width of the two sides by dragging the divider
@@ -256,7 +251,7 @@ A small example:
 |---|---|---|
 | Ask before quitting | `quitVerify` | `true` / `false` |
 | Show hidden files | `showHidden` | `true` / `false` |
-| Theme | `theme` | `modern`, `retro` (Workbench grey, blue, black and white, square buttons, a monospaced font) |
+| Theme | `theme` | `modern`, `retro` (the MUI look: Workbench grey, blue, black and white, 3D buttons, register tabs and scrollbars with arrow buttons, a monospaced font) |
 | Drive buttons | `driveButtons` | `normal`, `active` (see *Drive buttons*) |
 | Hot dirs | `hotDirs` | `normal`, `active`: into which side a hot directory is loaded |
 | Terminal app | `terminal` | the app for TERMINAL, e.g. `Terminal`, `iTerm`, `Ghostty` |
@@ -595,5 +590,6 @@ the target up to date.
   get their filetype command, as files dropped on the AppIcon did;
   directories dropped on it, or opened with *Open With › RO*, are
   loaded.
-- RO is no longer shareware: there is no unregistered version and no
-  registration.
+- RO was shareware; on the Mac it is free for private use, and a
+  business needs a commercial license (see `LICENSING.md`). There is no
+  unregistered version with reminders.

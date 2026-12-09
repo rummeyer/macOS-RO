@@ -12,9 +12,11 @@
   Colours and fonts only via the `Theme` value (modern / retro).
 - Logic in the `ROCore` package with unit tests; the app target only displays
   and wires input.
-- Rights belong to Rummeyer Consulting GmbH (`LICENSE`, all rights reserved).
-  Copyright in the app's About panel and Info.plist:
-  "© 2026 Rummeyer Consulting GmbH". Don't add an open-source licence.
+- Rights belong to Rummeyer Consulting GmbH. Licence: PolyForm Noncommercial
+  1.0.0 (`LICENSE`), free for private use; commercial licence 20 € per user
+  plus VAT (`LICENSING.md`). Copyright in the app's About panel and
+  Info.plist: "© 2026 Rummeyer Consulting GmbH". Don't add an open-source
+  licence.
 - Before each commit: `cd ROCore && swift test` passes and the app builds
   (`xcodebuild -scheme RO build`).
 - Commit and push finished, tested work without asking; no releases unless

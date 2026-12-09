@@ -17,7 +17,8 @@ for line in text.splitlines():
     if line.startswith("```"):
         code = not code
     out.append("#" + line if not code and line.startswith("#") else line)
-section = "<!-- manual -->\n## Manual\n\n" + "\n".join(out) + "\n<!-- /manual -->"
+text = "\n".join(out).replace("](../../docs/", "](docs/")
+section = "<!-- manual -->\n## Manual\n\n" + text + "\n<!-- /manual -->"
 
 readme = root / "README.md"
 r = readme.read_text()
