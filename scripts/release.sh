@@ -1,15 +1,18 @@
 #!/bin/zsh
-# Builds, signs (Developer ID), notarizes and staples RO.app, then zips it.
+# Builds RO.app signed with Developer ID, notarizes and staples it, then zips it.
 #
-# Needs, once:
-#   - a "Developer ID Application" certificate in the login keychain
-#   - a notarytool profile:
-#       xcrun notarytool store-credentials RO-notary --apple-id <id> --team-id <TEAM> --password <app-specific>
+# Signing: Xcode's account for team 2JQQ4S3FLN (Rummeyer Consulting GmbH) is
+# used with -allowProvisioningUpdates; Xcode signs with a cloud-managed
+# Developer ID certificate, no local certificate needed.
 #
-# Usage: TEAM_ID=ABCDE12345 scripts/release.sh [notary-profile]   (default profile: RO-notary)
+# Notarizing needs, once, a notarytool profile in the keychain (in Terminal):
+#   xcrun notarytool store-credentials RO-notary --apple-id <id> --team-id 2JQQ4S3FLN
+# (with an app-specific password from account.apple.com).
+#
+# Usage: scripts/release.sh [notary-profile]   (default profile: RO-notary)
 set -euo pipefail
 
-: "${TEAM_ID:?set TEAM_ID to your Apple developer team ID}"
+TEAM_ID=2JQQ4S3FLN
 PROFILE="${1:-RO-notary}"
 ROOT="${0:A:h:h}"
 OUT="$ROOT/build/release"
@@ -24,9 +27,7 @@ mkdir -p "$OUT"
 
 echo "== Archive"
 xcodebuild -project RO.xcodeproj -scheme RO -configuration Release \
-  -archivePath "$ARCHIVE" archive \
-  DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Developer ID Application" \
-  ENABLE_HARDENED_RUNTIME=YES OTHER_CODE_SIGN_FLAGS="--timestamp"
+  -archivePath "$ARCHIVE" archive ENABLE_HARDENED_RUNTIME=YES
 
 echo "== Export"
 cat > "$OUT/export.plist" <<PLIST
@@ -35,10 +36,11 @@ cat > "$OUT/export.plist" <<PLIST
 <plist version="1.0"><dict>
   <key>method</key><string>developer-id</string>
   <key>teamID</key><string>$TEAM_ID</string>
-  <key>signingStyle</key><string>manual</string>
+  <key>signingStyle</key><string>automatic</string>
 </dict></plist>
 PLIST
-xcodebuild -exportArchive -archivePath "$ARCHIVE" -exportOptionsPlist "$OUT/export.plist" -exportPath "$OUT"
+xcodebuild -exportArchive -archivePath "$ARCHIVE" -exportOptionsPlist "$OUT/export.plist" -exportPath "$OUT" \
+  -allowProvisioningUpdates
 
 APP="$OUT/RO.app"
 VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Contents/Info.plist")
