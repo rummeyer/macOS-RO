@@ -15,6 +15,12 @@ final class AppModel {
     var operations: [RunningOperation] = []
     @ObservationIgnored var operationChain: Task<Void, Never>?
     let output = OutputLog()
+    /// LFOLD: the hidden pane, if any.
+    var folded: Side?
+    /// Bumped when volumes are mounted or unmounted.
+    var volumesVersion = 0
+    @ObservationIgnored var lastPattern = "*"
+    @ObservationIgnored private var volumeObservers: [NSObjectProtocol] = []
     /// Set by the main view, so the model can open the output window.
     @ObservationIgnored var openWindowAction: OpenWindowAction?
     /// The lists, so keyboard focus can be moved to the active one.
@@ -25,6 +31,12 @@ final class AppModel {
             ?? ConfigStore.defaultURL
         loadConfig(initial: true)
         Task { await loadStartDirectories() }
+        let nc = NSWorkspace.shared.notificationCenter
+        for name in [NSWorkspace.didMountNotification, NSWorkspace.didUnmountNotification, NSWorkspace.didRenameVolumeNotification] {
+            volumeObservers.append(nc.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.volumesVersion += 1 }
+            })
+        }
     }
 
     var active: Pane { workspace.active }
@@ -212,6 +224,10 @@ final class AppModel {
             guard mods.isEmpty || mods == .option, pane.page == .directory,
                   let entry = pane.selectedEntries.first else { return false }
             open(side, entry, enterPackages: mods == .option)
+            return true
+        case KeyCode.delete where mods == .command || mods == [.command, .option]:
+            guard pane.page == .directory else { return false }
+            runFunction(.delete)
             return true
         case KeyCode.delete where mods.isEmpty:
             guard pane.page == .directory else { return false }

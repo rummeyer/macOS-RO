@@ -21,6 +21,19 @@ public final class Workspace {
 
     public func toggleActive() { activeSide = activeSide.other }
 
+    /// LSWAP: the two panes exchange their directories.
+    public func swapDirectories() async throws {
+        guard let l = left.url, let r = right.url else { return }
+        try await left.load(r)
+        try await right.load(l)
+    }
+
+    /// LCOPY: the target pane loads the active pane's directory.
+    public func copyDirectoryToTarget() async throws {
+        guard let url = active.url else { return }
+        try await target.load(url)
+    }
+
     /// Runs a pane operation and puts any error into the status bar.
     public func perform(_ operation: () async throws -> Void) async {
         do { try await operation() } catch { status = Self.message(for: error) }

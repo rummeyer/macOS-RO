@@ -26,7 +26,8 @@ struct VolumesList: View {
     @State private var selection: URL?
 
     private var volumes: [VolumeInfo] {
-        (FileManager.default.mountedVolumeURLs(includingResourceValuesForKeys: nil, options: [.skipHiddenVolumes]) ?? [])
+        _ = model.volumesVersion // refresh on mount/unmount
+        return (FileManager.default.mountedVolumeURLs(includingResourceValuesForKeys: nil, options: [.skipHiddenVolumes]) ?? [])
             .compactMap(VolumeInfo.of)
     }
 

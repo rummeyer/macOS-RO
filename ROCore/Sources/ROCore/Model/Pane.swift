@@ -117,6 +117,9 @@ public final class Pane {
 
     // MARK: History (Buffers)
 
+    /// The directory visited before the current one (CURRENT).
+    public var previousDirectory: URL? { history.dropFirst().first }
+
     public func remember(_ url: URL) {
         history.removeAll { $0 == url }
         history.insert(url, at: 0)
@@ -134,6 +137,28 @@ public final class Pane {
     public func selectAll() { selection = Set(entries.map(\.id)) }
     public func selectNone() { selection = [] }
     public func toggleSelection() { selection = Set(entries.map(\.id)).subtracting(selection) }
+
+    /// BYNAME: selects entries matching the pattern (added to the selection). Returns the count.
+    @discardableResult
+    public func select(matching pattern: String, filesOnly: Bool = false) -> Int {
+        let p = Pattern(pattern)
+        let hits = entries.filter { p.matches($0.name) && (!filesOnly || !$0.isFolder) }.map(\.id)
+        selection.formUnion(hits)
+        return hits.count
+    }
+
+    /// UPDATE: selects files that are missing in `other` or newer than there.
+    @discardableResult
+    public func selectUpdates(comparedTo other: [Entry]) -> Int {
+        let byName = Dictionary(other.map { ($0.name.lowercased(), $0) }, uniquingKeysWith: { a, _ in a })
+        let hits = entries.filter { e in
+            guard !e.isFolder else { return byName[e.name.lowercased()] == nil }
+            guard let o = byName[e.name.lowercased()] else { return true }
+            return e.sortDate.timeIntervalSince(o.sortDate) > 1 // FAT and network volumes round times
+        }.map(\.id)
+        selection = Set(hits)
+        return hits.count
+    }
 
     /// Applies a new config's pane settings.
     public func apply(_ settings: PaneSettings, showHidden: Bool, historyLimit: Int) {

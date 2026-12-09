@@ -59,10 +59,21 @@ extension AppModel {
         case .quicklook: quickLook()
         case .terminal: openTerminal()
         case .reveal: reveal()
+        case .byname: selectByName()
+        case .update: selectUpdates()
+        case .bytes: bytes()
+        case .fit: fit()
+        case .info: info()
+        case .disk: disk()
+        case .protect: protect()
+        case .tags: editTags()
+        case .lcopy: copyPaneToTarget()
+        case .lswap: swapPanes()
+        case .lfold: toggleFold()
+        case .current: current()
+        case .help: help()
         case .quit: NSApp.terminate(nil)
         case .about: NSApp.orderFrontStandardAboutPanel(nil)
-        default:
-            workspace.status = "\(f.displayName) is not implemented yet"
         }
     }
 }

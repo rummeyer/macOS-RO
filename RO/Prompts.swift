@@ -26,6 +26,9 @@ final class Prompt: Identifiable {
     let cancelIndex: Int?
     var text: String
     var date: Date
+    /// Optional checkbox under the field (e.g. "Locked" in PROTECT).
+    var toggleLabel: String?
+    var toggle = false
     @ObservationIgnored private var continuation: CheckedContinuation<Answer, Never>?
 
     init(title: String, message: String = "", kind: Kind = .choice, buttons: [String],
@@ -104,7 +107,8 @@ struct PromptSheet: View {
         VStack(alignment: .leading, spacing: 12) {
             Text(prompt.title).font(.headline)
             if !prompt.message.isEmpty {
-                Text(prompt.message).font(.callout).foregroundStyle(.secondary)
+                Text(prompt.message).font(.system(.callout, design: prompt.message.contains("\n") ? .monospaced : .default))
+                    .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .textSelection(.enabled)
             }
@@ -121,6 +125,9 @@ struct PromptSheet: View {
                     .datePickerStyle(.field)
             case .choice:
                 EmptyView()
+            }
+            if let label = prompt.toggleLabel {
+                Toggle(label, isOn: $prompt.toggle)
             }
             HStack {
                 Spacer()

@@ -10,8 +10,8 @@ struct MainView: View {
     var body: some View {
         VStack(spacing: 6) {
             HSplitView {
-                PaneView(pane: model.workspace.left)
-                PaneView(pane: model.workspace.right)
+                if model.folded != .left { PaneView(pane: model.workspace.left) }
+                if model.folded != .right { PaneView(pane: model.workspace.right) }
             }
             if model.config.general.driveButtons == .active {
                 DriveBar(side: nil)

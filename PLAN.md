@@ -313,7 +313,7 @@ ARCHIVETYPE list/extract (LISTARC/UNARC).
 *Done when:* the default buttons (Read, Run, Arc, Edit, Term) work on a
 multi-selection.
 
-**M5 – The rest of the functions + pages**
+**M5 – The rest of the functions + pages ✅**
 Selection functions (ALL, NONE, TOGGLE, BYNAME, UPDATE), BYTES, FIT, INFO,
 DISK, PROTECT, TAGS, SETDATE, CHANGE, LCOPY, LSWAP, LFOLD; Buffers page (path
 history), Volumes page (live), hotdirs (⌘1…⌘0), user menu.
