@@ -305,7 +305,7 @@ Finder. Auto-refresh of panes on file system changes.
 *Done when:* COPY/MOVE/DELETE of a large folder tree works, can be cancelled,
 and nothing is lost on error.
 
-**M4 – Commands + filetypes**
+**M4 – Commands + filetypes ✅**
 Placeholder expansion (`%f … %R`, `&b … &w`) with exhaustive tests,
 `%r`/`%R` string requesters, `Process` runner, output window. Filetype
 matching (pattern + magic), ACTION on double-click, Quick Look on space,

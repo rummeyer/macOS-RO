@@ -20,10 +20,6 @@ extension AppModel {
         }
     }
 
-    func runCommand(_ command: String) {
-        workspace.status = "Command: \(command) (not implemented yet)"
-    }
-
     func runFunction(_ f: ROFunction) {
         let side = workspace.activeSide
         let pane = workspace.active
@@ -57,6 +53,12 @@ extension AppModel {
         case .dup: duplicateSelection()
         case .touch: touch()
         case .setdate: setDate()
+        case .action: action(pane.selectedEntries)
+        case .listarc: archive(extract: false)
+        case .unarc: archive(extract: true)
+        case .quicklook: quickLook()
+        case .terminal: openTerminal()
+        case .reveal: reveal()
         case .quit: NSApp.terminate(nil)
         case .about: NSApp.orderFrontStandardAboutPanel(nil)
         default:

@@ -1,0 +1,65 @@
+import Foundation
+
+public struct CommandResult: Sendable, Equatable {
+    public var status: Int32
+    public var output: String
+    public var succeeded: Bool { status == 0 }
+}
+
+/// Runs shell text through `/bin/zsh -lc` so the user's PATH works.
+public enum CommandRunner {
+    public static let shell = "/bin/zsh"
+
+    /// Runs one command; `onOutput` gets stdout and stderr as they arrive.
+    /// Cancelling the task terminates the process.
+    public static func run(_ command: String, in directory: URL?, login: Bool = true,
+                           onOutput: @escaping @Sendable (String) -> Void = { _ in }) async -> CommandResult {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: shell)
+        process.arguments = [login ? "-lc" : "-c", command]
+        if let directory { process.currentDirectoryURL = directory }
+        process.standardInput = FileHandle.nullDevice
+        let pipe = Pipe()
+        process.standardOutput = pipe
+        process.standardError = pipe
+        let collected = Collected()
+        pipe.fileHandleForReading.readabilityHandler = { h in
+            let data = h.availableData
+            guard !data.isEmpty else { return }
+            let text = String(decoding: data, as: UTF8.self)
+            collected.append(text)
+            onOutput(text)
+        }
+        do {
+            try process.run()
+        } catch {
+            pipe.fileHandleForReading.readabilityHandler = nil
+            return CommandResult(status: -1, output: "Cannot run \(shell): \(error.localizedDescription)")
+        }
+        let status: Int32 = await withTaskCancellationHandler {
+            await withCheckedContinuation { cont in
+                DispatchQueue.global().async {
+                    process.waitUntilExit()
+                    cont.resume(returning: process.terminationStatus)
+                }
+            }
+        } onCancel: {
+            process.terminate()
+        }
+        // Drain what is left in the pipe.
+        pipe.fileHandleForReading.readabilityHandler = nil
+        if let rest = try? pipe.fileHandleForReading.readToEnd(), !rest.isEmpty {
+            let text = String(decoding: rest, as: UTF8.self)
+            collected.append(text)
+            onOutput(text)
+        }
+        return CommandResult(status: status, output: collected.text)
+    }
+}
+
+final class Collected: @unchecked Sendable {
+    private let lock = NSLock()
+    private var buffer = ""
+    func append(_ s: String) { lock.withLock { buffer += s } }
+    var text: String { lock.withLock { buffer } }
+}

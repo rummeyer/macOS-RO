@@ -4,6 +4,7 @@ import ROCore
 struct MainView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.theme) private var theme
+    @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         VStack(spacing: 6) {
@@ -28,6 +29,7 @@ struct MainView: View {
                 }
             }
         }
+        .onAppear { model.openWindowAction = openWindow }
         .sheet(item: promptBinding) { prompt in
             PromptSheet(prompt: prompt)
         }

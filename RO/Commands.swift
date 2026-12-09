@@ -1,0 +1,188 @@
+import SwiftUI
+import ROCore
+
+/// Output of shell commands (RO's output window).
+@MainActor @Observable
+final class OutputLog {
+    var text = ""
+    var running = 0
+
+    func append(_ s: String) {
+        text += s
+        // Keep the log from growing without bound.
+        if text.count > 400_000 { text = String(text.suffix(300_000)) }
+    }
+
+    func clear() { text = "" }
+}
+
+extension AppModel {
+    var commandContext: CommandContext {
+        CommandContext(source: workspace.active.url, target: workspace.target.url)
+    }
+
+    /// Runs a button/menu command on the selection of the active pane.
+    func runCommand(_ command: String, files explicit: [URL]? = nil, forceOutput: Bool = false) {
+        let template = CommandTemplate(command)
+        let sourceSide = workspace.activeSide
+        let source = workspace.active
+        let ctx = commandContext
+        let selected = explicit ?? source.selectedEntries.map(\.url)
+        if template.isPerFile && selected.isEmpty {
+            workspace.status = "Nothing selected"
+            return
+        }
+        Task {
+            var once: String?
+            if template.asksOnce {
+                guard let s = await askText("Command", "Enter a string for:\n\(command)") else { return }
+                once = s
+            }
+            var runs: [(cmd: String, file: URL?)] = []
+            for file in template.isPerFile ? selected.map(Optional.some) : [nil] {
+                var perFile: String?
+                if template.asksPerFile {
+                    let what = file.map { "for \($0.lastPathComponent)" } ?? ""
+                    guard let s = await askText("Command", "Enter a string \(what):\n\(command)") else { return }
+                    perFile = s
+                }
+                runs.append((template.expand(ctx, file: file, perFile: perFile, once: once), file))
+            }
+            await execute(runs, template: template, workingDirectory: template.workingDirectory(ctx),
+                          forceOutput: forceOutput, sourceSide: sourceSide)
+        }
+    }
+
+    private func execute(_ runs: [(cmd: String, file: URL?)], template: CommandTemplate, workingDirectory: URL?,
+                         forceOutput: Bool, sourceSide: Side) async {
+        let mode = config.general.output
+        let show = forceOutput || template.flags.contains(.waitOutput) || mode == .on
+        if show { showOutput() }
+        output.running += 1
+        defer { output.running -= 1 }
+        var processed: [URL] = []
+        var failure: CommandResult?
+        for run in runs {
+            workspace.status = "Running: \(run.cmd)"
+            if mode != .off || show { output.append("$ \(run.cmd)\n") }
+            let log = output
+            let autoShow = mode == .auto && !show
+            let result = await CommandRunner.run(run.cmd, in: workingDirectory) { text in
+                Task { @MainActor [weak self] in
+                    log.append(text)
+                    if autoShow { self?.showOutput() }
+                }
+            }
+            if !result.succeeded {
+                failure = result
+                if mode != .off || show { output.append("[exit \(result.status)]\n") }
+                if !template.flags.contains(.noBreak) { break }
+            } else if let f = run.file {
+                processed.append(f)
+            }
+        }
+        if let failure {
+            let detail = failure.output.split(separator: "\n").last.map(String.init) ?? ""
+            workspace.status = "Command failed (exit \(failure.status))" + (detail.isEmpty ? "" : ": \(detail)")
+        } else {
+            workspace.status = runs.count == 1 ? "Done: \(runs[0].cmd)" : "Done: \(runs.count) commands"
+        }
+        if !template.flags.contains(.keepSelection) {
+            let names = Set(processed.map(\.lastPathComponent))
+            workspace.pane(sourceSide).selection.subtract(names)
+        }
+        if template.flags.contains(.reloadSource) { reload(sourceSide) }
+        if template.flags.contains(.reloadTarget) { reload(sourceSide.other) }
+        notifyCompleted()
+    }
+
+    /// Opens the output window without taking the keyboard away from the lists.
+    func showOutput() {
+        if NSApp.windows.contains(where: { $0.identifier?.rawValue.hasPrefix("output") == true && $0.isVisible }) { return }
+        let previous = NSApp.keyWindow
+        openWindowAction?(id: "output")
+        DispatchQueue.main.async { previous?.makeKeyAndOrderFront(nil) }
+    }
+
+    // MARK: Filetypes
+
+    /// ACTION / double-click on files: the configured filetype command.
+    func action(_ files: [Entry]) {
+        let matcher = FileTypeMatcher(config)
+        for e in files {
+            if e.isFolder { continue }
+            if e.isPackage { NSWorkspace.shared.open(e.url); continue }
+            let match = matcher.match(e.url)
+            runCommand(match.command, files: [e.url])
+        }
+    }
+
+    /// LISTARC (list) and UNARC (extract) for the selected archives.
+    func archive(extract: Bool) {
+        let matcher = FileTypeMatcher(config)
+        let selected = workspace.active.selectedEntries.filter { !$0.isFolder }
+        guard !selected.isEmpty else { workspace.status = "Nothing selected"; return }
+        var unknown: [String] = []
+        for e in selected {
+            guard let type = matcher.archive(e.url) else { unknown.append(e.name); continue }
+            runCommand(extract ? type.extract : type.list, files: [e.url], forceOutput: !extract)
+        }
+        if !unknown.isEmpty { workspace.status = "Not an archive: \(unknown.joined(separator: ", "))" }
+    }
+
+    // MARK: macOS extras
+
+    func openTerminal() {
+        guard let dir = workspace.active.url else { return }
+        let app = config.general.terminal
+        Task {
+            let r = await CommandRunner.run("open -a \(CommandTemplate.quote(app)) \(CommandTemplate.quote(dir.path))",
+                                            in: nil, login: false)
+            if !r.succeeded { workspace.status = "Cannot open \(app): \(r.output)" }
+        }
+    }
+
+    func reveal() {
+        let selected = workspace.active.selectedEntries.map(\.url)
+        if !selected.isEmpty {
+            NSWorkspace.shared.activateFileViewerSelecting(selected)
+        } else if let dir = workspace.active.url {
+            NSWorkspace.shared.activateFileViewerSelecting([dir])
+        }
+    }
+
+    func quickLook() {
+        let urls = workspace.active.selectedEntries.map(\.url)
+        QuickLook.shared.toggle(urls)
+    }
+}
+
+/// RO's output window.
+struct OutputWindow: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ScrollViewReader { proxy in
+                ScrollView {
+                    Text(model.output.text.isEmpty ? "No output." : model.output.text)
+                        .font(.system(size: 12, design: .monospaced))
+                        .textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(8)
+                    Color.clear.frame(height: 1).id("end")
+                }
+                .onChange(of: model.output.text) { proxy.scrollTo("end", anchor: .bottom) }
+            }
+            Divider()
+            HStack {
+                if model.output.running > 0 { ProgressView().controlSize(.small); Text("Running…") }
+                Spacer()
+                Button("Clear") { model.output.clear() }
+            }
+            .padding(8)
+        }
+        .frame(minWidth: 480, minHeight: 240)
+    }
+}

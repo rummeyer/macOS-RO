@@ -16,6 +16,15 @@ struct ROApp: App {
         }
         .defaultSize(width: 1100, height: 760)
         .commands { ROCommands(model: model) }
+
+        Window("Output", id: "output") {
+            OutputWindow()
+                .environment(model)
+                .environment(\.theme, model.theme)
+        }
+        .defaultSize(width: 640, height: 320)
+        .keyboardShortcut("o", modifiers: [.command, .shift])
+        .restorationBehavior(.disabled)
     }
 }
 

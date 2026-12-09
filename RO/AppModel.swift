@@ -14,6 +14,9 @@ final class AppModel {
     /// Running file operations (one at a time; the chain orders them).
     var operations: [RunningOperation] = []
     @ObservationIgnored var operationChain: Task<Void, Never>?
+    let output = OutputLog()
+    /// Set by the main view, so the model can open the output window.
+    @ObservationIgnored var openWindowAction: OpenWindowAction?
     /// The lists, so keyboard focus can be moved to the active one.
     @ObservationIgnored private var tables: [Side: WeakTable] = [:]
 
@@ -157,12 +160,13 @@ final class AppModel {
         go(target, to: url)
     }
 
-    /// Double-click / Return on an entry.
+    /// Double-click / Return on an entry: enter folders, run the filetype action on files.
     func open(_ side: Side, _ entry: Entry, enterPackages: Bool = false) {
         if entry.isFolder || (enterPackages && entry.isDirectory) {
             go(side, to: entry.url)
         } else {
-            NSWorkspace.shared.open(entry.url)
+            activate(side)
+            action([entry])
         }
     }
 

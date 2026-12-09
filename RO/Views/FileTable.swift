@@ -1,4 +1,5 @@
 import AppKit
+import QuickLookUI
 import SwiftUI
 import UniformTypeIdentifiers
 import ROCore
@@ -155,6 +156,7 @@ struct FileTable: NSViewRepresentable {
             let ids = Set(table.selectedRowIndexes.compactMap { $0 < entries.count ? entries[$0].id : nil })
             if ids != parent.pane.selection { parent.pane.selection = ids }
             if !ids.isEmpty { parent.model.activate(parent.pane.side) }
+            QuickLook.shared.update(parent.pane.selectedEntries.map(\.url))
         }
 
         func tableView(_ tableView: NSTableView, sortDescriptorsDidChange oldDescriptors: [NSSortDescriptor]) {
@@ -242,6 +244,13 @@ final class ROTableView: NSTableView {
         if model?.handleKey(event, side: side) == true { return }
         super.keyDown(with: event)
     }
+
+    // Quick Look panel control through the responder chain.
+    nonisolated override func acceptsPreviewPanelControl(_ panel: QLPreviewPanel!) -> Bool { true }
+    nonisolated override func beginPreviewPanelControl(_ panel: QLPreviewPanel!) {
+        MainActor.assumeIsolated { panel.dataSource = QuickLook.shared }
+    }
+    nonisolated override func endPreviewPanelControl(_ panel: QLPreviewPanel!) {}
 
     override func mouseDown(with event: NSEvent) {
         model?.activate(side)
