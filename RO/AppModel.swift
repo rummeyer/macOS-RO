@@ -40,7 +40,7 @@ final class AppModel {
     }
 
     var active: Pane { workspace.active }
-    var theme: Theme { .modern }
+    var theme: Theme { config.general.theme == .retro ? .retro : .modern }
 
     func register(_ table: ROTableView, for side: Side) { tables[side] = WeakTable(table: table) }
 

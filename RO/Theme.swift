@@ -28,6 +28,10 @@ struct Theme: Sendable {
     var buttonBorderWidth: CGFloat
     var buttonCornerRadius: CGFloat
     var buttonVerticalPadding: CGFloat
+    var alternatingRows: Bool
+    /// nil = follow the system (light/dark).
+    var colorScheme: ColorScheme?
+    var selectionBackground: Color?
 
     static let modern = Theme(
         id: "modern",
@@ -53,7 +57,47 @@ struct Theme: Sendable {
         buttonBorder: Color(nsColor: .separatorColor),
         buttonBorderWidth: 0.5,
         buttonCornerRadius: 6,
-        buttonVerticalPadding: 3)
+        buttonVerticalPadding: 3,
+        alternatingRows: true,
+        colorScheme: nil,
+        selectionBackground: nil)
+
+    /// Amiga Workbench 2 look: grey, black, white and blue pens, square buttons.
+    /// Uses the system monospaced font; a Topaz look-alike can be bundled once
+    /// its licence is checked (PLAN.md §3).
+    static let retro: Theme = {
+        let grey = Color(red: 0xAA / 255, green: 0xAA / 255, blue: 0xAA / 255)
+        let blue = Color(red: 0x66 / 255, green: 0x88 / 255, blue: 0xBB / 255)
+        let mono = NSFont.monospacedSystemFont(ofSize: 12, weight: .regular)
+        return Theme(
+            id: "retro",
+            listNSFont: mono,
+            secondaryForeground: .black,
+            listFont: .system(size: 12, design: .monospaced),
+            infoFont: .system(size: 12, weight: .bold, design: .monospaced),
+            buttonFont: .system(size: 11, weight: .medium, design: .monospaced),
+            statusFont: .system(size: 11, design: .monospaced),
+            activeInfoBackground: blue,
+            activeInfoForeground: .white,
+            inactiveInfoBackground: grey,
+            inactiveInfoForeground: .black,
+            functionButtonForeground: Color(red: 0, green: 0x22 / 255, blue: 0x88 / 255),
+            commandButtonForeground: .black,
+            directoryForeground: .white,
+            fileForeground: .black,
+            windowBackground: grey,
+            paneBackground: grey,
+            showsIcons: false,
+            buttonBackground: grey,
+            buttonPressedBackground: blue,
+            buttonBorder: .black,
+            buttonBorderWidth: 1,
+            buttonCornerRadius: 0,
+            buttonVerticalPadding: 2,
+            alternatingRows: false,
+            colorScheme: .light,
+            selectionBackground: blue)
+    }()
 }
 
 private struct ThemeKey: EnvironmentKey {

@@ -11,6 +11,7 @@ struct ROApp: App {
             MainView()
                 .environment(model)
                 .environment(\.theme, model.theme)
+                .preferredColorScheme(model.theme.colorScheme)
                 .onAppear {
                     appDelegate.model = model
                     #if DEBUG
@@ -49,7 +50,7 @@ struct ROCommands: Commands {
                 .keyboardShortcut("r", modifiers: [.command, .option])
         }
         CommandGroup(after: .sidebar) {
-            Button(model.workspace.left.showHidden ? "Hide Hidden Files" : "Show Hidden Files") { model.toggleHidden() }
+            Button(model.workspace.left.showHidden ? LocalizedStringKey("Hide Hidden Files") : LocalizedStringKey("Show Hidden Files")) { model.toggleHidden() }
                 .keyboardShortcut(".", modifiers: [.command, .shift])
             Divider()
             Button("Next Button Bank") { model.nextBank() }
@@ -110,7 +111,7 @@ struct ROCommands: Commands {
             Divider()
             Button("Swap Panes") { model.runFunction(.lswap) }.keyboardShortcut("u", modifiers: .command)
             Button("Same Directory in Other Pane") { model.runFunction(.lcopy) }.keyboardShortcut("=", modifiers: [.command, .option])
-            Button(model.folded == nil ? "Fold Other Pane" : "Unfold Pane") { model.runFunction(.lfold) }
+            Button(model.folded == nil ? LocalizedStringKey("Fold Other Pane") : LocalizedStringKey("Unfold Pane")) { model.runFunction(.lfold) }
             Button("Change Sort") { model.runFunction(.change) }
             Divider()
             Button("Quick Look") { model.runFunction(.quicklook) }.keyboardShortcut("y", modifiers: .command)
@@ -159,10 +160,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let running = !model.operations.isEmpty
         guard model.config.general.quitVerify || running else { return .terminateNow }
         let alert = NSAlert()
-        alert.messageText = "Quit RO?"
+        alert.messageText = String(localized: "Quit RO?")
         if running { alert.informativeText = "A file operation is still running and will be cancelled." }
-        alert.addButton(withTitle: "Quit")
-        alert.addButton(withTitle: "Cancel")
+        alert.addButton(withTitle: String(localized: "Quit"))
+        alert.addButton(withTitle: String(localized: "Cancel"))
         guard alert.runModal() == .alertFirstButtonReturn else { return .terminateCancel }
         model.operations.forEach { $0.cancel() }
         return .terminateNow

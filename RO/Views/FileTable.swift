@@ -101,6 +101,9 @@ struct FileTable: NSViewRepresentable {
                 let dirChanged = new.first?.url.deletingLastPathComponent() != entries.first?.url.deletingLastPathComponent()
                 entries = new
                 table.backgroundColor = NSColor(theme.paneBackground)
+                table.usesAlternatingRowBackgroundColors = theme.alternatingRows
+                table.gridStyleMask = []
+                table.style = theme.id == "retro" ? .plain : .inset
                 table.reloadData()
                 if dirChanged { table.scrollRowToVisible(0) }
             }
@@ -149,6 +152,13 @@ struct FileTable: NSViewRepresentable {
                 cell.imageView?.isHidden = !theme.showsIcons
             }
             return cell
+        }
+
+        func tableView(_ tableView: NSTableView, rowViewForRow row: Int) -> NSTableRowView? {
+            guard let color = theme?.selectionBackground else { return nil }
+            let v = ThemedRowView()
+            v.selectionColor = NSColor(color)
+            return v
         }
 
         func tableViewSelectionDidChange(_ notification: Notification) {
@@ -258,6 +268,18 @@ final class ROTableView: NSTableView {
     }
 }
 
+/// Row with a theme-defined selection colour (retro theme).
+final class ThemedRowView: NSTableRowView {
+    var selectionColor: NSColor = .selectedContentBackgroundColor
+
+    override func drawSelection(in dirtyRect: NSRect) {
+        selectionColor.setFill()
+        bounds.fill()
+    }
+
+    override var interiorBackgroundStyle: NSView.BackgroundStyle { isSelected ? .emphasized : .normal }
+}
+
 final class FileCell: NSTableCellView {
     init(identifier: NSUserInterfaceItemIdentifier, withIcon: Bool) {
         super.init(frame: .zero)
@@ -294,12 +316,12 @@ final class FileCell: NSTableCellView {
 extension Column {
     var title: String {
         switch self {
-        case .name: "Name"
-        case .size: "Size"
-        case .date: "Date"
-        case .time: "Time"
-        case .tags: "Tags"
-        case .kind: "Kind"
+        case .name: String(localized: "Name")
+        case .size: String(localized: "Size")
+        case .date: String(localized: "Date")
+        case .time: String(localized: "Time")
+        case .tags: String(localized: "Tags")
+        case .kind: String(localized: "Kind")
         }
     }
 

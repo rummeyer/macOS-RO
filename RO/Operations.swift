@@ -252,7 +252,7 @@ struct ProgressPanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(operation.title).font(.headline)
-            Text(operation.progress.current.isEmpty ? "Preparing…" : operation.progress.current)
+            Text(operation.progress.current.isEmpty ? String(localized: "Preparing…") : operation.progress.current)
                 .lineLimit(1).truncationMode(.middle)
                 .font(.callout)
             ProgressView(value: operation.progress.fraction)

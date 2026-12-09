@@ -166,7 +166,7 @@ struct OutputWindow: View {
         VStack(spacing: 0) {
             ScrollViewReader { proxy in
                 ScrollView {
-                    Text(model.output.text.isEmpty ? "No output." : model.output.text)
+                    Text(model.output.text.isEmpty ? String(localized: "No output.") : model.output.text)
                         .font(.system(size: 12, design: .monospaced))
                         .textSelection(.enabled)
                         .frame(maxWidth: .infinity, alignment: .leading)

@@ -105,7 +105,7 @@ struct PromptSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(prompt.title).font(.headline)
+            Text(LocalizedStringKey(prompt.title)).font(.headline)
             if !prompt.message.isEmpty {
                 Text(prompt.message).font(.system(.callout, design: prompt.message.contains("\n") ? .monospaced : .default))
                     .foregroundStyle(.secondary)
@@ -127,19 +127,19 @@ struct PromptSheet: View {
                 EmptyView()
             }
             if let label = prompt.toggleLabel {
-                Toggle(label, isOn: $prompt.toggle)
+                Toggle(LocalizedStringKey(label), isOn: $prompt.toggle)
             }
             HStack {
                 Spacer()
                 ForEach(Array(prompt.buttons.enumerated()).reversed(), id: \.offset) { i, title in
                     if i == 0 {
-                        Button(title) { prompt.finish(prompt.answer(for: i)) }
+                        Button(LocalizedStringKey(title)) { prompt.finish(prompt.answer(for: i)) }
                             .keyboardShortcut(.defaultAction)
                     } else if i == prompt.cancelIndex {
-                        Button(title) { prompt.finish(.cancel) }
+                        Button(LocalizedStringKey(title)) { prompt.finish(.cancel) }
                             .keyboardShortcut(.cancelAction)
                     } else {
-                        Button(title) { prompt.finish(prompt.answer(for: i)) }
+                        Button(LocalizedStringKey(title)) { prompt.finish(prompt.answer(for: i)) }
                     }
                 }
             }
