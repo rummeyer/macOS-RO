@@ -1,0 +1,35 @@
+import AppKit
+import ROCore
+
+/// What RO asks of macOS outside its own windows: opening files and apps,
+/// the Finder, Quick Look, the Terminal, quitting. The app uses `.live`;
+/// tests replace it, so they never open anything on the desktop.
+struct SystemActions {
+    var open: @MainActor (URL) -> Void
+    var openWith: @MainActor (_ files: [URL], _ app: URL) -> Void
+    var reveal: @MainActor ([URL]) -> Void
+    var quickLook: @MainActor ([URL]) -> Void
+    var terminal: @MainActor (_ app: String, _ directory: URL) async -> CommandResult
+    var quit: @MainActor () -> Void
+    var about: @MainActor () -> Void
+    var activate: @MainActor () -> Void
+    var isActive: @MainActor () -> Bool
+    var requestAttention: @MainActor (NSApplication.RequestUserAttentionType) -> Void
+
+    static let live = SystemActions(
+        open: { NSWorkspace.shared.open($0) },
+        openWith: { files, app in
+            NSWorkspace.shared.open(files, withApplicationAt: app, configuration: NSWorkspace.OpenConfiguration())
+        },
+        reveal: { NSWorkspace.shared.activateFileViewerSelecting($0) },
+        quickLook: { QuickLook.shared.toggle($0) },
+        terminal: { app, dir in
+            await CommandRunner.run("open -a \(CommandTemplate.quote(app)) \(CommandTemplate.quote(dir.path))",
+                                    in: nil, login: false)
+        },
+        quit: { NSApp.terminate(nil) },
+        about: { NSApp.orderFrontStandardAboutPanel(nil) },
+        activate: { NSApp.activate() },
+        isActive: { NSApp.isActive },
+        requestAttention: { _ = NSApp.requestUserAttention($0) })
+}

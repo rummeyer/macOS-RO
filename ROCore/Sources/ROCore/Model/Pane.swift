@@ -31,6 +31,10 @@ public final class Pane {
         didSet { if autoRefresh != oldValue { watch(autoRefresh ? url : nil) } }
     }
     private var generation = 0
+    /// Target of the load in progress, if any.
+    private var loadingURL: URL?
+    /// Superseded loads waiting for the newest one to finish.
+    @ObservationIgnored private var settleWaiters: [CheckedContinuation<Void, Never>] = []
     @ObservationIgnored private var watcher: DirectoryWatcher?
     @ObservationIgnored private var refreshPending = false
 
@@ -50,11 +54,24 @@ public final class Pane {
         generation += 1
         let myGeneration = generation
         isLoading = true
-        defer { if myGeneration == generation { isLoading = false } }
+        loadingURL = target
+        defer {
+            if myGeneration == generation {
+                isLoading = false
+                loadingURL = nil
+                let waiters = settleWaiters
+                settleWaiters = []
+                waiters.forEach { $0.resume() }
+            }
+        }
         let loaded = try await Task.detached(priority: .userInitiated) {
             (try DirectoryLoader.load(target, showHidden: showHidden), VolumeInfo.of(target))
         }.value
-        guard myGeneration == generation else { return } // a newer load won
+        guard myGeneration == generation else {
+            // A newer load won: return once it is done, so callers see the final state.
+            if isLoading { await withCheckedContinuation { settleWaiters.append($0) } }
+            return
+        }
         let same = target == url
         url = target
         entries = sort.sorted(loaded.0)
@@ -89,9 +106,12 @@ public final class Pane {
         }
     }
 
+    /// Reads the directory again. While a load is in progress (the user is
+    /// changing directories), its target is reloaded instead, so a refresh
+    /// never takes the pane back to where it was.
     public func reload() async throws {
-        guard let url else { return }
-        try await load(url)
+        guard let target = loadingURL ?? url else { return }
+        try await load(target)
     }
 
     public func parent() async throws {

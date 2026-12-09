@@ -3,7 +3,7 @@ import ROCore
 
 @main
 struct ROApp: App {
-    @State private var model = AppModel()
+    @State private var model = AppModel.forThisProcess()
     @NSApplicationDelegateAdaptor private var appDelegate: AppDelegate
 
     var body: some Scene {
@@ -164,7 +164,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let model { model.openExternal(urls) } else { pending += urls }
     }
 
-    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { !AppModel.isRunningTests }
+
+    /// While hosting unit tests: no Dock icon, no windows, no stolen focus.
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        if AppModel.isRunningTests { NSApp.setActivationPolicy(.prohibited) }
+    }
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        guard AppModel.isRunningTests else { return }
+        DispatchQueue.main.async { NSApp.windows.forEach { $0.orderOut(nil) } }
+    }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         guard let model else { return .terminateNow }

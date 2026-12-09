@@ -669,6 +669,7 @@ the target up to date.
 ```sh
 cd ROCore && swift test      # the logic, with unit tests
 xcodebuild -scheme RO build  # the app (or open RO.xcodeproj in Xcode 26+)
+xcodebuild -scheme RO test   # the app's own tests (ROTests, hosted in RO)
 ```
 
 `scripts/release.sh` builds a Developer ID signed, notarized zip (needs a

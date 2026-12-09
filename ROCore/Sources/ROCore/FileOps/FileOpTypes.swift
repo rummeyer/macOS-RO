@@ -88,10 +88,12 @@ public struct FileOpResult: Sendable, Equatable {
     }
 }
 
-public struct FileOpError: Error, Sendable, CustomStringConvertible {
+public struct FileOpError: LocalizedError, Sendable, CustomStringConvertible {
     public let message: String
     public init(_ message: String) { self.message = message }
     public var description: String { message }
+    /// So the status bar shows the message, not "The operation couldn't be completed".
+    public var errorDescription: String? { message }
 }
 
 /// Size of a set of items, recursively (BYTES, FIT, progress totals).

@@ -184,8 +184,10 @@ public struct FileOperations: Sendable {
         if let d = Self.info(dst) {
             if s.isDir && d.isDir {
                 // Merge directories.
+                // An unreadable folder is an error, not an empty one.
+                guard let children = try await run.attempt(src, { try Self.listChildren(of: src) }) else { return false }
                 var ok = true
-                for child in Self.children(of: src) {
+                for child in children {
                     ok = try await transfer(child, to: dst.appendingPathComponent(child.lastPathComponent), move: move, run: run) && ok
                 }
                 run.addDone(files: 1, bytes: 0)
@@ -240,8 +242,9 @@ public struct FileOperations: Sendable {
                 if !Self.exists(dst) { try FileManager.default.createDirectory(at: dst, withIntermediateDirectories: false) }
             }
             if made == nil { return false }
+            guard let children = try await run.attempt(src, { try Self.listChildren(of: src) }) else { return false }
             var ok = true
-            for child in Self.children(of: src) {
+            for child in children {
                 let childDst = dst.appendingPathComponent(child.lastPathComponent)
                 guard let ci = Self.info(child) else { ok = false; continue }
                 if Self.exists(childDst) {
@@ -370,6 +373,11 @@ public struct FileOperations: Sendable {
         return ItemInfo(isDir: type == S_IFDIR, isLink: type == S_IFLNK, size: Int64(st.st_size),
                         modified: Date(timeIntervalSince1970: TimeInterval(st.st_mtimespec.tv_sec)
                                        + TimeInterval(st.st_mtimespec.tv_nsec) / 1e9))
+    }
+
+    /// The items in a directory; throws if it cannot be read.
+    static func listChildren(of url: URL) throws -> [URL] {
+        try FileManager.default.contentsOfDirectory(atPath: url.path).sorted().map { url.appendingPathComponent($0) }
     }
 
     static func children(of url: URL) -> [URL] {

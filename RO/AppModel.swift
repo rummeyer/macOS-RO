@@ -26,12 +26,23 @@ final class AppModel {
     @ObservationIgnored var openWindowAction: OpenWindowAction?
     /// The lists, so keyboard focus can be moved to the active one.
     @ObservationIgnored private var tables: [Side: WeakTable] = [:]
+    /// Finder, Terminal, Quick Look, quitting – replaced in tests.
+    @ObservationIgnored let system: SystemActions
+    /// Moves an item to the Trash; nil = the real Trash. Replaced in tests.
+    @ObservationIgnored let trash: (@Sendable (URL) throws -> Void)?
 
-    init() {
-        configURL = ProcessInfo.processInfo.environment["RO_CONFIG"].map { URL(fileURLWithPath: $0) }
+    /// - Parameters:
+    ///   - configURL: the config file; default `RO_CONFIG` or Application Support.
+    ///   - loadStartDirectories: load the configured directories at start.
+    init(configURL: URL? = nil, loadStartDirectories: Bool = true, system: SystemActions = .live,
+         trash: (@Sendable (URL) throws -> Void)? = nil) {
+        self.configURL = configURL
+            ?? ProcessInfo.processInfo.environment["RO_CONFIG"].map { URL(fileURLWithPath: $0) }
             ?? ConfigStore.defaultURL
+        self.system = system
+        self.trash = trash
         loadConfig(initial: true)
-        startup = Task { await loadStartDirectories() }
+        if loadStartDirectories { startup = Task { await self.loadStartDirectories() } }
         let nc = NSWorkspace.shared.notificationCenter
         for name in [NSWorkspace.didMountNotification, NSWorkspace.didUnmountNotification, NSWorkspace.didRenameVolumeNotification] {
             volumeObservers.append(nc.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
@@ -134,11 +145,11 @@ final class AppModel {
     }
 
     func openConfigFile() {
-        NSWorkspace.shared.open(configURL)
+        system.open(configURL)
     }
 
     func revealConfigFile() {
-        NSWorkspace.shared.activateFileViewerSelecting([configURL])
+        system.reveal([configURL])
     }
 
     // MARK: Banks
@@ -285,4 +296,22 @@ enum KeyCode {
 
 struct WeakTable {
     weak var table: ROTableView?
+}
+
+extension AppModel {
+    /// True while the app hosts unit tests.
+    static var isRunningTests: Bool {
+        ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+            || ProcessInfo.processInfo.environment["XCTestSessionIdentifier"] != nil
+            || NSClassFromString("XCTestCase") != nil
+    }
+
+    /// The app's model. While hosting unit tests it uses a throwaway config
+    /// and loads no directories, so tests never see the user's settings or files.
+    static func forThisProcess() -> AppModel {
+        guard isRunningTests else { return AppModel() }
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("RO-test-host-\(UUID().uuidString)")
+        return AppModel(configURL: dir.appendingPathComponent("config.json"), loadStartDirectories: false,
+                        trash: { _ in throw CocoaError(.featureUnsupported) })
+    }
 }

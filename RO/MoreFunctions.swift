@@ -56,7 +56,7 @@ extension AppModel {
             for e in selected {
                 let text = await Task.detached { Self.infoText(e.url) }.value
                 let answer = await choose(e.name, text, buttons: ["OK", "Show in Finder", "Stop"], cancel: 2)
-                if answer == 1 { NSWorkspace.shared.activateFileViewerSelecting([e.url]) }
+                if answer == 1 { system.reveal([e.url]) }
                 if answer == nil { break }
             }
         }
@@ -199,13 +199,12 @@ extension AppModel {
         }
         let entries = files.map { DirectoryLoader.entry(for: $0) }
         if !entries.isEmpty { action(entries) }
-        NSApp.activate()
+        system.activate()
     }
 
     func help() {
         guard let url = Bundle.main.url(forResource: "Manual", withExtension: "md") else { return }
-        let textEdit = URL(fileURLWithPath: "/System/Applications/TextEdit.app")
-        NSWorkspace.shared.open([url], withApplicationAt: textEdit, configuration: NSWorkspace.OpenConfiguration())
+        system.openWith([url], URL(fileURLWithPath: "/System/Applications/TextEdit.app"))
     }
 }
 

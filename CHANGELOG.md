@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- Copying a folder whose contents cannot be read now reports an error
+  instead of silently creating an empty copy.
+- Error messages from file operations (e.g. "… already exists") are shown
+  as such in the status bar instead of a generic system message.
+- A directory refresh while changing directories no longer takes the
+  listview back to the previous directory.
+- Unit tests for the app (hosted in RO) next to the ROCore tests; CI runs
+  both.
+
 ## 0.9.0 – 2026-12-09
 
 The first release: RO's feature set on macOS, before 1.0.

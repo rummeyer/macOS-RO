@@ -44,6 +44,7 @@ extension AppModel {
             progress: { p in Task { @MainActor in op.progress = p } },
             conflict: { [weak self] c in await self?.askConflict(c) ?? .abort },
             error: { [weak self] f in await self?.askError(f) ?? .abort })
+        if let trash { return FileOperations(options: options, handlers: handlers, trash: trash) }
         return FileOperations(options: options, handlers: handlers)
     }
 
@@ -63,11 +64,11 @@ extension AppModel {
     }
 
     func notifyCompleted() {
-        guard !NSApp.isActive else { return }
+        guard !system.isActive() else { return }
         switch config.general.completed {
         case .quiet: break
-        case .flash: NSApp.requestUserAttention(.informationalRequest)
-        case .popup: NSApp.requestUserAttention(.criticalRequest)
+        case .flash: system.requestAttention(.informationalRequest)
+        case .popup: system.requestAttention(.criticalRequest)
         }
     }
 

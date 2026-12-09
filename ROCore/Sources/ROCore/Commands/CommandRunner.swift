@@ -4,6 +4,11 @@ public struct CommandResult: Sendable, Equatable {
     public var status: Int32
     public var output: String
     public var succeeded: Bool { status == 0 }
+
+    public init(status: Int32, output: String) {
+        self.status = status
+        self.output = output
+    }
 }
 
 /// Runs shell text through `/bin/zsh -lc` so the user's PATH works.

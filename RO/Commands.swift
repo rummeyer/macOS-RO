@@ -111,7 +111,7 @@ extension AppModel {
         let matcher = FileTypeMatcher(config)
         for e in files {
             if e.isFolder { continue }
-            if e.isPackage { NSWorkspace.shared.open(e.url); continue }
+            if e.isPackage { system.open(e.url); continue }
             let match = matcher.match(e.url)
             runCommand(match.command, files: [e.url])
         }
@@ -136,8 +136,7 @@ extension AppModel {
         guard let dir = workspace.active.url else { return }
         let app = config.general.terminal
         Task {
-            let r = await CommandRunner.run("open -a \(CommandTemplate.quote(app)) \(CommandTemplate.quote(dir.path))",
-                                            in: nil, login: false)
+            let r = await system.terminal(app, dir)
             if !r.succeeded { workspace.status = "Cannot open \(app): \(r.output)" }
         }
     }
@@ -145,15 +144,15 @@ extension AppModel {
     func reveal() {
         let selected = workspace.active.selectedEntries.map(\.url)
         if !selected.isEmpty {
-            NSWorkspace.shared.activateFileViewerSelecting(selected)
+            system.reveal(selected)
         } else if let dir = workspace.active.url {
-            NSWorkspace.shared.activateFileViewerSelecting([dir])
+            system.reveal([dir])
         }
     }
 
     func quickLook() {
         let urls = workspace.active.selectedEntries.map(\.url)
-        QuickLook.shared.toggle(urls)
+        system.quickLook(urls)
     }
 }
 

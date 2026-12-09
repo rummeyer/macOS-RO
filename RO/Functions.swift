@@ -72,8 +72,8 @@ extension AppModel {
         case .lfold: toggleFold()
         case .current: current()
         case .help: help()
-        case .quit: NSApp.terminate(nil)
-        case .about: NSApp.orderFrontStandardAboutPanel(nil)
+        case .quit: system.quit()
+        case .about: system.about()
         }
     }
 }

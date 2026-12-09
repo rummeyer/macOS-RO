@@ -17,8 +17,8 @@
   plus VAT (`LICENSING.md`). Copyright in the app's About panel and
   Info.plist: "© 2026 Rummeyer Consulting GmbH". Don't add an open-source
   licence.
-- Before each commit: `cd ROCore && swift test` passes and the app builds
-  (`xcodebuild -scheme RO build`).
+- Before each commit: `cd ROCore && swift test` passes, the app builds
+  (`xcodebuild -scheme RO build`) and its tests pass (`xcodebuild -scheme RO test`).
 - Commit and push finished, tested work without asking; no releases unless
   asked. Never commit secrets or personal data.
 - File operations are destructive: test with temporary directories only,

@@ -124,3 +124,95 @@ import Testing
         #expect(ROFunction.dropped.contains("reboot"))
     }
 }
+
+@Suite struct ConfigDetailTests {
+    @Test func paneSettingsSortSpecAndPlainDecoding() throws {
+        var p = PaneSettings()
+        p.sort = .size; p.order = .descending; p.first = .files
+        #expect(p.sortSpec == SortSpec(key: .size, order: .descending, first: .files))
+        // Decoded on its own (not via Panes): the generic defaults apply.
+        let d = try JSONDecoder().decode(PaneSettings.self, from: Data(#"{"sort": "date"}"#.utf8))
+        #expect(d.sort == .date && d.load == "" && d.columns == PaneSettings().columns)
+    }
+
+    @Test func panesSubscript() {
+        var panes = Panes()
+        #expect(panes[.left].load == "~" && panes[.right].load == "~/Downloads")
+        panes[.left] = PaneSettings(load: "/a")
+        panes[.right] = PaneSettings(load: "/b")
+        #expect(panes.left.load == "/a" && panes.right.load == "/b")
+    }
+
+    @Test func actions() {
+        #expect(ButtonConfig(label: "Empty").action == .none)
+        #expect(ButtonConfig(label: "x", function: "", command: "").action == .none)
+        #expect(ButtonConfig.cmd("x", "ls").action == .command("ls"))
+        #expect(HotKey(key: "cmd+t", function: "terminal").action == .function("terminal"))
+        #expect(HotKey(key: "cmd+l", command: "ls").action == .command("ls"))
+        #expect(HotKey(key: "cmd+n").action == .none)
+        #expect(MenuItem(label: "M", command: "ls").action == .command("ls"))
+    }
+
+    @Test func emptyNestedObjectsGetFieldDefaults() throws {
+        let json = #"""
+        {"general": {"clock": {}}, "copy": {}, "delete": {}, "fileTypes": {"custom": [{}]},
+         "archiveTypes": [{}], "banks": [[{}]]}
+        """#
+        let c = try ConfigStore.decode(Data(json.utf8))
+        #expect(c.general.clock == ClockSettings())
+        #expect(c.copy == CopySettings())
+        #expect(c.delete == DeleteSettings())
+        #expect(c.fileTypes.text == ROConfig.defaults.fileTypes.text)
+        #expect(c.fileTypes.binary == ROConfig.defaults.fileTypes.binary)
+        #expect(c.fileTypes.default == ROConfig.defaults.fileTypes.default)
+        #expect(c.fileTypes.custom == [CustomType()])
+        #expect(c.archiveTypes == [ArchiveType(pattern: "*", name: "", list: "", extract: "")])
+        #expect(c.banks == [[ButtonConfig(label: "")]])
+    }
+
+    @Test func defaultURLIsInApplicationSupport() {
+        let url = ConfigStore.defaultURL
+        #expect(url.lastPathComponent == "config.json")
+        #expect(url.deletingLastPathComponent().lastPathComponent == "RO")
+        #expect(url.path.contains("Application Support"))
+    }
+
+    func message(_ json: String) -> String {
+        do {
+            _ = try ConfigStore.decode(Data(json.utf8))
+            return "no error"
+        } catch {
+            return error.description
+        }
+    }
+
+    @Test func errorMessages() {
+        #expect(message("") == "Invalid JSON: Unexpected end of file")
+        #expect(message(#"{"hotDirs": ["a", null]}"#).hasPrefix("Missing value at hotDirs[1]"))
+        #expect(message(#"{"drives": [{"path": "/"}]}"#) == #"Missing key "label" at drives[0]"#)
+        #expect(message(#"["not an object"]"#).hasPrefix("Wrong type at top level"))
+    }
+
+    @Test func readAndWriteFailures() throws {
+        let t = try TempDir()
+        let missing = t.url.appendingPathComponent("nope.json")
+        do { _ = try ConfigStore.load(from: missing); Issue.record("should fail") } catch {
+            #expect(error.message.hasPrefix("Cannot read \(missing.path)"), "\(error.message)")
+        }
+        // The parent "directory" is a file, so the defaults cannot be written.
+        let blocker = try t.file("blocker", "x")
+        let url = blocker.appendingPathComponent("config.json")
+        do { _ = try ConfigStore.loadOrCreate(at: url); Issue.record("should fail") } catch {
+            #expect(error.message.hasPrefix("Cannot write \(url.path)"), "\(error.message)")
+        }
+    }
+
+    @Test func buttonLabelWithoutUnderline() {
+        let l = ButtonLabel("Fit")
+        #expect(l.before == "Fit" && l.underlined == "" && l.after == "")
+    }
+
+    @Test func functionDisplayName() {
+        #expect(ROFunction.copyas.displayName == "COPYAS")
+    }
+}

@@ -151,3 +151,188 @@ import Testing
         #expect(p.selection.isEmpty)
     }
 }
+
+/// A FileManager that sees names case-sensitively, like a case-sensitive volume.
+final class CaseSensitiveFileManager: FileManager, @unchecked Sendable {
+    override func fileExists(atPath path: String) -> Bool {
+        let url = URL(fileURLWithPath: path)
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: url.deletingLastPathComponent().path)) ?? []
+        return names.contains(url.lastPathComponent)
+    }
+}
+
+@Suite struct PathDetailTests {
+    @Test func exactMatchWinsWithCaseSensitiveNames() throws {
+        let t = try TempDir()
+        try t.dir("Devs")
+        try t.dir("Devsdir")
+        let fm = CaseSensitiveFileManager()
+        #expect(PathResolver.complete(t.url.appendingPathComponent("devs"), fileManager: fm).lastPathComponent == "Devs")
+    }
+
+    @Test func expandWithoutBaseUsesHome() {
+        let home = URL(fileURLWithPath: "/Users/me")
+        #expect(PathResolver.expand("  ", relativeTo: nil, home: home) == home)
+        #expect(PathResolver.expand("Work", relativeTo: nil, home: home).path == "/Users/me/Work")
+    }
+
+    @Test func completeEdgeCases() throws {
+        let t = try TempDir()
+        try t.file("only-a-file")
+        // No candidates, an unreadable parent, an empty last component.
+        let none = t.url.appendingPathComponent("zzz")
+        #expect(PathResolver.complete(none) == none)
+        let noParent = t.url.appendingPathComponent("missing/x")
+        #expect(PathResolver.complete(noParent) == noParent)
+        // Only a file matches the prefix: it is picked (resolve then rejects it).
+        #expect(PathResolver.complete(t.url.appendingPathComponent("only")).lastPathComponent == "only-a-file")
+    }
+}
+
+@Suite struct ModelDetailTests {
+    @Test func volumeInfoNumbers() {
+        let url = URL(fileURLWithPath: "/")
+        let v = VolumeInfo(name: "Disk", url: url, total: 1000, available: 250)
+        #expect(v.used == 750 && v.percentFull == 75)
+        #expect(VolumeInfo(name: "X", url: url, total: 0, available: 0).percentFull == 0)
+        #expect(VolumeInfo(name: "X", url: url, total: 10, available: 20).used == 0)
+        #expect(Format.volume(v) == "Disk  75% full, \(Format.bytes(250)) free, \(Format.bytes(750)) in use")
+        #expect(Format.volume(nil) == "No Directory")
+    }
+
+    @Test func formatErrors() {
+        let posix = NSError(domain: NSCocoaErrorDomain, code: 4,
+                            userInfo: [NSUnderlyingErrorKey: NSError(domain: NSPOSIXErrorDomain, code: Int(ENOENT))])
+        #expect(Format.error(posix) == "No such file or directory")
+        let withPath = NSError(domain: NSCocoaErrorDomain, code: 4,
+                               userInfo: [NSUnderlyingErrorKey: NSError(domain: NSPOSIXErrorDomain, code: Int(EACCES)),
+                                          NSFilePathErrorKey: "/x"])
+        #expect(Format.error(withPath) == "Permission denied (/x)")
+        #expect(Format.error(NSError(domain: "x", code: 1, userInfo: [NSLocalizedDescriptionKey: "boom"])) == "boom")
+        #expect(Format.selection(dirs: 2, files: 1, bytes: nil) == "2 dirs, 1 file selected")
+        #expect(Format.path(URL(fileURLWithPath: "/Users/me"), home: URL(fileURLWithPath: "/Users/me")) == "~")
+    }
+
+    @Test func entryValues() {
+        let e = Entry(url: URL(fileURLWithPath: "/x/A.TXT"), isDirectory: false, tags: ["Red", "Work"])
+        #expect(e.tagText == "Red, Work")
+        #expect(e.sortSize == -1 && e.sortDate == .distantPast)
+        #expect(e.fileExtension == "txt" && e.id == "A.TXT")
+    }
+
+    @Test func magicLength() {
+        #expect(Magic("GIF8?a")?.length == 6)
+        #expect(Magic("$????2D")?.length == 3)
+    }
+
+    @Test func loaderFallbacks() throws {
+        let t = try TempDir()
+        // No resource values at all.
+        let missing = DirectoryLoader.entry(for: t.url.appendingPathComponent(".gone"))
+        #expect(!missing.isDirectory && !missing.isSymlink && missing.isHidden && missing.size == 0 && missing.tags.isEmpty)
+        // A link whose target is missing.
+        try FileManager.default.createSymbolicLink(atPath: t.url.appendingPathComponent("dangling").path,
+                                                   withDestinationPath: "nowhere")
+        let link = DirectoryLoader.entry(for: t.url.appendingPathComponent("dangling"))
+        #expect(link.isSymlink && !link.isDirectory && !link.isPackage)
+    }
+}
+
+@Suite struct FileTypeDetailTests {
+    @Test func matcherFromConfig() throws {
+        let t = try TempDir()
+        var c = ROConfig.defaults
+        c.fileTypes.custom = []
+        c.fileTypes.text = "T"
+        c.archiveTypes = [ArchiveType(pattern: "*.zip", name: "ZIP", list: "l", extract: "x")]
+        let m = FileTypeMatcher(c)
+        #expect(m.match(try t.file("a.txt", "hi")).command == "T")
+        #expect(m.archive(try t.file("a.zip", "PK"))?.name == "ZIP")
+    }
+
+    @Test func invalidUTF8IsBinary() {
+        #expect(!FileTypeMatcher.isText(Data([0x41, 0xFF, 0xFE, 0xFF, 0xFE, 0x41])))
+    }
+
+    @Test(arguments: [
+        ("x#[ab]y", "xababy", true), ("x#[ab]y", "xacy", false),
+        ("#?'?", "what?", true), ("#?'?", "what", false),
+        ("x#'*y", "x**y", true), ("x#'*y", "xzy", false),
+    ])
+    func amigaClassAndEscape(pattern: String, name: String, expected: Bool) {
+        #expect(Pattern(pattern).matches(name) == expected, "\(pattern) vs \(name)")
+    }
+}
+
+@Suite @MainActor struct PaneDetailTests {
+    @Test func rootGoesToTheVolume() async throws {
+        let t = try TempDir()
+        let pane = Pane(side: .left)
+        try await pane.root() // nothing loaded: nothing happens
+        #expect(pane.url == nil)
+        try await pane.load(t.url)
+        try await pane.root()
+        #expect(pane.url == VolumeInfo.of(t.url)?.url.standardizedFileURL)
+        // A directory that is gone has no volume: root falls back to "/".
+        pane.setListing(t.url.appendingPathComponent("gone"), entries: [])
+        try await pane.root()
+        #expect(pane.url?.path == "/")
+    }
+
+    @Test func reloadDuringNavigationKeepsTheTarget() async throws {
+        let t = try TempDir()
+        let a = try t.dir("a"), b = try t.dir("b")
+        try t.file("b/inside")
+        let pane = Pane(side: .left)
+        try await pane.load(a)
+        let navigation = Task { @MainActor in try await pane.load(b) }
+        // Let the navigation start (it is now waiting for its listing).
+        while !pane.isLoading { await Task.yield() }
+        // A watcher refresh arrives while the navigation is in flight.
+        try await pane.reload()
+        try await navigation.value
+        #expect(pane.url == b.standardizedFileURL)
+        #expect(pane.entries.map(\.name) == ["inside"])
+        #expect(!pane.isLoading)
+    }
+
+    @Test func supersededLoadReturnsOnceTheNewestIsDone() async throws {
+        let t = try TempDir()
+        let a = try t.dir("a"), b = try t.dir("b")
+        let pane = Pane(side: .left)
+        let first = Task { @MainActor in try await pane.load(a) }
+        while !pane.isLoading { await Task.yield() }
+        let second = Task { @MainActor in try await pane.load(b) }
+        try await first.value
+        // The overtaken load must not return while the pane still shows nothing.
+        #expect(pane.url == b.standardizedFileURL)
+        #expect(!pane.isLoading)
+        try await second.value
+    }
+
+    @Test func historyAndApply() {
+        let pane = Pane(side: .right, historyLimit: 3)
+        let urls = (1...5).map { URL(fileURLWithPath: "/d\($0)") }
+        pane.setHistory(urls)
+        #expect(pane.history == Array(urls.prefix(3)))
+        var settings = PaneSettings()
+        settings.sort = .date; settings.order = .descending; settings.first = .mixed
+        pane.apply(settings, showHidden: true, historyLimit: 0)
+        #expect(pane.sort == SortSpec(key: .date, order: .descending, first: .mixed))
+        #expect(pane.showHidden && pane.historyLimit == 1 && pane.history == [urls[0]])
+        pane.apply(settings, showHidden: false, historyLimit: 10)
+        #expect(pane.history == [urls[0]])
+    }
+
+    @Test func entryNamedAndDuplicateNamesInOther() {
+        let p = Pane(side: .left)
+        let e = { (n: String) in Entry(url: URL(fileURLWithPath: "/x/\(n)"), isDirectory: false, size: 1,
+                                       modified: Date(timeIntervalSince1970: 100)) }
+        p.setListing(URL(fileURLWithPath: "/x"), entries: [e("a"), e("b")])
+        #expect(p.entry(named: "b")?.name == "b")
+        #expect(p.entry(named: "c") == nil)
+        // The other side lists "A" and "a" (case-sensitive volume): the first wins.
+        #expect(p.selectUpdates(comparedTo: [e("A"), e("a")]) == 1)
+        #expect(p.selection == ["b"])
+    }
+}

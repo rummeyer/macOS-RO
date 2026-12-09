@@ -126,3 +126,41 @@ import Testing
         #expect(!r.succeeded)
     }
 }
+
+@Suite struct CommandDetailTests {
+    @Test func emptyContextExpandsToEmptyStrings() {
+        let ctx = CommandContext(source: nil, target: nil)
+        #expect(ctx.sourceVolume == nil && ctx.targetVolume == nil)
+        let t = CommandTemplate("x %f %F %n %N %p %P %t %T %s %S %d %D %r %R.")
+        let expected = ["x", "''", "", "''", "", "''", "", "''", "", "''", "", "''", "", "", ""].joined(separator: " ") + "."
+        #expect(t.expand(ctx) == expected)
+    }
+
+    @Test func volumesAreLookedUp() throws {
+        let t = try TempDir()
+        let ctx = CommandContext(source: t.url, target: t.url)
+        #expect(ctx.sourceVolume != nil && ctx.sourceVolume == ctx.targetVolume)
+    }
+
+    @Test func remainingFlagsAndPerFileText() {
+        let t = CommandTemplate("echo %r &d&R")
+        #expect(t.flags == [.keepSelection, .reloadTarget])
+        #expect(t.isPerFile && t.asksPerFile)
+        let ctx = CommandContext(source: nil, target: nil)
+        #expect(t.expand(ctx, perFile: "hi") == "echo hi")
+        #expect(t.expand(ctx) == "echo ")
+    }
+
+    @Test func runnerFailsToLaunch() async throws {
+        let t = try TempDir()
+        let r = await CommandRunner.run("true", in: t.url.appendingPathComponent("missing"), login: false)
+        #expect(r.status == -1 && r.output.hasPrefix("Cannot run /bin/zsh"))
+    }
+
+    @Test func outputAfterTheShellExited() async {
+        // A background child keeps the pipe open after the shell is gone;
+        // its output arrives in the final drain.
+        let r = await CommandRunner.run("(sleep 0.3; printf late) &", in: nil, login: false)
+        #expect(r.succeeded && r.output == "late")
+    }
+}
