@@ -1,0 +1,55 @@
+import SwiftUI
+import ROCore
+
+/// Runs buttons, menu items and hotkeys.
+extension AppModel {
+    func run(_ action: ButtonAction) {
+        switch action {
+        case .function(let name):
+            guard let f = ROFunction(name: name) else {
+                workspace.status = ROFunction.dropped.contains(name.lowercased())
+                    ? "\(name.uppercased()) does not exist on macOS"
+                    : "Unknown function: \(name)"
+                return
+            }
+            runFunction(f)
+        case .command(let command):
+            runCommand(command)
+        case .none:
+            break
+        }
+    }
+
+    func runCommand(_ command: String) {
+        workspace.status = "Command: \(command) (not implemented yet)"
+    }
+
+    func runFunction(_ f: ROFunction) {
+        let side = workspace.activeSide
+        let pane = workspace.active
+        switch f {
+        case .all: pane.selectAll()
+        case .none: pane.selectNone()
+        case .toggle: pane.toggleSelection()
+        case .parent: parent(side)
+        case .lparent: parent(.left)
+        case .rparent: parent(.right)
+        case .root: root(side)
+        case .lroot: root(.left)
+        case .rroot: root(.right)
+        case .reload: reload(side)
+        case .lreload: reload(.left)
+        case .rreload: reload(.right)
+        case .lactive: activate(.left); focusActivePane()
+        case .ractive: activate(.right); focusActivePane()
+        case .directory: pane.page = .directory
+        case .buffers: pane.page = .buffers
+        case .volumes: pane.page = .volumes
+        case .change: pane.sort = pane.sort.cycled(); workspace.status = "Sorted by \(pane.sort.key.rawValue)"
+        case .quit: NSApp.terminate(nil)
+        case .about: NSApp.orderFrontStandardAboutPanel(nil)
+        default:
+            workspace.status = "\(f.displayName) is not implemented yet"
+        }
+    }
+}

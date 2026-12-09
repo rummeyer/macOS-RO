@@ -288,7 +288,7 @@ highlighted, ⇥ switches active pane (RO used the backtick key). Sorting
 (dirs first). Hidden files toggle.
 *Done when:* you can navigate the whole disk in both panes with the keyboard.
 
-**M2 – Config + buttons + drives**
+**M2 – Config + buttons + drives ✅**
 `ROCore/Config`: `Codable` types for the whole `config.json` (§4),
 defaults, load/save, tests for: missing fields → defaults, unknown keys
 ignored, invalid JSON → readable error, round trip load → save → load. Default config written on first launch. Drive bar,

@@ -9,7 +9,7 @@ struct FileTable: NSViewRepresentable {
     let pane: Pane
     let model: AppModel
     let theme: Theme
-    let columns: [ListColumn]
+    let columns: [Column]
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
@@ -17,6 +17,7 @@ struct FileTable: NSViewRepresentable {
         let table = ROTableView()
         table.side = pane.side
         table.model = model
+        model.register(table, for: pane.side)
         table.usesAlternatingRowBackgroundColors = true
         table.allowsMultipleSelection = true
         table.allowsEmptySelection = true
@@ -50,15 +51,7 @@ struct FileTable: NSViewRepresentable {
         let entries = pane.entries
         let selection = pane.selection
         let sort = pane.sort
-        let focusToken = model.focusToken
-        let isActive = model.workspace.activeSide == pane.side
         c.apply(entries: entries, selection: selection, sort: sort, theme: theme)
-        if focusToken != c.lastFocusToken {
-            c.lastFocusToken = focusToken
-            if isActive, let table = c.table, let window = table.window, window.firstResponder !== table {
-                window.makeFirstResponder(table)
-            }
-        }
     }
 
     @MainActor
@@ -66,14 +59,13 @@ struct FileTable: NSViewRepresentable {
         var parent: FileTable
         weak var table: ROTableView?
         var entries: [Entry] = []
-        var columnIDs: [ListColumn] = []
-        var lastFocusToken = -1
+        var columnIDs: [Column] = []
         private var theme: Theme?
         private var updatingSelection = false
 
         init(_ parent: FileTable) { self.parent = parent }
 
-        func configureColumns(_ ids: [ListColumn]) {
+        func configureColumns(_ ids: [Column]) {
             guard let table else { return }
             columnIDs = ids
             for col in table.tableColumns { table.removeTableColumn(col) }
@@ -127,7 +119,7 @@ struct FileTable: NSViewRepresentable {
         func numberOfRows(in tableView: NSTableView) -> Int { entries.count }
 
         func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
-            guard let tableColumn, row < entries.count, let column = ListColumn(rawValue: tableColumn.identifier.rawValue),
+            guard let tableColumn, row < entries.count, let column = Column(rawValue: tableColumn.identifier.rawValue),
                   let theme else { return nil }
             let e = entries[row]
             let cell = (tableView.makeView(withIdentifier: tableColumn.identifier, owner: nil) as? FileCell)
@@ -171,7 +163,7 @@ struct FileTable: NSViewRepresentable {
         }
 
         func tableView(_ tableView: NSTableView, typeSelectStringFor tableColumn: NSTableColumn?, row: Int) -> String? {
-            tableColumn?.identifier.rawValue == ListColumn.name.rawValue ? entries[row].name : nil
+            tableColumn?.identifier.rawValue == Column.name.rawValue ? entries[row].name : nil
         }
 
         @objc func doubleClicked(_ sender: NSTableView) {
@@ -196,6 +188,11 @@ final class ROTableView: NSTableView {
     }
 
     override func keyDown(with event: NSEvent) {
+        #if DEBUG
+        if ProcessInfo.processInfo.environment["RO_KEYLOG"] != nil {
+            FileHandle.standardError.write(Data("keyDown \(event.keyCode) side=\(side)\n".utf8))
+        }
+        #endif
         if model?.handleKey(event, side: side) == true { return }
         super.keyDown(with: event)
     }
@@ -239,10 +236,7 @@ final class FileCell: NSTableCellView {
     required init?(coder: NSCoder) { fatalError() }
 }
 
-/// Columns of the directory listing (RO's FORMAT variable).
-enum ListColumn: String, CaseIterable {
-    case name, size, date, time, tags, kind
-
+extension Column {
     var title: String {
         switch self {
         case .name: "Name"

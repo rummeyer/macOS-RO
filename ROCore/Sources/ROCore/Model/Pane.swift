@@ -105,6 +105,18 @@ public final class Pane {
 
     public var selectedEntries: [Entry] { entries.filter { selection.contains($0.id) } }
 
+    public func selectAll() { selection = Set(entries.map(\.id)) }
+    public func selectNone() { selection = [] }
+    public func toggleSelection() { selection = Set(entries.map(\.id)).subtracting(selection) }
+
+    /// Applies a new config's pane settings.
+    public func apply(_ settings: PaneSettings, showHidden: Bool, historyLimit: Int) {
+        sort = settings.sortSpec
+        self.showHidden = showHidden
+        self.historyLimit = max(1, historyLimit)
+        if history.count > self.historyLimit { history.removeLast(history.count - self.historyLimit) }
+    }
+
     public func entry(named name: String) -> Entry? { entries.first { $0.name == name } }
 
     /// Info text: the selection summary, or the volume when nothing is selected.

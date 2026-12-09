@@ -15,6 +15,7 @@ enum DebugSnapshot {
                   let view = window.contentView?.superview ?? window.contentView,
                   let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return }
             view.cacheDisplay(in: view.bounds, to: rep)
+            FileHandle.standardError.write(Data("snapshot: active=\(NSApp.isActive) key=\(window.isKeyWindow) responder=\(String(describing: window.firstResponder))\n".utf8))
             try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path))
         }
     }

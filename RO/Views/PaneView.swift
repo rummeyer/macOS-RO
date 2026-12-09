@@ -25,7 +25,7 @@ struct PaneView: View {
 
             Group {
                 switch pane.page {
-                case .directory: FileTable(pane: pane, model: model, theme: theme, columns: ListColumn.defaultColumns)
+                case .directory: FileTable(pane: pane, model: model, theme: theme, columns: model.config.panes[pane.side].columns)
                 case .buffers: BuffersList(pane: pane)
                 case .volumes: VolumesList(pane: pane)
                 }
@@ -33,6 +33,9 @@ struct PaneView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
             PathField(pane: pane)
+            if model.config.general.driveButtons == .normal {
+                DriveBar(side: pane.side)
+            }
         }
         .frame(minWidth: 300)
         .padding(.horizontal, 2)

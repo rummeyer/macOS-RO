@@ -1,29 +1,103 @@
 import SwiftUI
 import ROCore
 
-/// Glue between ROCore and the views: owns the workspace and starts operations.
+/// Glue between ROCore and the views: owns the workspace and the config, starts operations.
 @MainActor @Observable
 final class AppModel {
     let workspace = Workspace()
-    /// Bumped to move keyboard focus to the active pane's list.
-    private(set) var focusToken = 0
+    private(set) var config = ROConfig.defaults
+    let configURL: URL
+    /// Index of the visible button bank.
+    var bank = 0
+    /// The lists, so keyboard focus can be moved to the active one.
+    @ObservationIgnored private var tables: [Side: WeakTable] = [:]
 
     init() {
-        let home = FileManager.default.homeDirectoryForCurrentUser
-        Task {
-            await load(.left, home)
-            await load(.right, home.appendingPathComponent("Downloads"))
-            focusActivePane()
-        }
+        configURL = ProcessInfo.processInfo.environment["RO_CONFIG"].map { URL(fileURLWithPath: $0) }
+            ?? ConfigStore.defaultURL
+        loadConfig(initial: true)
+        Task { await loadStartDirectories() }
     }
 
     var active: Pane { workspace.active }
+    var theme: Theme { .modern }
 
-    func focusActivePane() { focusToken += 1 }
+    func register(_ table: ROTableView, for side: Side) { tables[side] = WeakTable(table: table) }
+
+    /// Moves keyboard focus to the active pane's list.
+    func focusActivePane() {
+        let side = workspace.activeSide
+        DispatchQueue.main.async { [weak self] in
+            guard let table = self?.tables[side]?.table, let window = table.window else { return }
+            if window.firstResponder !== table { window.makeFirstResponder(table) }
+        }
+    }
 
     func activate(_ side: Side) {
         workspace.activeSide = side
     }
+
+    // MARK: Config
+
+    func loadConfig(initial: Bool = false) {
+        do {
+            let new = try ConfigStore.loadOrCreate(at: configURL)
+            apply(new)
+            if !initial { workspace.status = "Config reloaded" }
+        } catch {
+            // Keep the last good config.
+            workspace.status = "Config error: \(error.message)"
+            if initial { apply(.defaults) }
+        }
+    }
+
+    private func apply(_ new: ROConfig) {
+        config = new
+        for side in Side.allCases {
+            workspace.pane(side).apply(new.panes[side], showHidden: new.general.showHidden,
+                                       historyLimit: new.general.history)
+        }
+        if bank >= banks.count { bank = 0 }
+    }
+
+    private func loadStartDirectories() async {
+        let home = FileManager.default.homeDirectoryForCurrentUser
+        for side in Side.allCases {
+            let settings = config.panes[side]
+            let pane = workspace.pane(side)
+            let buffers = config.buffers.compactMap { expand($0) }
+            pane.setHistory(buffers)
+            let url = expand(settings.load) ?? home
+            await workspace.perform { try await pane.load(url) }
+            if pane.url == nil { await load(side, home) }
+            pane.page = settings.page
+        }
+        focusActivePane()
+    }
+
+    /// Expands `~` in a config path; nil for empty strings.
+    func expand(_ path: String) -> URL? {
+        let trimmed = path.trimmingCharacters(in: .whitespaces)
+        guard !trimmed.isEmpty else { return nil }
+        return PathResolver.expand(trimmed, relativeTo: nil)
+    }
+
+    func openConfigFile() {
+        NSWorkspace.shared.open(configURL)
+    }
+
+    func revealConfigFile() {
+        NSWorkspace.shared.activateFileViewerSelecting([configURL])
+    }
+
+    // MARK: Banks
+
+    var banks: [[ButtonConfig?]] { config.banks.isEmpty ? [[]] : config.banks }
+
+    func nextBank() { bank = (bank + 1) % banks.count }
+    func previousBank() { bank = (bank - 1 + banks.count) % banks.count }
+
+    // MARK: Navigation
 
     func load(_ side: Side, _ url: URL) async {
         let pane = workspace.pane(side)
@@ -66,6 +140,17 @@ final class AppModel {
         return true
     }
 
+    /// Drive button: loads into the pane below it, or the active one in "active" mode.
+    func drive(_ drive: Drive, under side: Side) {
+        let target = config.general.driveButtons == .active ? workspace.activeSide : side
+        guard let url = PathResolver.resolve(drive.path, relativeTo: nil) else {
+            workspace.status = "Directory not found: \(drive.path)"
+            return
+        }
+        activate(target)
+        go(target, to: url)
+    }
+
     /// Double-click / Return on an entry.
     func open(_ side: Side, _ entry: Entry, enterPackages: Bool = false) {
         if entry.isFolder || (enterPackages && entry.isDirectory) {
@@ -82,6 +167,13 @@ final class AppModel {
         reloadBoth()
     }
 
+    func switchActive() {
+        workspace.toggleActive()
+        focusActivePane()
+    }
+
+    // MARK: Keys
+
     /// Keys pressed while a list has focus. Returns true if handled.
     func handleKey(_ event: NSEvent, side: Side) -> Bool {
         let mods = event.modifierFlags.intersection([.command, .option, .control, .shift])
@@ -96,19 +188,32 @@ final class AppModel {
             guard pane.page == .directory else { return false }
             parent(side)
             return true
+        case KeyCode.tab where mods == .option:
+            nextBank()
+            return true
+        case KeyCode.tab where mods == [.option, .shift]:
+            previousBank()
+            return true
         case KeyCode.tab where mods.isEmpty || mods == .shift,
              KeyCode.grave where mods.isEmpty,
              KeyCode.isoSection where mods.isEmpty:
             switchActive()
             return true
+        case KeyCode.space where mods.isEmpty:
+            runFunction(.quicklook)
+            return true
         default:
-            return false
+            break
         }
-    }
-
-    func switchActive() {
-        workspace.toggleActive()
-        focusToken += 1
+        // RO's underscore shortcuts: the letter alone triggers the button.
+        guard mods.isEmpty || mods == .shift,
+              let ch = event.charactersIgnoringModifiers?.lowercased().first,
+              ch.isLetter || ch.isNumber else { return false }
+        for case let button? in banks[bank] where button.parsedLabel.hotkey == ch {
+            run(button.action)
+            return true
+        }
+        return false
     }
 }
 
@@ -122,6 +227,6 @@ enum KeyCode {
     static let space: UInt16 = 49
 }
 
-extension ListColumn {
-    static let defaultColumns: [ListColumn] = [.name, .size, .date, .time, .tags]
+struct WeakTable {
+    weak var table: ROTableView?
 }

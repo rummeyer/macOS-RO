@@ -124,3 +124,19 @@ import Testing
         #expect(ws.active === ws.right)
     }
 }
+
+@Suite @MainActor struct SelectionTests {
+    @Test func allNoneToggle() {
+        let p = Pane(side: .left)
+        p.setListing(URL(fileURLWithPath: "/x"), entries: ["a", "b", "c"].map {
+            Entry(url: URL(fileURLWithPath: "/x/\($0)"), isDirectory: false, size: 1)
+        })
+        p.selectAll()
+        #expect(p.selection == ["a", "b", "c"])
+        p.selection = ["a"]
+        p.toggleSelection()
+        #expect(p.selection == ["b", "c"])
+        p.selectNone()
+        #expect(p.selection.isEmpty)
+    }
+}

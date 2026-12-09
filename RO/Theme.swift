@@ -22,6 +22,12 @@ struct Theme: Sendable {
     var windowBackground: Color
     var paneBackground: Color
     var showsIcons: Bool
+    var buttonBackground: Color
+    var buttonPressedBackground: Color
+    var buttonBorder: Color
+    var buttonBorderWidth: CGFloat
+    var buttonCornerRadius: CGFloat
+    var buttonVerticalPadding: CGFloat
 
     static let modern = Theme(
         id: "modern",
@@ -41,7 +47,13 @@ struct Theme: Sendable {
         fileForeground: .primary,
         windowBackground: Color(nsColor: .windowBackgroundColor),
         paneBackground: Color(nsColor: .textBackgroundColor),
-        showsIcons: true)
+        showsIcons: true,
+        buttonBackground: Color(nsColor: .controlColor),
+        buttonPressedBackground: Color(nsColor: .selectedContentBackgroundColor).opacity(0.35),
+        buttonBorder: Color(nsColor: .separatorColor),
+        buttonBorderWidth: 0.5,
+        buttonCornerRadius: 6,
+        buttonVerticalPadding: 3)
 }
 
 private struct ThemeKey: EnvironmentKey {

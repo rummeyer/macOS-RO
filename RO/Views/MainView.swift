@@ -11,32 +11,66 @@ struct MainView: View {
                 PaneView(pane: model.workspace.left)
                 PaneView(pane: model.workspace.right)
             }
+            if model.config.general.driveButtons == .active {
+                DriveBar(side: nil)
+            }
+            ButtonBank()
             StatusBar()
         }
         .padding(8)
         .background(theme.windowBackground)
-        .frame(minWidth: 760, minHeight: 480)
+        .frame(minWidth: 760, minHeight: 520)
     }
 }
 
+/// RO's status bar: messages, the clock and the bank number. Click = next bank.
 struct StatusBar: View {
     @Environment(AppModel.self) private var model
     @Environment(\.theme) private var theme
 
     var body: some View {
-        HStack {
-            Text(model.workspace.status.isEmpty ? " " : model.workspace.status)
-                .lineLimit(1)
-                .truncationMode(.middle)
-            Spacer()
-            TimelineView(.periodic(from: .now, by: 1)) { ctx in
-                Text(ctx.date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).year().hour().minute()))
+        Button {
+            model.nextBank()
+        } label: {
+            HStack(spacing: 12) {
+                Text(model.workspace.status.isEmpty ? " " : model.workspace.status)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                Spacer()
+                ClockText(settings: model.config.general.clock)
+                if model.banks.count > 1 {
+                    Text("Bank \(model.bank + 1)/\(model.banks.count)")
+                }
             }
+            .font(theme.statusFont)
+            .foregroundStyle(theme.inactiveInfoForeground)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(theme.inactiveInfoBackground, in: .rect(cornerRadius: theme.buttonCornerRadius))
+            .contentShape(.rect)
         }
-        .font(theme.statusFont)
-        .foregroundStyle(.secondary)
-        .padding(.horizontal, 8)
-        .padding(.vertical, 4)
-        .background(theme.inactiveInfoBackground, in: .rect(cornerRadius: 6))
+        .buttonStyle(.plain)
+        .help("Click to switch the button bank (⌥⇥)")
+    }
+}
+
+struct ClockText: View {
+    let settings: ClockSettings
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: settings.seconds ? 1 : 10)) { ctx in
+            Text(format(ctx.date))
+        }
+    }
+
+    private func format(_ date: Date) -> String {
+        var style = Date.FormatStyle()
+        if settings.day { style = style.weekday(.abbreviated) }
+        if settings.date { style = style.day().month(.abbreviated).year() }
+        if settings.time {
+            style = style.hour().minute()
+            if settings.seconds { style = style.second() }
+        }
+        return settings.day || settings.date || settings.time ? date.formatted(style) : ""
     }
 }
