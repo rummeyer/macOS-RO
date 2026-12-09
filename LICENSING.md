@@ -8,8 +8,8 @@ The licensor is **Rummeyer Consulting GmbH**, which holds the rights to it.
 | Private, non-commercial — at home, a hobby, a charity, a school, research | [PolyForm Noncommercial 1.0.0](LICENSE) | free |
 | For a business — a freelancer's, a company's, an agency's work | Commercial license | 20 € per user, once, plus VAT |
 
-A commercial license is for one user: one person, on all of their Macs. It covers every 1.x
-version; version 2.0 and later need a new one.
+A commercial license is for one user: one person, on all of their Macs. It covers every
+version up to 1.x; version 2.0 and later need a new one.
 
 Using RO for work is commercial use, also for a freelancer's own business. For a commercial
 license, or an offer for several users, open a
