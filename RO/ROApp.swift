@@ -17,6 +17,11 @@ struct ROApp: App {
         .defaultSize(width: 1100, height: 760)
         .commands { ROCommands(model: model) }
 
+        Settings {
+            SettingsView()
+                .environment(model)
+        }
+
         Window("Output", id: "output") {
             OutputWindow()
                 .environment(model)

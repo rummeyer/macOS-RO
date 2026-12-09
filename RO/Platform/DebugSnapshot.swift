@@ -11,7 +11,10 @@ enum DebugSnapshot {
         guard let path = env["RO_SNAPSHOT"] else { return }
         let delay = Double(env["RO_SNAPSHOT_DELAY"] ?? "") ?? 2
         DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
-            guard let window = NSApp.windows.first(where: { $0.isVisible && $0.contentView != nil }),
+            let wanted = env["RO_SNAPSHOT_WINDOW"]
+            guard let window = NSApp.windows.first(where: {
+                      $0.isVisible && $0.contentView != nil && (wanted == nil || $0.title.contains(wanted!))
+                  }),
                   let view = window.contentView?.superview ?? window.contentView,
                   let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return }
             view.cacheDisplay(in: view.bounds, to: rep)

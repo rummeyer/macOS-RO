@@ -5,6 +5,7 @@ struct MainView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.theme) private var theme
     @Environment(\.openWindow) private var openWindow
+    @Environment(\.openSettings) private var openSettings
 
     var body: some View {
         VStack(spacing: 6) {
@@ -29,7 +30,12 @@ struct MainView: View {
                 }
             }
         }
-        .onAppear { model.openWindowAction = openWindow }
+        .onAppear {
+            model.openWindowAction = openWindow
+            #if DEBUG
+            if ProcessInfo.processInfo.environment["RO_SHOW_SETTINGS"] != nil { openSettings() }
+            #endif
+        }
         .sheet(item: promptBinding) { prompt in
             PromptSheet(prompt: prompt)
         }

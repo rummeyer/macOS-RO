@@ -59,6 +59,25 @@ final class AppModel {
         }
     }
 
+    /// Settings window "Use": apply without saving.
+    func useConfig(_ new: ROConfig) {
+        apply(new)
+        workspace.status = "Settings in use (not saved)"
+        reloadBoth()
+    }
+
+    /// Settings window "Save": write config.json and apply.
+    func saveConfig(_ new: ROConfig) {
+        do {
+            try ConfigStore.save(new, to: configURL)
+            apply(new)
+            workspace.status = "Settings saved"
+            reloadBoth()
+        } catch {
+            workspace.status = "Cannot save settings: \(Format.error(error))"
+        }
+    }
+
     private func apply(_ new: ROConfig) {
         config = new
         for side in Side.allCases {
