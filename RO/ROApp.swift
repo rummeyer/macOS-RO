@@ -151,7 +151,18 @@ struct ROCommands: Commands {
 
 /// Quit confirmation (QUITVERIFY) and quit with the window.
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    weak var model: AppModel?
+    weak var model: AppModel? {
+        didSet {
+            if let model, !pending.isEmpty { model.openExternal(pending); pending = [] }
+        }
+    }
+    /// Items opened before the window was there.
+    private var pending: [URL] = []
+
+    /// Dock drop and "Open With › RO".
+    func application(_ application: NSApplication, open urls: [URL]) {
+        if let model { model.openExternal(urls) } else { pending += urls }
+    }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 

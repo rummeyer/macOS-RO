@@ -1,0 +1,595 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rummeyer.de/RO/config.schema.json",
+  "title": "RO config",
+  "description": "Configuration of RO for macOS. Every field is optional; missing fields take the built-in defaults.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "version": {
+      "type": "integer",
+      "const": 1
+    },
+    "general": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "quitVerify": {
+          "type": "boolean"
+        },
+        "history": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "showHidden": {
+          "type": "boolean"
+        },
+        "output": {
+          "enum": [
+            "off",
+            "on",
+            "auto"
+          ]
+        },
+        "completed": {
+          "enum": [
+            "quiet",
+            "flash",
+            "popup"
+          ]
+        },
+        "driveButtons": {
+          "enum": [
+            "normal",
+            "active"
+          ]
+        },
+        "hotDirs": {
+          "enum": [
+            "normal",
+            "active"
+          ]
+        },
+        "theme": {
+          "enum": [
+            "modern",
+            "retro"
+          ]
+        },
+        "terminal": {
+          "type": "string",
+          "description": "App for TERMINAL, e.g. Terminal or iTerm"
+        },
+        "clock": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "day": {
+              "type": "boolean"
+            },
+            "date": {
+              "type": "boolean"
+            },
+            "time": {
+              "type": "boolean"
+            },
+            "seconds": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "copy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "keepDates": {
+          "type": "boolean"
+        },
+        "keepAttributes": {
+          "type": "boolean"
+        },
+        "verify": {
+          "type": "boolean"
+        },
+        "checkFit": {
+          "type": "boolean"
+        },
+        "overwrite": {
+          "enum": [
+            "always",
+            "never",
+            "older",
+            "verify"
+          ]
+        }
+      }
+    },
+    "delete": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "toTrash": {
+          "type": "boolean"
+        },
+        "verify": {
+          "type": "boolean"
+        }
+      }
+    },
+    "panes": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "left": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "load": {
+              "type": "string",
+              "description": "Directory loaded at launch (~ allowed)"
+            },
+            "page": {
+              "enum": [
+                "directory",
+                "buffers",
+                "volumes"
+              ]
+            },
+            "first": {
+              "enum": [
+                "dirs",
+                "files",
+                "mixed"
+              ]
+            },
+            "sort": {
+              "enum": [
+                "name",
+                "size",
+                "date",
+                "type"
+              ]
+            },
+            "order": {
+              "enum": [
+                "ascending",
+                "descending"
+              ]
+            },
+            "columns": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "name",
+                  "size",
+                  "date",
+                  "time",
+                  "tags",
+                  "kind"
+                ]
+              }
+            }
+          }
+        },
+        "right": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "load": {
+              "type": "string",
+              "description": "Directory loaded at launch (~ allowed)"
+            },
+            "page": {
+              "enum": [
+                "directory",
+                "buffers",
+                "volumes"
+              ]
+            },
+            "first": {
+              "enum": [
+                "dirs",
+                "files",
+                "mixed"
+              ]
+            },
+            "sort": {
+              "enum": [
+                "name",
+                "size",
+                "date",
+                "type"
+              ]
+            },
+            "order": {
+              "enum": [
+                "ascending",
+                "descending"
+              ]
+            },
+            "columns": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "name",
+                  "size",
+                  "date",
+                  "time",
+                  "tags",
+                  "kind"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "fileTypes": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "type": "string",
+          "description": "Shell command (zsh -lc). %f %F file, %n %N name, %p %P source dir, %t %T target dir, %s %S / %d %D volumes, %r %R ask, %% %. Flags: &b &c &C &d &r &R &w, && = &."
+        },
+        "binary": {
+          "type": "string",
+          "description": "Shell command (zsh -lc). %f %F file, %n %N name, %p %P source dir, %t %T target dir, %s %S / %d %D volumes, %r %R ask, %% %. Flags: &b &c &C &d &r &R &w, && = &."
+        },
+        "default": {
+          "type": "string",
+          "description": "Shell command (zsh -lc). %f %F file, %n %N name, %p %P source dir, %t %T target dir, %s %S / %d %D volumes, %r %R ask, %% %. Flags: &b &c &C &d &r &R &w, && = &."
+        },
+        "custom": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "action"
+            ],
+            "properties": {
+              "pattern": {
+                "type": "string",
+                "description": "Name pattern: *.jpg, *.{md,txt}, #?.info"
+              },
+              "magic": {
+                "type": "string",
+                "description": "First bytes: GIF8?a or $FFD8FF (?? = any byte)"
+              },
+              "name": {
+                "type": "string"
+              },
+              "action": {
+                "type": "string",
+                "description": "Shell command (zsh -lc). %f %F file, %n %N name, %p %P source dir, %t %T target dir, %s %S / %d %D volumes, %r %R ask, %% %. Flags: &b &c &C &d &r &R &w, && = &."
+              }
+            }
+          }
+        }
+      }
+    },
+    "archiveTypes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "pattern": {
+            "type": "string"
+          },
+          "magic": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "list": {
+            "type": "string",
+            "description": "Shell command (zsh -lc). %f %F file, %n %N name, %p %P source dir, %t %T target dir, %s %S / %d %D volumes, %r %R ask, %% %. Flags: &b &c &C &d &r &R &w, && = &."
+          },
+          "extract": {
+            "type": "string",
+            "description": "Shell command (zsh -lc). %f %F file, %n %N name, %p %P source dir, %t %T target dir, %s %S / %d %D volumes, %r %R ask, %% %. Flags: &b &c &C &d &r &R &w, && = &."
+          }
+        }
+      }
+    },
+    "drives": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "label",
+          "path"
+        ],
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "hotDirs": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "string"
+      }
+    },
+    "buffers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "menu": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "label"
+        ],
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "function": {
+            "type": "string",
+            "enum": [
+              "all",
+              "none",
+              "toggle",
+              "byname",
+              "update",
+              "bytes",
+              "fit",
+              "action",
+              "copy",
+              "copyas",
+              "move",
+              "moveas",
+              "delete",
+              "rename",
+              "dup",
+              "makedir",
+              "mdload",
+              "touch",
+              "setdate",
+              "tags",
+              "protect",
+              "info",
+              "disk",
+              "change",
+              "parent",
+              "lparent",
+              "rparent",
+              "root",
+              "lroot",
+              "rroot",
+              "reload",
+              "lreload",
+              "rreload",
+              "current",
+              "lcopy",
+              "lswap",
+              "lfold",
+              "lactive",
+              "ractive",
+              "directory",
+              "buffers",
+              "volumes",
+              "listarc",
+              "unarc",
+              "help",
+              "about",
+              "quit",
+              "quicklook",
+              "terminal",
+              "reveal",
+              "note",
+              "comment",
+              "refresh",
+              "pattern",
+              "reverse",
+              "view",
+              "finder"
+            ],
+            "description": "Internal function"
+          },
+          "command": {
+            "type": "string",
+            "description": "Shell command (zsh -lc). %f %F file, %n %N name, %p %P source dir, %t %T target dir, %s %S / %d %D volumes, %r %R ask, %% %. Flags: &b &c &C &d &r &R &w, && = &."
+          }
+        }
+      }
+    },
+    "hotKeys": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^((cmd|command|shift|opt|option|alt|ctrl|control)\\+)+.+$",
+            "description": "e.g. cmd+shift+t"
+          },
+          "function": {
+            "type": "string",
+            "enum": [
+              "all",
+              "none",
+              "toggle",
+              "byname",
+              "update",
+              "bytes",
+              "fit",
+              "action",
+              "copy",
+              "copyas",
+              "move",
+              "moveas",
+              "delete",
+              "rename",
+              "dup",
+              "makedir",
+              "mdload",
+              "touch",
+              "setdate",
+              "tags",
+              "protect",
+              "info",
+              "disk",
+              "change",
+              "parent",
+              "lparent",
+              "rparent",
+              "root",
+              "lroot",
+              "rroot",
+              "reload",
+              "lreload",
+              "rreload",
+              "current",
+              "lcopy",
+              "lswap",
+              "lfold",
+              "lactive",
+              "ractive",
+              "directory",
+              "buffers",
+              "volumes",
+              "listarc",
+              "unarc",
+              "help",
+              "about",
+              "quit",
+              "quicklook",
+              "terminal",
+              "reveal",
+              "note",
+              "comment",
+              "refresh",
+              "pattern",
+              "reverse",
+              "view",
+              "finder"
+            ],
+            "description": "Internal function"
+          },
+          "command": {
+            "type": "string",
+            "description": "Shell command (zsh -lc). %f %F file, %n %N name, %p %P source dir, %t %T target dir, %s %S / %d %D volumes, %r %R ask, %% %. Flags: &b &c &C &d &r &R &w, && = &."
+          }
+        }
+      }
+    },
+    "banks": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "maxItems": 24,
+        "items": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "label"
+              ],
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "description": "_ marks the shortcut letter"
+                },
+                "function": {
+                  "type": "string",
+                  "enum": [
+                    "all",
+                    "none",
+                    "toggle",
+                    "byname",
+                    "update",
+                    "bytes",
+                    "fit",
+                    "action",
+                    "copy",
+                    "copyas",
+                    "move",
+                    "moveas",
+                    "delete",
+                    "rename",
+                    "dup",
+                    "makedir",
+                    "mdload",
+                    "touch",
+                    "setdate",
+                    "tags",
+                    "protect",
+                    "info",
+                    "disk",
+                    "change",
+                    "parent",
+                    "lparent",
+                    "rparent",
+                    "root",
+                    "lroot",
+                    "rroot",
+                    "reload",
+                    "lreload",
+                    "rreload",
+                    "current",
+                    "lcopy",
+                    "lswap",
+                    "lfold",
+                    "lactive",
+                    "ractive",
+                    "directory",
+                    "buffers",
+                    "volumes",
+                    "listarc",
+                    "unarc",
+                    "help",
+                    "about",
+                    "quit",
+                    "quicklook",
+                    "terminal",
+                    "reveal",
+                    "note",
+                    "comment",
+                    "refresh",
+                    "pattern",
+                    "reverse",
+                    "view",
+                    "finder"
+                  ],
+                  "description": "Internal function"
+                },
+                "command": {
+                  "type": "string",
+                  "description": "Shell command (zsh -lc). %f %F file, %n %N name, %p %P source dir, %t %T target dir, %s %S / %d %D volumes, %r %R ask, %% %. Flags: &b &c &C &d &r &R &w, && = &."
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

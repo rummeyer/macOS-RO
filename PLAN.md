@@ -319,9 +319,7 @@ DISK, PROTECT, TAGS, SETDATE, CHANGE, LCOPY, LSWAP, LFOLD; Buffers page (path
 history), Volumes page (live), hotdirs (⌘1…⌘0), user menu.
 *Done when:* every "keep"/"adapt" row in §5 is implemented.
 
-**M6 – Settings window + polish**
-*(Done early: the settings window – RO Prefs as "Settings…" ⌘, with Save /
-Use / Cancel – and the app icon.)*
+**M6 – Settings window + polish ✅**
 Settings window writing `config.json` (buttons editor with drag-to-reorder,
 filetypes, drives, variables), retro theme, German localisation, app icon,
 dock-drop, "Open with RO" for folders, signing + notarization script, README with

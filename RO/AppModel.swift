@@ -20,6 +20,7 @@ final class AppModel {
     /// Bumped when volumes are mounted or unmounted.
     var volumesVersion = 0
     @ObservationIgnored var lastPattern = "*"
+    @ObservationIgnored var startup: Task<Void, Never>?
     @ObservationIgnored private var volumeObservers: [NSObjectProtocol] = []
     /// Set by the main view, so the model can open the output window.
     @ObservationIgnored var openWindowAction: OpenWindowAction?
@@ -30,7 +31,7 @@ final class AppModel {
         configURL = ProcessInfo.processInfo.environment["RO_CONFIG"].map { URL(fileURLWithPath: $0) }
             ?? ConfigStore.defaultURL
         loadConfig(initial: true)
-        Task { await loadStartDirectories() }
+        startup = Task { await loadStartDirectories() }
         let nc = NSWorkspace.shared.notificationCenter
         for name in [NSWorkspace.didMountNotification, NSWorkspace.didUnmountNotification, NSWorkspace.didRenameVolumeNotification] {
             volumeObservers.append(nc.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
@@ -60,6 +61,7 @@ final class AppModel {
     // MARK: Config
 
     func loadConfig(initial: Bool = false) {
+        installSchema()
         do {
             let new = try ConfigStore.loadOrCreate(at: configURL)
             apply(new)
@@ -88,6 +90,15 @@ final class AppModel {
         } catch {
             workspace.status = "Cannot save settings: \(Format.error(error))"
         }
+    }
+
+    /// Puts the JSON Schema next to the config, so editors validate and complete it.
+    private func installSchema() {
+        guard let src = Bundle.main.url(forResource: "config.schema", withExtension: "json") else { return }
+        let dst = configURL.deletingLastPathComponent().appendingPathComponent("config.schema.json")
+        guard let data = try? Data(contentsOf: src), (try? Data(contentsOf: dst)) != data else { return }
+        try? FileManager.default.createDirectory(at: dst.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try? data.write(to: dst, options: .atomic)
     }
 
     private func apply(_ new: ROConfig) {

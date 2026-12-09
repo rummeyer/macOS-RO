@@ -41,7 +41,7 @@ public struct ROConfig: Codable, Hashable, Sendable {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         // Missing sections take the built-in defaults (buttons, drives, …).
         let d = ROConfig.defaults
-        schema = try c.decodeIfPresent(String.self, forKey: .schema)
+        schema = try c.decodeIfPresent(String.self, forKey: .schema) ?? d.schema
         version = try c.decodeIfPresent(Int.self, forKey: .version) ?? d.version
         general = try c.decodeIfPresent(General.self, forKey: .general) ?? d.general
         copy = try c.decodeIfPresent(CopySettings.self, forKey: .copy) ?? d.copy

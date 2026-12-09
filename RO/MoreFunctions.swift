@@ -183,6 +183,25 @@ extension AppModel {
         focusActivePane()
     }
 
+    /// Items from the Dock icon or the Finder: folders are loaded into the
+    /// active pane, files get their filetype action (RO's AppIcon).
+    func openExternal(_ urls: [URL]) {
+        let side = workspace.activeSide
+        let folders = urls.filter { (try? $0.resourceValues(forKeys: [.isDirectoryKey, .isPackageKey]))
+            .map { $0.isDirectory == true && $0.isPackage != true } ?? false }
+        let files = urls.filter { !folders.contains($0) }
+        if let first = folders.first {
+            Task {
+                // Wait for the start directories, so they don't replace this one.
+                await startup?.value
+                await load(side, first)
+            }
+        }
+        let entries = files.map { DirectoryLoader.entry(for: $0) }
+        if !entries.isEmpty { action(entries) }
+        NSApp.activate()
+    }
+
     func help() {
         guard let url = Bundle.main.url(forResource: "Manual", withExtension: "md") else { return }
         let textEdit = URL(fileURLWithPath: "/System/Applications/TextEdit.app")

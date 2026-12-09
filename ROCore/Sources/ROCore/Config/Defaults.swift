@@ -2,6 +2,7 @@ extension ROConfig {
     /// The built-in default config, written to `config.json` on first launch.
     public static let defaults: ROConfig = {
         var c = ROConfig()
+        c.schema = "./config.schema.json"
         c.fileTypes.text = "open -t %f"
         c.fileTypes.binary = "open %f"
         c.fileTypes.default = "open %f"
