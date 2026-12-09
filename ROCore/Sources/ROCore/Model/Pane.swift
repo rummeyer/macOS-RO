@@ -26,7 +26,13 @@ public final class Pane {
     public var historyLimit: Int
     public private(set) var volume: VolumeInfo?
     public private(set) var isLoading = false
+    /// Reload automatically when the directory changes on disk.
+    public var autoRefresh = false {
+        didSet { if autoRefresh != oldValue { watch(autoRefresh ? url : nil) } }
+    }
     private var generation = 0
+    @ObservationIgnored private var watcher: DirectoryWatcher?
+    @ObservationIgnored private var refreshPending = false
 
     public init(side: Side, sort: SortSpec = SortSpec(), showHidden: Bool = false, historyLimit: Int = 50) {
         self.side = side
@@ -59,8 +65,28 @@ public final class Pane {
         } else {
             selection = []
             remember(target)
+            if autoRefresh { watch(target) }
         }
         page = .directory
+    }
+
+    private func watch(_ dir: URL?) {
+        watcher = dir.map { url in
+            DirectoryWatcher(url: url) { [weak self] in
+                Task { @MainActor in self?.scheduleRefresh() }
+            }
+        }
+    }
+
+    /// Coalesces bursts of changes (e.g. during a copy) into one reload.
+    private func scheduleRefresh() {
+        guard !refreshPending else { return }
+        refreshPending = true
+        Task {
+            try? await Task.sleep(for: .milliseconds(250))
+            refreshPending = false
+            try? await reload()
+        }
     }
 
     public func reload() async throws {

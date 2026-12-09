@@ -20,6 +20,23 @@ struct MainView: View {
         .padding(8)
         .background(theme.windowBackground)
         .frame(minWidth: 760, minHeight: 520)
+        .overlay {
+            if let op = model.operations.first(where: { !$0.inBackground }) {
+                ZStack {
+                    Color.black.opacity(0.15).ignoresSafeArea()
+                    ProgressPanel(operation: op)
+                }
+            }
+        }
+        .sheet(item: promptBinding) { prompt in
+            PromptSheet(prompt: prompt)
+        }
+    }
+
+    private var promptBinding: Binding<Prompt?> {
+        Binding { model.prompts.first } set: { new in
+            if new == nil, let p = model.prompts.first { p.finish(.cancel) }
+        }
     }
 }
 
@@ -37,6 +54,9 @@ struct StatusBar: View {
                     .lineLimit(1)
                     .truncationMode(.middle)
                 Spacer()
+                ForEach(model.operations.filter(\.inBackground), id: \.id) { op in
+                    BackgroundActivity(operation: op)
+                }
                 ClockText(settings: model.config.general.clock)
                 if model.banks.count > 1 {
                     Text("Bank \(model.bank + 1)/\(model.banks.count)")

@@ -10,6 +10,17 @@ import Testing
         #expect(c.delete.toTrash)
         #expect(c.panes.left.load == "~")
         #expect(c.panes.right.columns == [.name, .size, .date, .time, .tags])
+        #expect(c == ROConfig.defaults)
+    }
+
+    @Test func missingSectionsTakeBuiltInDefaults() throws {
+        let c = try ConfigStore.decode(Data(#"{"panes": {"left": {"load": "/tmp"}}, "fileTypes": {"text": "less %f"}}"#.utf8))
+        #expect(c.banks == ROConfig.defaults.banks)
+        #expect(c.drives == ROConfig.defaults.drives)
+        #expect(c.fileTypes.custom == ROConfig.defaults.fileTypes.custom)
+        #expect(c.fileTypes.text == "less %f")
+        // An explicitly empty list stays empty.
+        #expect(try ConfigStore.decode(Data(#"{"banks": []}"#.utf8)).banks.isEmpty)
     }
 
     @Test func missingNestedFieldsGetDefaults() throws {

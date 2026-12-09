@@ -39,7 +39,8 @@ public struct ROConfig: Codable, Hashable, Sendable {
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        let d = ROConfig()
+        // Missing sections take the built-in defaults (buttons, drives, …).
+        let d = ROConfig.defaults
         schema = try c.decodeIfPresent(String.self, forKey: .schema)
         version = try c.decodeIfPresent(Int.self, forKey: .version) ?? d.version
         general = try c.decodeIfPresent(General.self, forKey: .general) ?? d.general
@@ -215,7 +216,7 @@ public struct FileTypes: Codable, Hashable, Sendable {
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        let d = FileTypes()
+        let d = ROConfig.defaults.fileTypes
         text = try c.decodeIfPresent(String.self, forKey: .text) ?? d.text
         binary = try c.decodeIfPresent(String.self, forKey: .binary) ?? d.binary
         `default` = try c.decodeIfPresent(String.self, forKey: .default) ?? d.default

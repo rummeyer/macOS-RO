@@ -26,13 +26,5 @@ public final class Workspace {
         do { try await operation() } catch { status = Self.message(for: error) }
     }
 
-    public static func message(for error: Error) -> String {
-        let ns = error as NSError
-        if let underlying = ns.userInfo[NSUnderlyingErrorKey] as? NSError,
-           underlying.domain == NSPOSIXErrorDomain {
-            let path = (ns.userInfo[NSFilePathErrorKey] as? String).map { " (\($0))" } ?? ""
-            return (String(validatingCString: strerror(Int32(underlying.code))) ?? ns.localizedDescription) + path
-        }
-        return ns.localizedDescription
-    }
+    public static func message(for error: Error) -> String { Format.error(error) }
 }

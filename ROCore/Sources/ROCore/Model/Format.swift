@@ -30,4 +30,15 @@ public enum Format {
         if p.hasPrefix(h + "/") { return "~" + p.dropFirst(h.count) }
         return p
     }
+
+    /// A short, readable message for a file system error.
+    public static func error(_ error: Error) -> String {
+        let ns = error as NSError
+        if let underlying = ns.userInfo[NSUnderlyingErrorKey] as? NSError,
+           underlying.domain == NSPOSIXErrorDomain {
+            let path = (ns.userInfo[NSFilePathErrorKey] as? String).map { " (\($0))" } ?? ""
+            return (String(validatingCString: strerror(Int32(underlying.code))) ?? ns.localizedDescription) + path
+        }
+        return ns.localizedDescription
+    }
 }

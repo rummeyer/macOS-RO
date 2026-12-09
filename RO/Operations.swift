@@ -1,0 +1,297 @@
+import SwiftUI
+import ROCore
+
+/// A file operation in progress (RO's progress window).
+@MainActor @Observable
+final class RunningOperation: Identifiable {
+    let id = UUID()
+    let title: String
+    var progress = FileOpProgress()
+    var inBackground = false
+    @ObservationIgnored var task: Task<Void, Never>?
+
+    init(title: String) { self.title = title }
+
+    func cancel() { task?.cancel() }
+}
+
+extension AppModel {
+    // MARK: Running
+
+    /// Runs one file operation at a time; later ones wait for earlier ones.
+    func runOperation(_ title: String,
+                      reload sides: [Side] = Side.allCases,
+                      toTrash: Bool? = nil,
+                      _ body: @escaping @MainActor (FileOperations) async -> FileOpResult) {
+        let previous = operationChain
+        let op = RunningOperation(title: title)
+        let task = Task { @MainActor in
+            await previous?.value
+            operations.append(op)
+            let ops = makeFileOperations(for: op, toTrash: toTrash)
+            let result = await body(ops)
+            operations.removeAll { $0 === op }
+            finish(title, result, reload: sides)
+        }
+        op.task = task
+        operationChain = task
+    }
+
+    func makeFileOperations(for op: RunningOperation, toTrash: Bool? = nil) -> FileOperations {
+        var options = FileOpOptions(config)
+        if let toTrash { options.toTrash = toTrash }
+        let handlers = FileOpHandlers(
+            progress: { p in Task { @MainActor in op.progress = p } },
+            conflict: { [weak self] c in await self?.askConflict(c) ?? .abort },
+            error: { [weak self] f in await self?.askError(f) ?? .abort })
+        return FileOperations(options: options, handlers: handlers)
+    }
+
+    private func finish(_ title: String, _ result: FileOpResult, reload sides: [Side]) {
+        workspace.status = "\(title): \(result.summary)"
+        // Deselect what was processed, like RO.
+        let done = Set(result.completed.map { $0.standardizedFileURL })
+        for side in Side.allCases {
+            let pane = workspace.pane(side)
+            pane.selection = pane.selection.filter { name in
+                guard let url = pane.url?.appendingPathComponent(name).standardizedFileURL else { return true }
+                return !done.contains(url)
+            }
+        }
+        for side in sides { reload(side) }
+        notifyCompleted()
+    }
+
+    func notifyCompleted() {
+        guard !NSApp.isActive else { return }
+        switch config.general.completed {
+        case .quiet: break
+        case .flash: NSApp.requestUserAttention(.informationalRequest)
+        case .popup: NSApp.requestUserAttention(.criticalRequest)
+        }
+    }
+
+    private func askConflict(_ c: Conflict) async -> ConflictDecision {
+        func describe(_ date: Date?, _ size: Int64) -> String {
+            "\(Format.bytes(size)), \(date?.formatted(date: .abbreviated, time: .shortened) ?? "?")"
+        }
+        let message = """
+            \(Format.path(c.destination)) already exists.
+
+            Existing: \(describe(c.destinationDate, c.destinationSize))
+            New:      \(describe(c.sourceDate, c.sourceSize))
+            """
+        let answer = await choose("Replace \(c.destination.lastPathComponent)?", message,
+                                  buttons: ["Replace", "Skip", "Replace All", "Skip All", "Abort"], cancel: 4)
+        switch answer {
+        case 0: return .replace
+        case 1: return .skip
+        case 2: return .replaceAll
+        case 3: return .skipAll
+        default: return .abort
+        }
+    }
+
+    private func askError(_ f: FileOpFailure) async -> ErrorDecision {
+        let answer = await choose("Error", "\(f.message)\n\n\(Format.path(f.url))",
+                                  buttons: ["Skip", "Retry", "Abort"], cancel: 2)
+        switch answer {
+        case 0: return .skip
+        case 1: return .retry
+        default: return .abort
+        }
+    }
+
+    // MARK: Copy / move / delete
+
+    /// Copies or moves URLs into a directory (COPY, MOVE, drag & drop).
+    func transfer(_ urls: [URL], to directory: URL, move: Bool, names: [URL: String] = [:]) {
+        guard !urls.isEmpty else { return }
+        let title = move ? "MOVE" : "COPY"
+        let checkFit = config.copy.checkFit && !move
+        runOperation(title) { [weak self] ops in
+            if checkFit, let self, await !self.fits(urls, in: directory) { var r = FileOpResult(); r.cancelled = true; return r }
+            return move ? await ops.move(urls, to: directory, names: names)
+                        : await ops.copy(urls, to: directory, names: names)
+        }
+    }
+
+    /// CHECKFIT: asks before copying more than fits on the target volume.
+    func fits(_ urls: [URL], in directory: URL) async -> Bool {
+        let bytes = await Task.detached { FileOperations.measure(urls).bytes }.value
+        guard let volume = VolumeInfo.of(directory), bytes > volume.available else { return true }
+        return await confirm("Not enough space",
+                             "\(Format.bytes(bytes)) to copy, \(Format.bytes(volume.available)) free on \(volume.name).",
+                             ok: "Copy Anyway")
+    }
+
+    func copySelection(move: Bool, askNames: Bool) {
+        let source = workspace.active
+        let selected = source.selectedEntries
+        guard !selected.isEmpty else { workspace.status = "Nothing selected"; return }
+        guard let target = workspace.target.url else { workspace.status = "No target directory"; return }
+        Task {
+            var names: [URL: String] = [:]
+            if askNames {
+                for e in selected {
+                    guard let name = await askText(move ? "Move As" : "Copy As",
+                                                   "New name for \(e.name):", initial: e.name, ok: move ? "Move" : "Copy")
+                    else { return }
+                    names[e.url] = name
+                }
+            }
+            transfer(selected.map(\.url), to: target, move: move, names: names)
+        }
+    }
+
+    func deleteSelection() {
+        let selected = workspace.active.selectedEntries
+        guard !selected.isEmpty else { workspace.status = "Nothing selected"; return }
+        // ⌥ deletes for real instead of moving to the Trash.
+        let forReal = NSEvent.modifierFlags.contains(.option) || !config.delete.toTrash
+        Task {
+            let what = selected.count == 1 ? "“\(selected[0].name)”" : "\(selected.count) items"
+            if forReal {
+                guard await confirm("Delete \(what) permanently?", "This cannot be undone.", ok: "Delete") else { return }
+            } else if config.delete.verify {
+                guard await confirm("Move \(what) to the Trash?", ok: "Move to Trash") else { return }
+            }
+            let urls = selected.map(\.url)
+            runOperation(forReal ? "DELETE" : "TRASH", toTrash: !forReal) { ops in await ops.delete(urls) }
+        }
+    }
+
+    // MARK: Small operations
+
+    func renameSelection() {
+        let pane = workspace.active
+        let selected = pane.selectedEntries
+        guard !selected.isEmpty else { workspace.status = "Nothing selected"; return }
+        Task {
+            var renamed: [String] = []
+            for e in selected {
+                guard let name = await askText("Rename", "New name for \(e.name):", initial: e.name, ok: "Rename") else { break }
+                if name == e.name { continue }
+                do {
+                    renamed.append(try FileOperations.rename(e.url, to: name).lastPathComponent)
+                } catch {
+                    workspace.status = Format.error(error)
+                }
+            }
+            await workspace.perform { try await pane.reload() }
+            if !renamed.isEmpty { pane.selection = Set(renamed) }
+        }
+    }
+
+    func makeDirectory(load: Bool) {
+        let side = workspace.activeSide
+        let pane = workspace.active
+        guard let dir = pane.url else { return }
+        Task {
+            guard let name = await askText("New Directory", "Name of the new directory in \(Format.path(dir)):",
+                                           initial: "New Folder", ok: "Create") else { return }
+            do {
+                let url = try FileOperations.makeDirectory(named: name, in: dir)
+                if load { await self.load(side, url) } else {
+                    await workspace.perform { try await pane.reload() }
+                    pane.selection = [url.lastPathComponent]
+                }
+            } catch {
+                workspace.status = Format.error(error)
+            }
+        }
+    }
+
+    func duplicateSelection() {
+        let urls = workspace.active.selectedEntries.map(\.url)
+        guard !urls.isEmpty else { workspace.status = "Nothing selected"; return }
+        runOperation("DUP", reload: [workspace.activeSide]) { ops in await ops.duplicate(urls) }
+    }
+
+    /// TOUCH: sets the date of the selection to now, or creates a new empty file.
+    func touch() {
+        let pane = workspace.active
+        guard let dir = pane.url else { return }
+        let selected = pane.selectedEntries
+        Task {
+            if selected.isEmpty {
+                guard let name = await askText("Touch", "Name of the new file:", initial: "untitled.txt", ok: "Create") else { return }
+                do { try FileOperations.touch(dir.appendingPathComponent(name)) } catch { workspace.status = Format.error(error) }
+                await workspace.perform { try await pane.reload() }
+                pane.selection = [name]
+            } else {
+                for e in selected {
+                    do { try FileOperations.touch(e.url) } catch { workspace.status = Format.error(error) }
+                }
+                await workspace.perform { try await pane.reload() }
+            }
+        }
+    }
+
+    /// SETDATE: asks for a date and sets it on the selection.
+    func setDate() {
+        let pane = workspace.active
+        let selected = pane.selectedEntries
+        guard !selected.isEmpty else { workspace.status = "Nothing selected"; return }
+        Task {
+            guard let date = await askDate("Set Date", "Modification date for \(selected.count == 1 ? selected[0].name : "\(selected.count) items"):",
+                                           initial: selected[0].modified ?? Date()) else { return }
+            for e in selected {
+                do { try FileOperations.touch(e.url, date: date) } catch { workspace.status = Format.error(error) }
+            }
+            await workspace.perform { try await pane.reload() }
+        }
+    }
+}
+
+/// RO's progress window: current file, bar, Cancel and "Continue in Background".
+struct ProgressPanel: View {
+    let operation: RunningOperation
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(operation.title).font(.headline)
+            Text(operation.progress.current.isEmpty ? "Preparing…" : operation.progress.current)
+                .lineLimit(1).truncationMode(.middle)
+                .font(.callout)
+            ProgressView(value: operation.progress.fraction)
+            Text(detail).font(.caption).foregroundStyle(.secondary).monospacedDigit()
+            HStack {
+                Button("Continue in Background") { operation.inBackground = true }
+                Spacer()
+                Button("Cancel", role: .cancel) { operation.cancel() }
+                    .keyboardShortcut(.cancelAction)
+            }
+        }
+        .padding(20)
+        .frame(width: 420)
+        .background(.regularMaterial, in: .rect(cornerRadius: 14))
+        .shadow(radius: 20)
+    }
+
+    private var detail: String {
+        let p = operation.progress
+        var s = "\(p.doneFiles) of \(p.totalFiles) items"
+        if p.totalBytes > 0 { s += " · \(Format.bytes(p.doneBytes)) of \(Format.bytes(p.totalBytes))" }
+        return s
+    }
+}
+
+/// Small indicator in the status bar for operations running in the background.
+struct BackgroundActivity: View {
+    let operation: RunningOperation
+
+    var body: some View {
+        Button {
+            operation.inBackground = false
+        } label: {
+            HStack(spacing: 6) {
+                ProgressView(value: operation.progress.fraction).frame(width: 60)
+                Text(operation.title)
+            }
+        }
+        .buttonStyle(.plain)
+        .help("Show progress")
+    }
+}

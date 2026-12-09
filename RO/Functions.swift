@@ -46,6 +46,17 @@ extension AppModel {
         case .buffers: pane.page = .buffers
         case .volumes: pane.page = .volumes
         case .change: pane.sort = pane.sort.cycled(); workspace.status = "Sorted by \(pane.sort.key.rawValue)"
+        case .copy: copySelection(move: false, askNames: false)
+        case .copyas: copySelection(move: false, askNames: true)
+        case .move: copySelection(move: true, askNames: false)
+        case .moveas: copySelection(move: true, askNames: true)
+        case .delete: deleteSelection()
+        case .rename: renameSelection()
+        case .makedir: makeDirectory(load: false)
+        case .mdload: makeDirectory(load: true)
+        case .dup: duplicateSelection()
+        case .touch: touch()
+        case .setdate: setDate()
         case .quit: NSApp.terminate(nil)
         case .about: NSApp.orderFrontStandardAboutPanel(nil)
         default:

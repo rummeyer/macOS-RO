@@ -9,6 +9,11 @@ final class AppModel {
     let configURL: URL
     /// Index of the visible button bank.
     var bank = 0
+    /// Queued requesters; the first is shown.
+    var prompts: [Prompt] = []
+    /// Running file operations (one at a time; the chain orders them).
+    var operations: [RunningOperation] = []
+    @ObservationIgnored var operationChain: Task<Void, Never>?
     /// The lists, so keyboard focus can be moved to the active one.
     @ObservationIgnored private var tables: [Side: WeakTable] = [:]
 
@@ -54,8 +59,9 @@ final class AppModel {
     private func apply(_ new: ROConfig) {
         config = new
         for side in Side.allCases {
-            workspace.pane(side).apply(new.panes[side], showHidden: new.general.showHidden,
-                                       historyLimit: new.general.history)
+            let pane = workspace.pane(side)
+            pane.apply(new.panes[side], showHidden: new.general.showHidden, historyLimit: new.general.history)
+            pane.autoRefresh = true
         }
         if bank >= banks.count { bank = 0 }
     }

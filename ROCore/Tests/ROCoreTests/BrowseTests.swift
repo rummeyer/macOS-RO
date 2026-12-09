@@ -117,6 +117,17 @@ import Testing
         #expect(!ws.status.isEmpty)
     }
 
+    @Test func autoRefresh() async throws {
+        let t = try TempDir()
+        let pane = Pane(side: .left)
+        pane.autoRefresh = true
+        try await pane.load(t.url)
+        #expect(pane.entries.isEmpty)
+        try t.file("new.txt")
+        for _ in 0..<40 where pane.entries.isEmpty { try await Task.sleep(for: .milliseconds(50)) }
+        #expect(pane.entries.map(\.name) == ["new.txt"])
+    }
+
     @Test func activeAndTarget() {
         let ws = Workspace()
         #expect(ws.active === ws.left && ws.target === ws.right)

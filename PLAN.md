@@ -297,7 +297,7 @@ Buttons with `FUNCTION` call stubs that log.
 *Done when:* editing `config.json` and pressing "Reload config" changes buttons
 and drives.
 
-**M3 – File operations**
+**M3 – File operations ✅**
 `FileOps`: copy, move, delete-to-trash, rename, makedir, dup, touch — with
 progress, cancel, overwrite policy (`OVERWRITE`), errors per file with
 "skip / retry / abort". Drag & drop between panes (copy; ⌥ = move) and from/to

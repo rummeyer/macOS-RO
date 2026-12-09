@@ -31,6 +31,10 @@ struct FileTable: NSViewRepresentable {
         table.delegate = context.coordinator
         table.target = context.coordinator
         table.doubleAction = #selector(Coordinator.doubleClicked(_:))
+        table.registerForDraggedTypes([.fileURL])
+        table.setDraggingSourceOperationMask([.copy, .move, .generic], forLocal: true)
+        table.setDraggingSourceOperationMask([.copy, .move, .generic], forLocal: false)
+        table.draggingDestinationFeedbackStyle = .regular
         context.coordinator.table = table
         context.coordinator.configureColumns(columns)
 
@@ -164,6 +168,48 @@ struct FileTable: NSViewRepresentable {
 
         func tableView(_ tableView: NSTableView, typeSelectStringFor tableColumn: NSTableColumn?, row: Int) -> String? {
             tableColumn?.identifier.rawValue == Column.name.rawValue ? entries[row].name : nil
+        }
+
+        // MARK: Drag & drop
+
+        func tableView(_ tableView: NSTableView, pasteboardWriterForRow row: Int) -> NSPasteboardWriting? {
+            row < entries.count ? entries[row].url as NSURL : nil
+        }
+
+        /// Drops go into the folder under the pointer, else into the pane's directory.
+        /// Copy by default; ⌥ moves (as in RO).
+        func tableView(_ tableView: NSTableView, validateDrop info: NSDraggingInfo, proposedRow row: Int,
+                       proposedDropOperation op: NSTableView.DropOperation) -> NSDragOperation {
+            guard let target = dropTarget(row: row, op: op, tableView: tableView) else { return [] }
+            let urls = Self.urls(from: info)
+            if urls.isEmpty { return [] }
+            // Dropping into the folder the items come from, or onto themselves, does nothing.
+            let t = target.standardizedFileURL
+            if urls.allSatisfy({ $0.deletingLastPathComponent().standardizedFileURL == t || $0.standardizedFileURL == t }) {
+                return []
+            }
+            return NSEvent.modifierFlags.contains(.option) ? .move : .copy
+        }
+
+        func tableView(_ tableView: NSTableView, acceptDrop info: NSDraggingInfo, row: Int,
+                       dropOperation op: NSTableView.DropOperation) -> Bool {
+            guard let target = dropTarget(row: row, op: op, tableView: tableView) else { return false }
+            let urls = Self.urls(from: info)
+            guard !urls.isEmpty else { return false }
+            parent.model.activate(parent.pane.side)
+            parent.model.transfer(urls, to: target, move: NSEvent.modifierFlags.contains(.option))
+            return true
+        }
+
+        private func dropTarget(row: Int, op: NSTableView.DropOperation, tableView: NSTableView) -> URL? {
+            if op == .on, row >= 0, row < entries.count, entries[row].isFolder { return entries[row].url }
+            tableView.setDropRow(-1, dropOperation: .on)
+            return parent.pane.url
+        }
+
+        static func urls(from info: NSDraggingInfo) -> [URL] {
+            (info.draggingPasteboard.readObjects(forClasses: [NSURL.self],
+                                                 options: [.urlReadingFileURLsOnly: true]) as? [URL]) ?? []
         }
 
         @objc func doubleClicked(_ sender: NSTableView) {
