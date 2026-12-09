@@ -22,5 +22,4 @@ The first release: RO's feature set on macOS, before 1.0.
 - Free for private use (PolyForm Noncommercial 1.0.0); commercial
   license 20 € per user plus VAT.
 
-Not notarized yet: on another Mac, macOS blocks the first start; allow
-it in *System Settings › Privacy & Security › Open Anyway*.
+Signed with Developer ID and notarized by Apple.
