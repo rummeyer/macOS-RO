@@ -25,11 +25,15 @@ public enum CommandRunner {
         let collected = Collected()
         pipe.fileHandleForReading.readabilityHandler = { h in
             let data = h.availableData
-            guard !data.isEmpty else { return }
+            // Empty data means end of file: stop, or the handler fires forever.
+            guard !data.isEmpty else { h.readabilityHandler = nil; return }
             let text = String(decoding: data, as: UTF8.self)
             collected.append(text)
             onOutput(text)
         }
+        let exit = ProcessExit()
+        // Set before run(), so a fast process cannot finish unnoticed.
+        process.terminationHandler = { p in exit.finish(p.terminationStatus) }
         do {
             try process.run()
         } catch {
@@ -37,12 +41,7 @@ public enum CommandRunner {
             return CommandResult(status: -1, output: "Cannot run \(shell): \(error.localizedDescription)")
         }
         let status: Int32 = await withTaskCancellationHandler {
-            await withCheckedContinuation { cont in
-                DispatchQueue.global().async {
-                    process.waitUntilExit()
-                    cont.resume(returning: process.terminationStatus)
-                }
-            }
+            await exit.wait()
         } onCancel: {
             process.terminate()
         }
@@ -62,4 +61,31 @@ final class Collected: @unchecked Sendable {
     private var buffer = ""
     func append(_ s: String) { lock.withLock { buffer += s } }
     var text: String { lock.withLock { buffer } }
+}
+
+/// The exit status of a process, waited for without blocking a thread.
+final class ProcessExit: @unchecked Sendable {
+    private let lock = NSLock()
+    private var status: Int32?
+    private var waiter: CheckedContinuation<Int32, Never>?
+
+    func finish(_ s: Int32) {
+        let w: CheckedContinuation<Int32, Never>? = lock.withLock {
+            status = s
+            defer { waiter = nil }
+            return waiter
+        }
+        w?.resume(returning: s)
+    }
+
+    func wait() async -> Int32 {
+        await withCheckedContinuation { cont in
+            let done: Int32? = lock.withLock {
+                if let status { return status }
+                waiter = cont
+                return nil
+            }
+            if let done { cont.resume(returning: done) }
+        }
+    }
 }
