@@ -30,20 +30,19 @@ file Downloads/Song.mod 18;     file Downloads/Startup-Sequence 99
 STAMP=$(date +%Y%m%d)
 find "$HOME_DIR/Work" "$HOME_DIR/Downloads" -mindepth 1 -exec touch -t "${STAMP}1518" {} +
 touch -t "${STAMP}1521" "$HOME_DIR/Work/Projects"
-# A red tag on README.md.
-TAG=$(python3 -c 'import plistlib,sys; sys.stdout.write(plistlib.dumps(["Red\n6"], fmt=plistlib.FMT_BINARY).hex())')
-xattr -wx com.apple.metadata:_kMDItemUserTags "$TAG" "$HOME_DIR/Work/README.md"
 
 shot() { # shot <variant> <lang> <locale> <out>
-  local config=$DEMO/config-$1.json
+  # No tags column: name, size, date and time fit every appearance.
+  local config=$DEMO/config-$1.json cols='"name", "size", "date", "time"'
   cat > "$config" <<EOF
 { "version": 1,
   "general": { "theme": "$1" },
-  "panes": { "left": { "load": "~/Work" }, "right": { "load": "~/Downloads" } } }
+  "panes": { "left": { "load": "~/Work", "columns": [$cols] },
+             "right": { "load": "~/Downloads", "columns": [$cols] } } }
 EOF
   CFFIXED_USER_HOME=$HOME_DIR HOME=$HOME_DIR RO_CONFIG=$config \
   RO_SNAPSHOT=$4 RO_SNAPSHOT_DELAY=3 RO_SNAPSHOT_ACTIVE=1 \
-  RO_SNAPSHOT_SIZE=1060x720 \
+  RO_SNAPSHOT_SIZE=1100x720 \
     "$APP/Contents/MacOS/RO" -AppleLanguages "($2)" -AppleLocale "$3" >/dev/null 2>&1 &
   local pid=$!
   for _ in {1..80}; do [[ -s $4 ]] && break; sleep 0.1; done
