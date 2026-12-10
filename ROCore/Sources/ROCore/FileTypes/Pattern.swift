@@ -33,7 +33,18 @@ public struct Pattern: Sendable {
         return hit != negated
     }
 
-    static func translate(_ p: String, amiga: Bool) -> String {
+    /// A regular expression for a pattern with one capture group per wildcard
+    /// (`*`, `?`, `#x`), left to right – for renaming with patterns.
+    /// Nil for a negated or broken pattern.
+    static func capturingRegex(_ source: String) -> NSRegularExpression? {
+        guard !source.isEmpty, !(source.hasPrefix("~") && source.count > 1) else { return nil }
+        let amiga = source.contains("#") || source.contains("|")
+        return try? NSRegularExpression(pattern: "^(?:" + translate(source, amiga: amiga, capture: true) + ")$",
+                                        options: [.caseInsensitive, .dotMatchesLineSeparators])
+    }
+
+    /// - Parameter capture: wildcards at this level become capture groups.
+    static func translate(_ p: String, amiga: Bool, capture: Bool = false) -> String {
         var out = ""
         let chars = Array(p)
         var i = 0
@@ -59,11 +70,11 @@ public struct Pattern: Sendable {
         while i < chars.count {
             let c = chars[i]
             switch c {
-            case "*": out += ".*"; i += 1
-            case "?": out += "."; i += 1
+            case "*": out += capture ? "(.*)" : ".*"; i += 1
+            case "?": out += capture ? "(.)" : "."; i += 1
             case "#" where amiga:
                 let (a, next) = atom(at: i + 1)
-                out += a.isEmpty ? "\\#" : "(?:\(a))*"
+                out += a.isEmpty ? "\\#" : capture ? "((?:\(a))*)" : "(?:\(a))*"
                 i = next
             case "%" where amiga: i += 1 // empty string
             case "'" where amiga && i + 1 < chars.count:

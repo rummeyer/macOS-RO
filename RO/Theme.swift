@@ -7,6 +7,8 @@ struct Theme: Sendable {
     /// AppKit font for the directory lists.
     var listNSFont: NSFont
     var secondaryForeground: Color
+    /// Text that marks a problem (e.g. a clashing name in the RENAME preview).
+    var problemForeground: Color
     var listFont: Font
     var infoFont: Font
     var buttonFont: Font
@@ -57,6 +59,7 @@ struct Theme: Sendable {
         id: "modern",
         listNSFont: .systemFont(ofSize: 12),
         secondaryForeground: .secondary,
+        problemForeground: Color(nsColor: .systemRed),
         listFont: .system(size: 12),
         infoFont: .system(size: 11, weight: .medium),
         buttonFont: .system(size: 11),
@@ -110,6 +113,7 @@ struct Theme: Sendable {
             id: "retro",
             listNSFont: mono,
             secondaryForeground: .black,
+            problemForeground: Color(red: 0.75, green: 0, blue: 0),
             listFont: .system(size: 12, design: .monospaced),
             infoFont: .system(size: 12, design: .monospaced),
             buttonFont: .system(size: 11, weight: .medium, design: .monospaced),

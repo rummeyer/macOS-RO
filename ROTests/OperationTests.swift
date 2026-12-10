@@ -166,6 +166,7 @@ struct OperationTests {
         h.scratch.file("left/taken")
         await h.select(["a", "b"])
         h.model.runFunction(.rename)
+        await answer(h.model, title: "Rename") { _ in .button(1) }   // One by One
         await answer(h.model, title: "Rename") { _ in .text("a1") }
         await answer(h.model, title: "Rename") { _ in .text("b") }   // unchanged
         await eventually { h.leftPane.selection == ["a1"] }
@@ -179,6 +180,63 @@ struct OperationTests {
 
         h.model.runFunction(.rename)
         await answer(h.model) { _ in .cancel }
+    }
+
+    @Test func renameSeveralWithAPattern() async {
+        let h = await Harness()
+        h.scratch.file("left/IMG_1.jpg", "1")
+        h.scratch.file("left/IMG_2.jpg", "2")
+        h.scratch.file("left/notes.txt", "n")
+        await h.select(["IMG_1.jpg", "IMG_2.jpg", "notes.txt"])
+        h.model.runFunction(.rename)
+        await answer(h.model, title: "Rename") { p in
+            p.text = "IMG_#?.jpg"
+            p.target = "Holiday_#?.jpg"
+            if case .success(let preview) = p.renamePreview {
+                #expect(preview.items.map(\.newName) == ["Holiday_1.jpg", "Holiday_2.jpg", nil])
+            } else { Issue.record("no preview") }
+            #expect(p.canAnswer)
+            return p.answer(for: 0)
+        }
+        await eventually { h.leftPane.selection == ["Holiday_1.jpg", "Holiday_2.jpg"] }
+        #expect(h.scratch.read("left/Holiday_1.jpg") == "1" && h.scratch.read("left/Holiday_2.jpg") == "2")
+        #expect(!h.scratch.exists("left/IMG_1.jpg") && h.scratch.exists("left/notes.txt"))
+        #expect(h.model.workspace.status == "RENAME: 2 done")
+
+        // A chain: "a" becomes "ax" while "ax" becomes "axx".
+        h.scratch.file("left/a", "A")
+        h.scratch.file("left/ax", "AX")
+        await h.select(["a", "ax"])
+        h.model.runFunction(.rename)
+        await answer(h.model) { p in
+            p.text = "a#?"; p.target = "a#?x"
+            return p.answer(for: 0)
+        }
+        await eventually { h.leftPane.selection == ["ax", "axx"] }
+        #expect(h.scratch.read("left/ax") == "A" && h.scratch.read("left/axx") == "AX")
+
+        // A clash with an entry that is not renamed: refused, nothing changes.
+        h.scratch.file("left/x.jpeg"); h.scratch.file("left/y.jpeg"); h.scratch.file("left/.x.jpg")
+        h.scratch.file("left/x.jpg")
+        await h.select(["x.jpeg", "y.jpeg"])
+        h.model.runFunction(.rename)
+        await answer(h.model) { p in
+            p.text = "*.jpeg"; p.target = "*.jpg"
+            #expect(!p.canAnswer)
+            return .pattern(source: p.text, target: p.target)
+        }
+        await eventually { h.model.workspace.status == "x.jpg: already exists" }
+        #expect(h.scratch.exists("left/x.jpeg") && h.scratch.exists("left/y.jpeg") && !h.scratch.exists("left/y.jpg"))
+
+        // An invalid pattern pair, then Cancel.
+        h.model.runFunction(.rename)
+        await answer(h.model) { p in
+            p.text = "*.jpeg"; p.target = "*-*.jpg"
+            #expect(!p.canAnswer)
+            if case .failure = p.renamePreview {} else { Issue.record("expected an error") }
+            return .cancel
+        }
+        #expect(h.scratch.exists("left/x.jpeg"))
     }
 
     @Test func makeDirectoryAndLoadIt() async {
