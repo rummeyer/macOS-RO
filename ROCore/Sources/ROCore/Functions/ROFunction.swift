@@ -32,6 +32,15 @@ public enum ROFunction: String, CaseIterable, Sendable {
     /// RO functions that have no meaning on macOS (PLAN.md §5, "drop").
     public static let dropped: Set<String> = ["expand", "shrink", "assign", "copydev", "icon", "relabel", "reboot"]
 
+    /// Functions that change the active pane's directory or the selected entries;
+    /// refused while the pane shows the inside of an archive (read-only).
+    public var changesSource: Bool {
+        switch self {
+        case .move, .moveas, .delete, .rename, .dup, .makedir, .mdload, .touch, .setdate, .tags, .protect: true
+        default: false
+        }
+    }
+
     /// Upper-case name as in RO's manual.
     public var displayName: String { rawValue.uppercased() }
 }

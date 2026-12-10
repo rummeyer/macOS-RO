@@ -102,6 +102,8 @@ Amiga; sort with CHANGE or in *Settings › Listviews*.)
 - **Double-click a file** to run the command of its filetype (see
   *Filetypes*): RO looks at the name and at the first bytes of the file to
   find out what it is.
+- **Double-click an archive** (zip, tar, tar.gz, tar.bz2, tar.xz, 7z) to
+  look inside it like a directory (see *Archives as folders*).
 - **Drag & drop**: drag the selection sideways out of the list – onto
   the other listview to copy it, hold ⌥ to move. You can also drag to and from the Finder and other apps.
 - The listview **updates itself** when the directory changes on disk.
@@ -119,6 +121,38 @@ Return to load it:
   `..` goes up.
 - The **last part is completed**, as in RO: `~/Doc` loads `~/Documents`,
   `/Appl` loads `/Applications`. Only the last part is completed.
+- A path into an archive loads its contents: `~/Downloads/x.zip/docs/`.
+
+### Archives as folders
+
+Return or a double-click on an archive – zip, tar, tar.gz (tgz),
+tar.bz2, tar.xz (txz) or 7z – shows its contents in the listview, like a
+directory. RO reads them with the `tar` built into macOS, so nothing
+needs to be installed. Inside the archive:
+
+- Directories open with Return or a double-click, ⌫ or a click on the
+  information bar goes up – at the archive's top out of it, with the
+  archive selected. ROOT goes to the archive's top first.
+- The path field shows where you are, e.g. `~/Downloads/x.zip/docs/`,
+  and the information bar the archive's name and number of entries.
+  Paths in archives are kept in the Buffers page like directories.
+- **COPY** and **COPY AS** extract the selected files and folders into
+  the other side, with the usual progress, overwrite questions and
+  options (*Copy & Delete*). BYTES, FIT, INFO, COMPARE and UPDATE work
+  with what the archive lists.
+- **Viewing** a file – a double-click, Return, ACTION, Quick Look (Space)
+  or a command button such as *Read* – extracts it into a temporary
+  folder first and works on that copy.
+- The archive is **read-only**: DELETE, MOVE, RENAME, MAKEDIR, DUP,
+  TOUCH, SETDATE, PROTECT and TAGS, copying or dropping into it are
+  refused with "Archives are read-only" in the status bar. Dragging
+  out of an archive is not possible; use COPY.
+
+To get the old behaviour – a double-click on an archive runs its
+filetype command – turn off *Enter archives like folders* in *Settings ›
+General* (`enterArchives`). ⌥-Return and ⌥-double-click then still enter
+an archive, and ACTION always runs the filetype command, LISTARC and
+UNARC the archive commands.
 
 ### Drive buttons
 
@@ -161,7 +195,7 @@ While a listview has the focus:
 | Key | Does |
 |---|---|
 | ↑ ↓, ⇧↑ ⇧↓ | move, extend the selection |
-| Return | load the directory / run the filetype command of the file (⌥Return: open packages such as `.app` as directories) |
+| Return | load the directory or archive / run the filetype command of the file (⌥Return: open packages such as `.app` as directories, and archives) |
 | ⌫ | parent directory |
 | ⌘⌫ | delete (to the Trash; ⌥⌘⌫ deletes permanently) |
 | Tab, \` or ^ | switch the active side (the key above Tab, as on the Amiga) |
@@ -262,6 +296,7 @@ A small example:
 |---|---|---|
 | Ask before quitting | `quitVerify` | `true` / `false` |
 | Show hidden files | `showHidden` | `true` / `false` |
+| Enter archives like folders | `enterArchives` | `true` (Return and double-click show an archive's contents, see *Archives as folders*) / `false` (they run its filetype command) |
 | Theme | `theme` | `modern`, `retro` (the MUI look: Workbench grey, blue, black and white, a Workbench title bar, 3D buttons, register tabs and scrollbars with arrow buttons, Amiga dates, a monospaced font) |
 | Drive buttons | `driveButtons` | `normal`, `active` (see *Drive buttons*) |
 | Hot dirs | `hotDirs` | `normal`, `active`: into which side a hot directory is loaded |
@@ -378,6 +413,9 @@ with Homebrew).
 { "name": "ZIP Archive", "pattern": "*.zip",
   "list": "unzip -l %f", "extract": "tar xkf %f -C %t &R" }
 ```
+
+Browsing archives like folders does not use these commands (see
+*Archives as folders*).
 
 ### Menu & Keys (`menu`, `hotKeys`)
 
@@ -612,7 +650,8 @@ the target up to date.
   status bar.
 - **New**: QUICKLOOK, TERMINAL, REVEAL, COMPARE, FRONT, drag & drop with the Finder, the
   Trash, Finder tags instead of file notes, live updating listviews,
-  ⌘-shortcuts in the menus.
+  ⌘-shortcuts in the menus, archives shown as folders (what ARCHandler
+  and EXPAND did on the Amiga, read-only).
 - **File notes** are Finder tags, **protection bits** are Unix
   permissions plus the locked flag, **datatypes** are replaced by magic
   bytes and the system's `open`.

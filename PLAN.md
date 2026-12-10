@@ -327,7 +327,7 @@ screenshots.
 
 **Later:** ~~global hotkeys~~ ✅, AppleScript/App Intents (replacement for the ARexx
 port: `LOAD side dir`, `PATH side`, `GETENTRY`, `COMMAND`, `FUNCTION`),
-tabs per pane, FTP/SFTP via `rclone`?, archive browsing as folders.
+tabs per pane, FTP/SFTP via `rclone`?, ~~archive browsing as folders~~ ✅.
 
 ---
 

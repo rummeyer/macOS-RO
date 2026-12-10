@@ -18,7 +18,8 @@ final class OutputLog {
 
 extension AppModel {
     var commandContext: CommandContext {
-        CommandContext(source: workspace.active.url, target: workspace.target.url)
+        // Inside an archive the folder that holds it: commands need a real directory.
+        CommandContext(source: workspace.active.realDirectory, target: workspace.target.realDirectory)
     }
 
     /// Runs a button/menu command on the selection of the active pane.
@@ -29,6 +30,15 @@ extension AppModel {
         let ctx = commandContext
         let selected = explicit ?? source.selectedEntries.map(\.url)
         if template.isPerFile && !requireSelection(selected) { return }
+        // Files inside an archive are extracted first; the command gets the copies.
+        if explicit == nil, template.isPerFile, source.isInArchive {
+            let entries = source.selectedEntries
+            Task {
+                guard let files = await extracted(entries, from: source) else { return }
+                runCommand(command, files: files.map(\.url), forceOutput: forceOutput)
+            }
+            return
+        }
         Task {
             var once: String?
             if template.asksOnce {
@@ -106,6 +116,19 @@ extension AppModel {
 
     /// ACTION / double-click on files: the configured filetype command.
     func action(_ files: [Entry]) {
+        let pane = workspace.active
+        if let archive = pane.archive, files.contains(where: { archive.path(of: $0.url) != nil }) {
+            let inside = files.filter { !$0.isFolder }
+            Task {
+                guard let copies = await extracted(inside, from: pane) else { return }
+                runActions(copies)
+            }
+            return
+        }
+        runActions(files)
+    }
+
+    private func runActions(_ files: [Entry]) {
         let matcher = FileTypeMatcher(config)
         for e in files {
             if e.isFolder { continue }
@@ -118,8 +141,22 @@ extension AppModel {
     /// LISTARC (list) and UNARC (extract) for the selected archives.
     func archive(extract: Bool) {
         let matcher = FileTypeMatcher(config)
-        let selected = workspace.active.selectedEntries.filter { !$0.isFolder }
+        let pane = workspace.active
+        let selected = pane.selectedEntries.filter { !$0.isFolder }
         guard requireSelection(selected) else { return }
+        if pane.isInArchive {
+            // An archive inside the archive: work on an extracted copy.
+            Task {
+                guard let copies = await extracted(selected, from: pane) else { return }
+                archive(copies, extract: extract)
+            }
+            return
+        }
+        archive(selected, extract: extract)
+    }
+
+    private func archive(_ selected: [Entry], extract: Bool) {
+        let matcher = FileTypeMatcher(config)
         var unknown: [String] = []
         for e in selected {
             guard let type = matcher.archive(e.url) else { unknown.append(e.name); continue }
@@ -131,7 +168,7 @@ extension AppModel {
     // MARK: macOS extras
 
     func openTerminal() {
-        guard let dir = workspace.active.url else { return }
+        guard let dir = workspace.active.realDirectory else { return }
         let app = config.general.terminal
         Task {
             let r = await system.terminal(app, dir)
@@ -141,7 +178,9 @@ extension AppModel {
 
     func reveal() {
         let selected = workspace.active.selectedEntries.map(\.url)
-        if !selected.isEmpty {
+        if let archive = workspace.active.archive {
+            system.reveal([archive.file])
+        } else if !selected.isEmpty {
             system.reveal(selected)
         } else if let dir = workspace.active.url {
             system.reveal([dir])
@@ -149,8 +188,14 @@ extension AppModel {
     }
 
     func quickLook() {
-        let urls = workspace.active.selectedEntries.map(\.url)
-        system.quickLook(urls)
+        let pane = workspace.active
+        guard pane.isInArchive else { system.quickLook(pane.selectedEntries.map(\.url)); return }
+        let files = pane.selectedEntries.filter { !$0.isFolder }
+        guard !files.isEmpty else { system.quickLook([]); return }
+        Task {
+            guard let copies = await extracted(files, from: pane) else { return }
+            system.quickLook(copies.map(\.url))
+        }
     }
 }
 

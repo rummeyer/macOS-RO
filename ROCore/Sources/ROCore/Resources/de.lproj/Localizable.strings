@@ -41,3 +41,6 @@
 "This copy of RO is not signed, so it cannot check the update. Install it by hand." = "Diese Kopie von RO ist nicht signiert und kann das Update daher nicht prüfen. Installiere es von Hand.";
 "The download is not signed by Rummeyer Consulting GmbH." = "Der Download ist nicht von Rummeyer Consulting GmbH signiert.";
 "RO cannot write to %@. Install the update by hand." = "RO kann nicht nach %@ schreiben. Installiere das Update von Hand.";
+"%@ is not a directory in %@" = "%@ ist kein Verzeichnis in %@";
+"Cannot read archive %@: %@" = "Archiv %@ kann nicht gelesen werden: %@";
+"%@  %@, read-only" = "%@  %@, schreibgeschützt";

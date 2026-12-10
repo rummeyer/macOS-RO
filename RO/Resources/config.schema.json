@@ -26,6 +26,10 @@
         "showHidden": {
           "type": "boolean"
         },
+        "enterArchives": {
+          "type": "boolean",
+          "description": "Return and double-click on an archive (zip, tar, tar.gz, tar.bz2, tar.xz, 7z) show its contents like a directory, read-only. false = they run the filetype action; ⌥ still enters."
+        },
         "output": {
           "enum": [
             "off",

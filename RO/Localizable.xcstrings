@@ -232,12 +232,32 @@
         }
       }
     },
+    "Archive:": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archiv:"
+          }
+        }
+      }
+    },
     "Archives": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Archive"
+          }
+        }
+      }
+    },
+    "Archives are read-only": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archive sind schreibgeschützt"
           }
         }
       }
@@ -922,6 +942,16 @@
         }
       }
     },
+    "Enter archives like folders": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archive wie Ordner öffnen"
+          }
+        }
+      }
+    },
     "Error": {
       "localizations": {
         "de": {
@@ -958,6 +988,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Archiv entpacken"
+          }
+        }
+      }
+    },
+    "Extracting from %@…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entpacke aus %@…"
           }
         }
       }

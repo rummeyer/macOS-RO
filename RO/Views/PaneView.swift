@@ -135,6 +135,6 @@ struct PathField: View {
     }
 
     private func sync() {
-        text = pane.url.map { Format.path($0) } ?? ""
+        text = pane.displayPath
     }
 }
