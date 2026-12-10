@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 – 2026-12-10
 
 - Retro theme: dates and times as RO showed them on the Amiga – "24.Nov 95"
   and "18:56:00" in the lists, "Friday 24-Nov-95 18:56" in the status bar.
