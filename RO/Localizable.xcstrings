@@ -802,6 +802,16 @@
         }
       }
     },
+    "Language": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprache"
+          }
+        }
+      }
+    },
     "List (LISTARC)": {
       "localizations": {
         "de": {
@@ -1642,6 +1652,16 @@
         }
       }
     },
+    "System": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System"
+          }
+        }
+      }
+    },
     "Tags": {
       "localizations": {
         "de": {
@@ -1658,6 +1678,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tags …"
+          }
+        }
+      }
+    },
+    "Takes effect when RO is restarted": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gilt nach einem Neustart von RO"
           }
         }
       }

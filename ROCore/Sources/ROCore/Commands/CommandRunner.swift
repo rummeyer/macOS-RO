@@ -14,6 +14,8 @@ public struct CommandResult: Sendable, Equatable {
 /// Runs shell text through `/bin/zsh -lc` so the user's PATH works.
 public enum CommandRunner {
     public static let shell = "/bin/zsh"
+    /// How long output is still collected after the shell exited.
+    static let drainTimeout: TimeInterval = 1
 
     /// Runs one command; `onOutput` gets stdout and stderr as they arrive.
     /// Cancelling the task terminates the process.
@@ -28,10 +30,11 @@ public enum CommandRunner {
         process.standardOutput = pipe
         process.standardError = pipe
         let collected = Collected()
+        let endOfOutput = Signal()
         pipe.fileHandleForReading.readabilityHandler = { h in
             let data = h.availableData
             // Empty data means end of file: stop, or the handler fires forever.
-            guard !data.isEmpty else { h.readabilityHandler = nil; return }
+            guard !data.isEmpty else { h.readabilityHandler = nil; endOfOutput.fire(); return }
             let text = String(decoding: data, as: UTF8.self)
             collected.append(text)
             onOutput(text)
@@ -50,13 +53,11 @@ public enum CommandRunner {
         } onCancel: {
             process.terminate()
         }
-        // Drain what is left in the pipe.
+        // Output can still arrive from background children that hold the pipe open
+        // (`cmd &`). Wait for it a little, without blocking a thread: a server started
+        // in the background must not keep the command from finishing.
+        await endOfOutput.wait(timeout: drainTimeout)
         pipe.fileHandleForReading.readabilityHandler = nil
-        if let rest = try? pipe.fileHandleForReading.readToEnd(), !rest.isEmpty {
-            let text = String(decoding: rest, as: UTF8.self)
-            collected.append(text)
-            onOutput(text)
-        }
         return CommandResult(status: status, output: collected.text)
     }
 }
@@ -91,6 +92,35 @@ final class ProcessExit: @unchecked Sendable {
                 return nil
             }
             if let done { cont.resume(returning: done) }
+        }
+    }
+}
+
+/// Fires once; `wait` returns when fired or after a timeout.
+final class Signal: @unchecked Sendable {
+    private let lock = NSLock()
+    private var fired = false
+    private var waiters: [CheckedContinuation<Void, Never>] = []
+
+    func fire() {
+        let ws: [CheckedContinuation<Void, Never>] = lock.withLock {
+            if fired { return [] }
+            fired = true
+            defer { waiters = [] }
+            return waiters
+        }
+        ws.forEach { $0.resume() }
+    }
+
+    func wait(timeout: TimeInterval) async {
+        DispatchQueue.global().asyncAfter(deadline: .now() + timeout) { [self] in fire() }
+        await withCheckedContinuation { cont in
+            let done: Bool = lock.withLock {
+                if fired { return true }
+                waiters.append(cont)
+                return false
+            }
+            if done { cont.resume() }
         }
     }
 }

@@ -74,7 +74,7 @@ struct StatusBar: View {
             .foregroundStyle(theme.inactiveInfoForeground)
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
-            .background(theme.inactiveInfoBackground, in: .rect(cornerRadius: theme.buttonCornerRadius))
+            .background(theme.statusBackground, in: .rect(cornerRadius: theme.buttonCornerRadius))
             .bevel(.recessed, theme: theme)
             .contentShape(.rect)
         }

@@ -113,8 +113,14 @@ struct PageTable: NSViewRepresentable {
             cell.textField?.alignment = isTitle ? .left : .right
             cell.textField?.textColor = NSColor(isTitle ? theme.fileForeground : theme.secondaryForeground)
             if isTitle {
-                cell.imageView?.image = theme.showsIcons ? r.icon : nil
-                cell.imageView?.isHidden = !theme.showsIcons || r.icon == nil
+                if theme.retroIcons {
+                    // Volumes get RO's drive image, directories (Buffers) its drawer.
+                    cell.imageView?.image = r.icon == nil ? RetroIcons.drawer(theme) : RetroIcons.volume(theme)
+                    cell.imageView?.isHidden = false
+                } else {
+                    cell.imageView?.image = theme.showsIcons ? r.icon : nil
+                    cell.imageView?.isHidden = !theme.showsIcons || r.icon == nil
+                }
             }
             return cell
         }

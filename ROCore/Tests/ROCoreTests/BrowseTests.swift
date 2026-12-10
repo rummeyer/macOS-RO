@@ -126,6 +126,19 @@ import Testing
         try t.file("new.txt")
         for _ in 0..<40 where pane.entries.isEmpty { try await Task.sleep(for: .milliseconds(50)) }
         #expect(pane.entries.map(\.name) == ["new.txt"])
+        // A change to an entry itself (another app writes to it) shows too.
+        try t.file("new.txt", "grown")
+        for _ in 0..<40 where pane.entries.first?.size != 5 { try await Task.sleep(for: .milliseconds(50)) }
+        #expect(pane.entries.first?.size == 5)
+    }
+
+    @Test func watcherIgnoresDeeperChanges() async throws {
+        let t = try TempDir()
+        let sub = try t.dir("sub")
+        let box = DirectoryWatcher.Box(directory: t.url.path) {}
+        #expect(box.concerns(t.url.path) && box.concerns(t.url.path + "/") && box.concerns(sub.path))
+        #expect(!box.concerns(sub.appendingPathComponent("deep.txt").path))
+        #expect(DirectoryWatcher.Box(directory: "/") {}.concerns("/Applications"))
     }
 
     @Test func activeAndTarget() {
@@ -210,6 +223,7 @@ final class CaseSensitiveFileManager: FileManager, @unchecked Sendable {
         #expect(Format.error(withPath) == "Permission denied (/x)")
         #expect(Format.error(NSError(domain: "x", code: 1, userInfo: [NSLocalizedDescriptionKey: "boom"])) == "boom")
         #expect(Format.selection(dirs: 2, files: 1, bytes: nil) == "2 dirs, 1 file selected")
+        #expect(Format.count(1, "file", "files") == "1 file" && Format.count(0, "dir", "dirs") == "0 dirs")
         #expect(Format.path(URL(fileURLWithPath: "/Users/me"), home: URL(fileURLWithPath: "/Users/me")) == "~")
     }
 
@@ -287,7 +301,7 @@ final class CaseSensitiveFileManager: FileManager, @unchecked Sendable {
         try await pane.load(a)
         let navigation = Task { @MainActor in try await pane.load(b) }
         // Let the navigation start (it is now waiting for its listing).
-        while !pane.isLoading { await Task.yield() }
+        await waitUntilLoading(pane)
         // A watcher refresh arrives while the navigation is in flight.
         try await pane.reload()
         try await navigation.value
@@ -300,8 +314,9 @@ final class CaseSensitiveFileManager: FileManager, @unchecked Sendable {
         let t = try TempDir()
         let a = try t.dir("a"), b = try t.dir("b")
         let pane = Pane(side: .left)
+        // Both start before either listing arrives: the main actor runs them in order,
+        // and the first waits for its listing off the main actor.
         let first = Task { @MainActor in try await pane.load(a) }
-        while !pane.isLoading { await Task.yield() }
         let second = Task { @MainActor in try await pane.load(b) }
         try await first.value
         // The overtaken load must not return while the pane still shows nothing.
@@ -335,4 +350,11 @@ final class CaseSensitiveFileManager: FileManager, @unchecked Sendable {
         #expect(p.selectUpdates(comparedTo: [e("A"), e("a")]) == 1)
         #expect(p.selection == ["b"])
     }
+}
+
+/// Waits (bounded) until `pane` is loading. Sleeps instead of `Task.yield()`: a
+/// yielding loop on the main actor can starve the load it waits for (it hung CI).
+@MainActor
+func waitUntilLoading(_ pane: Pane) async {
+    for _ in 0..<2000 where !pane.isLoading { try? await Task.sleep(for: .milliseconds(1)) }
 }

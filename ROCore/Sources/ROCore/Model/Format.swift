@@ -14,10 +14,15 @@ public enum Format {
         return "\(v.name)  \(v.percentFull)% full, \(bytes(v.available)) free, \(bytes(v.used)) in use"
     }
 
+    /// "1 file", "3 files".
+    public static func count(_ n: Int, _ singular: String, _ plural: String) -> String {
+        n == 1 ? "1 \(singular)" : "\(n) \(plural)"
+    }
+
     public static func selection(dirs: Int, files: Int, bytes n: Int64?) -> String {
         var parts: [String] = []
-        if dirs > 0 { parts.append(dirs == 1 ? "1 dir" : "\(dirs) dirs") }
-        if files > 0 { parts.append(files == 1 ? "1 file" : "\(files) files") }
+        if dirs > 0 { parts.append(count(dirs, "dir", "dirs")) }
+        if files > 0 { parts.append(count(files, "file", "files")) }
         if let n { parts.append(bytes(n)) }
         return parts.joined(separator: ", ") + " selected"
     }

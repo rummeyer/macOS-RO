@@ -77,8 +77,8 @@ struct FileTable: NSViewRepresentable {
 
         init(_ parent: FileTable) { self.parent = parent }
 
-        /// Date and time columns as wide as the longest date and time in the
-        /// user's format (12-hour clocks need "12:59 PM").
+        /// Date, time and size columns as wide as their longest text in the
+        /// user's format (12-hour clocks need "12:59 PM"; "999 bytes").
         func fitDateColumns(_ theme: Theme) {
             guard let table else { return }
             let sample = DateComponents(calendar: .current, year: 2026, month: 12, day: 28, hour: 22, minute: 58).date ?? Date()
@@ -89,6 +89,7 @@ struct FileTable: NSViewRepresentable {
                 switch Column(rawValue: col.identifier.rawValue) {
                 case .date: col.width = max(col.minWidth, width(sample.formatted(date: .numeric, time: .omitted)))
                 case .time: col.width = max(col.minWidth, width(sample.formatted(date: .omitted, time: .shortened)))
+                case .size: col.width = max(col.minWidth, width(Format.bytes(999)), width(Format.bytes(999_900_000)))
                 default: break
                 }
             }
@@ -168,14 +169,24 @@ struct FileTable: NSViewRepresentable {
             case .kind: text = e.isFolder ? "Folder" : (UTType(filenameExtension: e.fileExtension)?.localizedDescription ?? "Document")
             }
             cell.textField?.stringValue = text
-            cell.textField?.font = NSFont(theme.listNSFont, bold: column == .name && e.isFolder)
+            if column == .size, e.isFolder, theme.retroIcons {
+                // RO's drawer image instead of "Dir".
+                let a = NSTextAttachment()
+                a.image = RetroIcons.drawer(theme)
+                let drawer = NSMutableAttributedString(attachment: a)
+                let right = NSMutableParagraphStyle()
+                right.alignment = .right
+                drawer.addAttribute(.paragraphStyle, value: right, range: NSRange(location: 0, length: drawer.length))
+                cell.textField?.attributedStringValue = drawer
+            }
+            cell.textField?.font = NSFont(theme.listNSFont, bold: column == .name && e.isFolder && theme.boldDirectories)
             cell.textField?.textColor = column == .name
                 ? NSColor(e.isFolder ? theme.directoryForeground : theme.fileForeground)
                 : NSColor(theme.secondaryForeground)
             cell.textField?.alignment = column == .size ? .right : .left
             if column == .name {
                 cell.imageView?.image = theme.showsIcons ? Icons.icon(for: e) : nil
-                cell.imageView?.isHidden = !theme.showsIcons
+                cell.showIcon(theme.showsIcons)
             }
             return cell
         }
@@ -307,6 +318,15 @@ final class ThemedRowView: NSTableRowView {
 }
 
 final class FileCell: NSTableCellView {
+    private var iconWidth: NSLayoutConstraint?
+    private var iconGap: NSLayoutConstraint?
+
+    /// Without an icon the name starts at the left edge.
+    func showIcon(_ show: Bool) {
+        imageView?.isHidden = !show
+        iconWidth?.constant = show ? 16 : 0
+        iconGap?.constant = show ? 5 : 0
+    }
     init(identifier: NSUserInterfaceItemIdentifier, withIcon: Bool) {
         super.init(frame: .zero)
         self.identifier = identifier
@@ -320,12 +340,16 @@ final class FileCell: NSTableCellView {
             image.translatesAutoresizingMaskIntoConstraints = false
             addSubview(image)
             imageView = image
+            let iconWidth = image.widthAnchor.constraint(equalToConstant: 16)
+            let iconGap = text.leadingAnchor.constraint(equalTo: image.trailingAnchor, constant: 5)
+            self.iconWidth = iconWidth
+            self.iconGap = iconGap
             NSLayoutConstraint.activate([
                 image.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 2),
                 image.centerYAnchor.constraint(equalTo: centerYAnchor),
-                image.widthAnchor.constraint(equalToConstant: 16),
+                iconWidth,
                 image.heightAnchor.constraint(equalToConstant: 16),
-                text.leadingAnchor.constraint(equalTo: image.trailingAnchor, constant: 5),
+                iconGap,
             ])
         } else {
             text.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 2).isActive = true

@@ -275,6 +275,10 @@ every part of the configuration. At the bottom, as in RO-Prefs:
 - **Use** uses the settings until RO quits, without writing the file.
 - **Cancel** throws the changes away.
 
+Each of them closes the window. *Switches › Language* sets RO to English
+or German whatever the system's language is; it changes when RO is
+restarted.
+
 #### The config file
 
 All settings are in one JSON file:
@@ -436,7 +440,7 @@ with Homebrew).
 
 ```json
 { "name": "ZIP Archive", "pattern": "*.zip",
-  "list": "unzip -l %f", "extract": "ditto -x -k %f %T &R" }
+  "list": "unzip -l %f", "extract": "tar xkf %f -C %t &R" }
 ```
 
 #### Menu & Keys (`menu`, `hotKeys`)

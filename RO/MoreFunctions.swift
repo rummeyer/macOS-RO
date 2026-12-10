@@ -27,7 +27,7 @@ extension AppModel {
         workspace.status = "Counting…"
         Task {
             let m = await Task.detached { FileOperations.measure(urls) }.value
-            workspace.status = "\(m.files) files, \(m.dirs) dirs, \(Format.bytes(m.bytes)) (\(m.bytes.formatted()) bytes)"
+            workspace.status = "\(Format.count(m.files, "file", "files")), \(Format.count(m.dirs, "dir", "dirs")), \(Format.bytes(m.bytes)) (\(m.bytes.formatted()) bytes)"
         }
     }
 
@@ -72,7 +72,7 @@ extension AppModel {
         lines.append("Where:     \(Format.path(url.deletingLastPathComponent()))")
         lines.append("Kind:      \(v?.contentType?.localizedDescription ?? "?") (\(v?.contentType?.identifier ?? "?"))")
         if v?.isDirectory == true {
-            lines.append("Size:      \(Format.bytes(m.bytes)) in \(m.files) files, \(max(0, m.dirs - 1)) folders")
+            lines.append("Size:      \(Format.bytes(m.bytes)) in \(Format.count(m.files, "file", "files")), \(Format.count(max(0, m.dirs - 1), "folder", "folders"))")
         } else {
             lines.append("Size:      \(Format.bytes(m.bytes)) (\(m.bytes.formatted()) bytes)")
         }

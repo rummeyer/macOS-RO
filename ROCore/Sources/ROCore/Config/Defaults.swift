@@ -15,13 +15,14 @@ extension ROConfig {
             CustomType(pattern: "*.{mod,xm,s3m,it}", name: "Tracker Module", action: "open %f"),
             CustomType(pattern: "*.{lha,lzh,adf}", name: "Amiga File", action: "open %f"),
         ]
+        // Extract commands quote the target (%t) and keep existing files (tar -k, 7z -aos).
         c.archiveTypes = [
-            ArchiveType(pattern: "*.zip", name: "ZIP Archive", list: "unzip -l %f", extract: "ditto -x -k %f %T &R"),
-            ArchiveType(pattern: "*.{tar.gz,tgz}", name: "tar.gz Archive", list: "tar tzf %f", extract: "tar xzf %f -C %T &R"),
-            ArchiveType(pattern: "*.{tar.bz2,tbz}", name: "tar.bz2 Archive", list: "tar tjf %f", extract: "tar xjf %f -C %T &R"),
-            ArchiveType(pattern: "*.{tar.xz,txz}", name: "tar.xz Archive", list: "tar tJf %f", extract: "tar xJf %f -C %T &R"),
-            ArchiveType(pattern: "*.tar", name: "tar Archive", list: "tar tf %f", extract: "tar xf %f -C %T &R"),
-            ArchiveType(pattern: "*.7z", name: "7-Zip Archive", list: "7z l %f", extract: "7z x %f -o%t &R"),
+            ArchiveType(pattern: "*.zip", name: "ZIP Archive", list: "unzip -l %f", extract: "tar xkf %f -C %t &R"),
+            ArchiveType(pattern: "*.{tar.gz,tgz}", name: "tar.gz Archive", list: "tar tzf %f", extract: "tar xzkf %f -C %t &R"),
+            ArchiveType(pattern: "*.{tar.bz2,tbz}", name: "tar.bz2 Archive", list: "tar tjf %f", extract: "tar xjkf %f -C %t &R"),
+            ArchiveType(pattern: "*.{tar.xz,txz}", name: "tar.xz Archive", list: "tar tJf %f", extract: "tar xJkf %f -C %t &R"),
+            ArchiveType(pattern: "*.tar", name: "tar Archive", list: "tar tf %f", extract: "tar xkf %f -C %t &R"),
+            ArchiveType(pattern: "*.7z", name: "7-Zip Archive", list: "7z l %f", extract: "7z x -aos %f -o%t &R"),
             ArchiveType(pattern: "*.{lha,lzh}", name: "LhA Archive", list: "lha l %f", extract: "lha x %f &C &R"),
         ]
         c.drives = [

@@ -19,6 +19,14 @@ struct Theme: Sendable {
     var commandButtonForeground: Color
     var directoryForeground: Color
     var fileForeground: Color
+    var boldDirectories: Bool
+    /// Workbench images: a drawer for directories, a drive for volumes (RetroIcons).
+    var retroIcons: Bool
+    /// The active pane's information bar in MUI's "Fillback" raster (fill and background pen).
+    var fillback: Bool
+    /// MUI's frame around the active listview; nil = none.
+    var activeListFrame: Color?
+    var statusBackground: Color
     var windowBackground: Color
     var paneBackground: Color
     var showsIcons: Bool
@@ -39,6 +47,9 @@ struct Theme: Sendable {
     var shinePen: NSColor
     var shadowPen: NSColor
     var textPen: NSColor
+    /// Workbench fill (blue) and a light grey, for the retro images.
+    var fillPen: NSColor
+    var lightPen: NSColor
 
     static let modern = Theme(
         id: "modern",
@@ -56,6 +67,11 @@ struct Theme: Sendable {
         commandButtonForeground: .primary,
         directoryForeground: .primary,
         fileForeground: .primary,
+        boldDirectories: true,
+        retroIcons: false,
+        fillback: false,
+        activeListFrame: nil,
+        statusBackground: Color(nsColor: .quaternarySystemFill),
         windowBackground: Color(nsColor: .windowBackgroundColor),
         paneBackground: Color(nsColor: .textBackgroundColor),
         showsIcons: true,
@@ -72,32 +88,42 @@ struct Theme: Sendable {
         backgroundPen: .windowBackgroundColor,
         shinePen: .separatorColor,
         shadowPen: .separatorColor,
-        textPen: .labelColor)
+        textPen: .labelColor,
+        fillPen: .controlAccentColor,
+        lightPen: .quaternaryLabelColor)
 
-    /// Amiga Workbench 2 look: grey, black, white and blue pens, square buttons.
+    /// Amiga Workbench 2 look as in RO's own screenshots: grey, black, white and
+    /// blue pens, square buttons, colours measured from docs/amiga.png.
     /// Uses the system monospaced font; a Topaz look-alike can be bundled once
     /// its licence is checked (PLAN.md §3).
     static let retro: Theme = {
         let greyPen = NSColor(srgbRed: 0xAA / 255, green: 0xAA / 255, blue: 0xAA / 255, alpha: 1)
         let grey = Color(nsColor: greyPen)
-        let blue = Color(red: 0x66 / 255, green: 0x88 / 255, blue: 0xBB / 255)
+        let bluePen = NSColor(srgbRed: 0x8B / 255, green: 0x8D / 255, blue: 0xBC / 255, alpha: 1)
+        let blue = Color(nsColor: bluePen)
+        let lightPen = NSColor(srgbRed: 0xC3 / 255, green: 0xC3 / 255, blue: 0xC3 / 255, alpha: 1)
         let mono = NSFont.monospacedSystemFont(ofSize: 12, weight: .regular)
         return Theme(
             id: "retro",
             listNSFont: mono,
             secondaryForeground: .black,
             listFont: .system(size: 12, design: .monospaced),
-            infoFont: .system(size: 12, weight: .bold, design: .monospaced),
+            infoFont: .system(size: 12, design: .monospaced),
             buttonFont: .system(size: 11, weight: .medium, design: .monospaced),
             statusFont: .system(size: 11, design: .monospaced),
             activeInfoBackground: blue,
-            activeInfoForeground: .white,
+            activeInfoForeground: .black,
             inactiveInfoBackground: grey,
             inactiveInfoForeground: .black,
-            functionButtonForeground: Color(red: 0, green: 0x22 / 255, blue: 0x88 / 255),
+            functionButtonForeground: .black,
             commandButtonForeground: .black,
-            directoryForeground: .white,
+            directoryForeground: .black,
             fileForeground: .black,
+            boldDirectories: false,
+            retroIcons: true,
+            fillback: true,
+            activeListFrame: Color(red: 0xFF / 255, green: 0xB9 / 255, blue: 0xA6 / 255),
+            statusBackground: Color(nsColor: lightPen),
             windowBackground: grey,
             paneBackground: grey,
             showsIcons: false,
@@ -114,7 +140,9 @@ struct Theme: Sendable {
             backgroundPen: greyPen,
             shinePen: .white,
             shadowPen: .black,
-            textPen: .black)
+            textPen: .black,
+            fillPen: bluePen,
+            lightPen: lightPen)
     }()
 }
 

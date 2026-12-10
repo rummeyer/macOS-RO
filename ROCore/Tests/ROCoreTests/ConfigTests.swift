@@ -35,6 +35,14 @@ import Testing
         #expect(c.panes.left.load == "~")
     }
 
+    @Test func languageDefaultsToTheSystems() throws {
+        #expect(try ConfigStore.decode(Data("{}".utf8)).general.language == .system)
+        #expect(try ConfigStore.decode(Data(#"{"general": {"language": "de"}}"#.utf8)).general.language == .de)
+        #expect(LanguageName.system.appleLanguages == nil)
+        #expect(LanguageName.en.appleLanguages == ["en"])
+        #expect(LanguageName.de.appleLanguages == ["de"])
+    }
+
     @Test func unknownKeysIgnored() throws {
         let json = #"{"FLUSHMEMORY": true, "general": {"middleMouse": "both"}, "banks": [[{"label": "X", "command": "ls", "colour": 3}, null]]}"#
         let c = try ConfigStore.decode(Data(json.utf8))

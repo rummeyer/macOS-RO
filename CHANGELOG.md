@@ -2,6 +2,37 @@
 
 ## Unreleased
 
+- Retro theme closer to RO on the Amiga, with colours measured from an
+  original screenshot: the active information bar in MUI's "Fillback"
+  raster with black text, a frame around the active listview, black
+  directory names with RO's drawer image in the size column, a drive image
+  on the Volumes page, black button labels and a light grey status bar.
+- Listviews without icons start names at the left edge; the size column
+  fits "999 bytes".
+- Extracting archives (UNARC): the default commands put the target
+  directory in quotes – a target with a space in its name extracted into
+  the wrong directory – and keep files that are already there instead of
+  overwriting them. ZIP files are extracted with `tar` (bsdtar), which
+  restores Finder metadata like `ditto`. A config that still has the old
+  default commands gets the new ones when it is loaded.
+- Listviews also update when a file in them changes (size, date, tags,
+  permissions), not only when entries come and go – e.g. while another app
+  writes a file.
+- A command that starts a background process (`server &`) is done when the
+  shell is; RO no longer waits for the background process.
+- SETDATE suggests the date on disk.
+- ⌘⌥⌫ deletes permanently reliably (the ⌥ comes from the key press).
+- The path field shows the pane's directory again when you leave it
+  without Return.
+- BYTES and INFO say "1 file", not "1 files".
+- CI: a test that could wait forever on a runner with few cores no longer
+  does.
+- Closing the main window with *Ask before quitting* on: *Cancel* no
+  longer brings the question back again and again; the window stays.
+- Settings: Save, Use and Cancel close the window, as in RO-Prefs; Esc is
+  Cancel.
+- Settings › Switches › Language: English or German whatever the system's
+  language is, or the system's; it changes when RO is restarted.
 - Free for everyone, at work too: the licence is now PolyForm Shield 1.0.0
   instead of PolyForm Noncommercial; no commercial license any more. Not to
   be sold or offered as a competing product. A coffee is welcome:

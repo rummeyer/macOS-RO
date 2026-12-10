@@ -12,6 +12,7 @@ struct CommandTests {
         await h.select(["a b.txt", "c.txt"])
         h.model.run(.command("cp %f %t"))
         await eventually { h.model.workspace.status == "Done: 2 commands" }
+        #expect(h.model.workspace.status == "Done: 2 commands", "output: \(h.model.output.text)")
         #expect(h.scratch.exists("right/a b.txt") && h.scratch.exists("right/c.txt"))
         #expect(h.leftPane.selection.isEmpty)
         #expect(h.model.output.text.contains("$ cp"))
