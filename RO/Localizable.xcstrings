@@ -2,6 +2,16 @@
   "sourceLanguage": "en",
   "version": "1.0",
   "strings": {
+    "A file operation is still running. Install the update when it is done.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Dateioperation läuft noch. Installiere das Update, wenn sie fertig ist."
+          }
+        }
+      }
+    },
     "Abort": {
       "localizations": {
         "de": {
@@ -228,6 +238,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sortierung wechseln"
+          }
+        }
+      }
+    },
+    "Check for Updates Automatically": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatisch nach Updates suchen"
+          }
+        }
+      }
+    },
+    "Check for Updates…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach Updates suchen …"
           }
         }
       }
@@ -502,6 +532,16 @@
         }
       }
     },
+    "Downloading RO %@…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lade RO %@ …"
+          }
+        }
+      }
+    },
     "Drive buttons": {
       "localizations": {
         "de": {
@@ -742,6 +782,16 @@
         }
       }
     },
+    "Install and Relaunch": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installieren und neu starten"
+          }
+        }
+      }
+    },
     "Invert Selection": {
       "localizations": {
         "de": {
@@ -808,6 +858,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sprache"
+          }
+        }
+      }
+    },
+    "Later": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Später"
           }
         }
       }
@@ -1072,6 +1132,16 @@
         }
       }
     },
+    "Open Releases Page": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Release-Seite öffnen"
+          }
+        }
+      }
+    },
     "Open Terminal Here": {
       "localizations": {
         "de": {
@@ -1252,12 +1322,42 @@
         }
       }
     },
+    "RO %@ is available.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RO %@ ist verfügbar."
+          }
+        }
+      }
+    },
     "RO Help": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "RO-Hilfe"
+          }
+        }
+      }
+    },
+    "RO is up to date.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RO ist auf dem neuesten Stand."
+          }
+        }
+      }
+    },
+    "Release Notes": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was ist neu"
           }
         }
       }
@@ -1712,6 +1812,16 @@
         }
       }
     },
+    "The update did not work.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Update hat nicht geklappt."
+          }
+        }
+      }
+    },
     "Theme": {
       "localizations": {
         "de": {
@@ -1832,6 +1942,16 @@
         }
       }
     },
+    "Version %@ is the newest.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version %@ ist die neueste."
+          }
+        }
+      }
+    },
     "Volumes": {
       "localizations": {
         "de": {
@@ -1868,6 +1988,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "config.json schreiben und benutzen"
+          }
+        }
+      }
+    },
+    "You have %@. Install it now? RO quits and starts again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du hast %@. Jetzt installieren? RO wird beendet und neu gestartet."
           }
         }
       }

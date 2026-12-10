@@ -20,6 +20,8 @@ struct Theme: Sendable {
     var directoryForeground: Color
     var fileForeground: Color
     var boldDirectories: Bool
+    /// Dates and times as on the Amiga ("22.Nov 95", "18:36:54", "Friday 24-Nov-95 00:49").
+    var amigaDates: Bool
     /// Workbench images: a drawer for directories, a drive for volumes (RetroIcons).
     var retroIcons: Bool
     /// The active pane's information bar in MUI's "Fillback" raster (fill and background pen).
@@ -68,6 +70,7 @@ struct Theme: Sendable {
         directoryForeground: .primary,
         fileForeground: .primary,
         boldDirectories: true,
+        amigaDates: false,
         retroIcons: false,
         fillback: false,
         activeListFrame: nil,
@@ -120,6 +123,7 @@ struct Theme: Sendable {
             directoryForeground: .black,
             fileForeground: .black,
             boldDirectories: false,
+            amigaDates: true,
             retroIcons: true,
             fillback: true,
             activeListFrame: Color(red: 0xFF / 255, green: 0xB9 / 255, blue: 0xA6 / 255),

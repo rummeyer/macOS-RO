@@ -2,12 +2,27 @@ import SwiftUI
 import ROCore
 
 struct MainView: View {
+    /// Space around the window's content.
+    static let contentPadding: CGFloat = 8
     @Environment(AppModel.self) private var model
     @Environment(\.theme) private var theme
     @Environment(\.openWindow) private var openWindow
     @Environment(\.openSettings) private var openSettings
 
     var body: some View {
+        // Retro: the window's own title bar is hidden; ours is drawn over the
+        // top edge and the content starts below it.
+        content
+            .overlay(alignment: .top) {
+                if theme.bevels {
+                    RetroTitleBar(title: ROCore.appName)
+                        .ignoresSafeArea(.container, edges: .top)
+                }
+            }
+            .background(WindowChrome(custom: theme.bevels, barHeight: RetroTitleBar.height))
+    }
+
+    private var content: some View {
         VStack(spacing: 6) {
             HSplitView {
                 if model.folded != .left { PaneView(pane: model.workspace.left) }
@@ -19,7 +34,7 @@ struct MainView: View {
             ButtonBank()
             StatusBar()
         }
-        .padding(8)
+        .padding(Self.contentPadding)
         .background(theme.windowBackground)
         .frame(minWidth: 760, minHeight: 520)
         .overlay {
@@ -85,6 +100,7 @@ struct StatusBar: View {
 
 struct ClockText: View {
     let settings: ClockSettings
+    @Environment(\.theme) private var theme
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: settings.seconds ? 1 : 10)) { ctx in
@@ -93,6 +109,10 @@ struct ClockText: View {
     }
 
     private func format(_ date: Date) -> String {
+        if theme.amigaDates {
+            return Format.amigaClock(date, day: settings.day, date: settings.date, time: settings.time,
+                                     seconds: settings.seconds)
+        }
         var style = Date.FormatStyle()
         if settings.day { style = style.weekday(.abbreviated) }
         if settings.date { style = style.day().month(.abbreviated).year() }

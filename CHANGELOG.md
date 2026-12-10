@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.1.0 – 2026-12-10
+
+- Retro theme: dates and times as RO showed them on the Amiga – "24.Nov 95"
+  and "18:56:00" in the lists, "Friday 24-Nov-95 18:56" in the status bar.
+- Updates: *RO › Check for Updates…* finds a newer release on GitHub and
+  installs it with *Install and Relaunch* – downloaded, checked (RO, the
+  announced version, a valid signature of the same team), swapped in for
+  the running copy once RO has quit, and started again. RO also looks once
+  a day at start (*Check for Updates Automatically*, on by default).
+- Retro theme: a Workbench title bar of its own – blue while the window is
+  active, grey otherwise, with the close gadget on the left and the zoom and
+  depth gadgets on the right (depth sends the window to the Dock). Drag the
+  title to move the window, double-click it to zoom. Zoom fills the screen
+  above the Dock and, when the window already does, goes back to its size
+  before. The gadgets are AppKit
+  views, since SwiftUI buttons get no clicks in the title bar area.
+- Website: German screenshots on the German page, English ones on the
+  English page; `scripts/screenshots.sh` makes them all.
+
 ## 1.0.0 – 2026-12-10
 
 The first stable release, after a run through every function of the app.

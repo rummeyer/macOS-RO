@@ -55,6 +55,9 @@ SwiftUI with `NSTableView` lists. English and German.
   to it so editors validate and complete it.
 - Folders: *Open With › RO*; files dropped on the Dock icon get their
   filetype action.
+- Updates itself: *RO › Check for Updates…* (and once a day at start)
+  finds a new release on GitHub, checks its signature and installs it with
+  a relaunch.
 - The manual is below and in the app under *Help › RO Help*.
 
 ## Retro theme
@@ -64,9 +67,12 @@ SwiftUI with `NSTableView` lists. English and German.
 </p>
 
 *Settings › Switches › Theme › Retro (Amiga)*: the MUI look of the
-original – Workbench grey, blue, black and white pens, 3D buttons and
-fields, register tabs, scrollbars with arrow buttons, listviews without
-column titles, a monospaced font.
+original – Workbench grey, blue, black and white pens with colours taken
+from the original, a Workbench title bar with close, zoom and depth
+gadgets, 3D buttons and fields, register tabs, the active information bar
+in MUI's raster, scrollbars with arrow buttons, drawer and drive images,
+dates like `24.Nov 95 18:56:00`, listviews without column titles, a
+monospaced font.
 
 <!-- manual -->
 ## Manual
@@ -75,7 +81,6 @@ RO is a two-pane file manager for macOS in the spirit of RO, the MUI file
 manager for AmigaOS (1994–1996). This manual follows the chapters of the
 original RO guide; where the Mac version differs, it says so.
 
-© 2026 Rummeyer Consulting GmbH. All rights reserved.
 
 ### Contents
 
@@ -114,6 +119,13 @@ RO is not sandboxed. The first time it opens your Desktop, Documents,
 Downloads or an external drive, macOS asks whether RO may access it. If
 you'd rather not be asked folder by folder, grant RO *Full Disk Access* in
 *System Settings › Privacy & Security*.
+
+**Updates.** *RO › Check for Updates…* looks for a newer release on
+GitHub. With *Check for Updates Automatically* (on by default) RO looks
+once a day at start and only speaks up when there is one. *Install and
+Relaunch* downloads it, checks that it is RO signed by Rummeyer Consulting
+GmbH, puts it in place of the running copy and starts it again; RO's folder
+(usually `/Applications`) must be writable for you.
 
 ### Main window
 
@@ -326,7 +338,7 @@ A small example:
 |---|---|---|
 | Ask before quitting | `quitVerify` | `true` / `false` |
 | Show hidden files | `showHidden` | `true` / `false` |
-| Theme | `theme` | `modern`, `retro` (the MUI look: Workbench grey, blue, black and white, 3D buttons, register tabs and scrollbars with arrow buttons, a monospaced font) |
+| Theme | `theme` | `modern`, `retro` (the MUI look: Workbench grey, blue, black and white, a Workbench title bar, 3D buttons, register tabs and scrollbars with arrow buttons, Amiga dates, a monospaced font) |
 | Drive buttons | `driveButtons` | `normal`, `active` (see *Drive buttons*) |
 | Hot dirs | `hotDirs` | `normal`, `active`: into which side a hot directory is loaded |
 | Terminal app | `terminal` | the app for TERMINAL, e.g. `Terminal`, `iTerm`, `Ghostty` |
@@ -683,7 +695,9 @@ xcodebuild -scheme RO test   # the app's own tests (ROTests, hosted in RO)
 certificate and a `notarytool` profile, see the script).
 `scripts/make-icon.swift` makes the app icon from `docs/icon-source.png`.
 `scripts/sync-manual.py` copies the manual (`RO/Resources/Manual.md`)
-into this README.
+into this README. `scripts/screenshots.sh` makes the README and website
+screenshots (both themes, English and German) from demo files in a
+throwaway home folder.
 
 RO needs no sandbox; for the Desktop, Documents, Downloads and external
 drives macOS asks for access once (or grant Full Disk Access).

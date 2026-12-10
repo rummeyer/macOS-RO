@@ -158,7 +158,9 @@ struct FunctionDispatchTests {
         #expect(h.model.workspace.status.contains("1,024") || h.model.workspace.status.contains("1.024")
                 || h.model.workspace.status.contains("1024"))
         h.model.runFunction(.fit)
-        await eventually { h.model.workspace.status.contains("fits on") }
+        // Generous: volume queries are slow on CI runners with many parallel tests.
+        await eventually("FIT", timeout: 30) { h.model.workspace.status.contains("fits on") }
+        #expect(h.model.workspace.status.contains("fits on"), "status: \(h.model.workspace.status)")
     }
 
     @Test func emptySelectionMessages() async {

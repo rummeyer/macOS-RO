@@ -13,6 +13,7 @@ final class AppModel {
     var prompts: [Prompt] = []
     /// Running file operations (one at a time; the chain orders them).
     var operations: [RunningOperation] = []
+    let updater = Updater()
     @ObservationIgnored var operationChain: Task<Void, Never>?
     let output = OutputLog()
     /// LFOLD: the hidden pane, if any.
@@ -41,6 +42,7 @@ final class AppModel {
             ?? ConfigStore.defaultURL
         self.system = system
         self.trash = trash
+        updater.model = self
         loadConfig(initial: true)
         if loadStartDirectories { startup = Task { await self.loadStartDirectories() } }
         let nc = NSWorkspace.shared.notificationCenter

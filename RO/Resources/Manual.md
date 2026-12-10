@@ -44,6 +44,13 @@ Downloads or an external drive, macOS asks whether RO may access it. If
 you'd rather not be asked folder by folder, grant RO *Full Disk Access* in
 *System Settings › Privacy & Security*.
 
+**Updates.** *RO › Check for Updates…* looks for a newer release on
+GitHub. With *Check for Updates Automatically* (on by default) RO looks
+once a day at start and only speaks up when there is one. *Install and
+Relaunch* downloads it, checks that it is RO signed by Rummeyer Consulting
+GmbH, puts it in place of the running copy and starts it again; RO's folder
+(usually `/Applications`) must be writable for you.
+
 ## Main window
 
 ![The main window](../../docs/screenshot-modern.png)
@@ -255,7 +262,7 @@ A small example:
 |---|---|---|
 | Ask before quitting | `quitVerify` | `true` / `false` |
 | Show hidden files | `showHidden` | `true` / `false` |
-| Theme | `theme` | `modern`, `retro` (the MUI look: Workbench grey, blue, black and white, 3D buttons, register tabs and scrollbars with arrow buttons, a monospaced font) |
+| Theme | `theme` | `modern`, `retro` (the MUI look: Workbench grey, blue, black and white, a Workbench title bar, 3D buttons, register tabs and scrollbars with arrow buttons, Amiga dates, a monospaced font) |
 | Drive buttons | `driveButtons` | `normal`, `active` (see *Drive buttons*) |
 | Hot dirs | `hotDirs` | `normal`, `active`: into which side a hot directory is loaded |
 | Terminal app | `terminal` | the app for TERMINAL, e.g. `Terminal`, `iTerm`, `Ghostty` |
