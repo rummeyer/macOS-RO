@@ -104,6 +104,9 @@ public struct General: Codable, Hashable, Sendable {
     public var driveButtons: DriveButtonMode = .normal
     public var hotDirs: DriveButtonMode = .active
     public var theme: ThemeName = .modern
+    /// The retro theme uses the bundled Topaz-style pixel font; false = the
+    /// system monospaced font.
+    public var pixelFont = true
     public var language: LanguageName = .system
     public var terminal = "Terminal"
     public var clock = ClockSettings()
@@ -122,6 +125,7 @@ public struct General: Codable, Hashable, Sendable {
         driveButtons = try c.decodeIfPresent(DriveButtonMode.self, forKey: .driveButtons) ?? d.driveButtons
         hotDirs = try c.decodeIfPresent(DriveButtonMode.self, forKey: .hotDirs) ?? d.hotDirs
         theme = try c.decodeIfPresent(ThemeName.self, forKey: .theme) ?? d.theme
+        pixelFont = try c.decodeIfPresent(Bool.self, forKey: .pixelFont) ?? d.pixelFont
         language = try c.decodeIfPresent(LanguageName.self, forKey: .language) ?? d.language
         terminal = try c.decodeIfPresent(String.self, forKey: .terminal) ?? d.terminal
         clock = try c.decodeIfPresent(ClockSettings.self, forKey: .clock) ?? d.clock

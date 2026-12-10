@@ -62,6 +62,10 @@
             "retro"
           ]
         },
+        "pixelFont": {
+          "type": "boolean",
+          "description": "The retro theme uses the bundled Topaz-style pixel font (Workbench, SIL OFL 1.1). false = the system monospaced font."
+        },
         "language": {
           "enum": [
             "system",

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- *Pixel font (retro theme)* in *Settings › General* (`general.pixelFont`)
+  turns the pixel font off; the retro theme then uses the system
+  monospaced font.
 - Scripting, as RO's ARexx port did: actions for the Shortcuts app –
   *Load Directory*, *Get Pane Path*, *Get Selected Entries*, *Select by
   Pattern*, *Run RO Function* and *Run Command in RO* – usable from
