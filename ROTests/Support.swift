@@ -49,6 +49,10 @@ final class SystemSpy {
     var appActive = true
     var attention: [NSApplication.RequestUserAttentionType] = []
     var trashed: [URL] = []
+    /// The hot keys of each registration, and the key texts to report as taken.
+    var registeredHotKeys: [[HotKey]] = []
+    var takenHotKeys: [String] = []
+    var hotKeyPressed: (@MainActor (ButtonAction) -> Void)?
 
     var actions: SystemActions {
         SystemActions(
@@ -61,7 +65,12 @@ final class SystemSpy {
             about: { [self] in abouts += 1 },
             activate: { [self] in activations += 1 },
             isActive: { [self] in appActive },
-            requestAttention: { [self] in attention.append($0) })
+            requestAttention: { [self] in attention.append($0) },
+            registerHotKeys: { [self] keys, pressed in
+                registeredHotKeys.append(keys)
+                hotKeyPressed = pressed
+                return takenHotKeys
+            })
     }
 }
 

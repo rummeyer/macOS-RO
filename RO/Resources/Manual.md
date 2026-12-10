@@ -391,9 +391,20 @@ written like `cmd+shift+t`, `ctrl+opt+f5` or `cmd+,` – modifiers `cmd`,
 ⌃. Hot keys work while RO is the active app; they are listed in the
 *User* menu.
 
+**Global hot keys** (`"global": true`, *Global* in the settings) work in
+every app, like RO's commodity hotkeys on the Amiga. With the function
+`front` one brings RO to the front from anywhere – and its window back,
+if it was minimized. A new config has ⌃⌥R for that; remove it or pick
+another key in *Settings › Menu & Keys*. A global hot key that runs
+another function or a command does so without bringing RO forward. If
+another app already uses the combination, the status bar says so and the
+key works only inside RO. Global hot keys need no Accessibility
+permission.
+
 ```json
 "menu":    [ { "label": "Disk Usage", "command": "du -sh %f &w" } ],
-"hotKeys": [ { "key": "cmd+shift+t", "function": "terminal" } ]
+"hotKeys": [ { "key": "cmd+shift+t", "function": "terminal" },
+             { "key": "ctrl+opt+r", "function": "front", "global": true } ]
 ```
 
 ### Buffers (`buffers`)
@@ -504,6 +515,9 @@ for each copy's name (`name copy` is suggested).
 **FIT** – adds up the selection and tells you in the status bar whether
 it fits on the target volume.
 
+**FRONT** – brings RO and its window to the front. Meant for a global
+hot key (see *Menu & Keys*).
+
 **HELP** – opens this manual.
 
 **INFO** – shows information about each selected entry: kind, size,
@@ -588,7 +602,7 @@ the target up to date.
   EXPAND, SHRINK (ARCHandler), ICON (`.info` files), RELABEL and REBOOT.
   A config that still uses them loads; such a button only says so in the
   status bar.
-- **New**: QUICKLOOK, TERMINAL, REVEAL, drag & drop with the Finder, the
+- **New**: QUICKLOOK, TERMINAL, REVEAL, FRONT, drag & drop with the Finder, the
   Trash, Finder tags instead of file notes, live updating listviews,
   ⌘-shortcuts in the menus.
 - **File notes** are Finder tags, **protection bits** are Unix

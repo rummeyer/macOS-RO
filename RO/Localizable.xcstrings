@@ -1062,6 +1062,26 @@
         }
       }
     },
+    "Global": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Global"
+          }
+        }
+      }
+    },
+    "Global hot key %@ could not be registered": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Globale Tastenkombination %@ konnte nicht registriert werden"
+          }
+        }
+      }
+    },
     "Go": {
       "localizations": {
         "de": {
@@ -2688,6 +2708,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ort:"
+          }
+        }
+      }
+    },
+    "Works in every app, not only while RO is active – FRONT brings RO to the front": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wirkt in jeder App, nicht nur wenn RO aktiv ist – FRONT holt RO nach vorn"
           }
         }
       }
