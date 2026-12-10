@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.3.0 – 2026-12-10
 
 - *Settings › Switches › Appearance* has three choices: *Mac look*,
   *Classic Amiga* (the retro theme with the Topaz-style pixel font) and
@@ -9,6 +9,7 @@
   the pixel font off opens as MagicWB.
 - The quit question (and the update messages) appear centred on RO's
   window instead of the middle of the screen.
+- Website: links to GitHub and the manual; new screenshots.
 
 ## 1.2.0 – 2026-12-10
 
