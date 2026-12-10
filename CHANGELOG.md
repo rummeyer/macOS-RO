@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Scripting, as RO's ARexx port did: actions for the Shortcuts app –
+  *Load Directory*, *Get Pane Path*, *Get Selected Entries*, *Select by
+  Pattern*, *Run RO Function* and *Run Command in RO* – usable from
+  `shortcuts run`, Spotlight, Siri and AppleScript via Shortcuts.
+  `ro://` links load a directory, select by pattern or run a function
+  that changes no files (`ro://load?side=left&path=~/Downloads`). See
+  *Scripting* in the manual.
 - COMPARE (*Functions › Compare Panes*, or the function `compare` on a
   button, menu item or hot key) selects in both panes what differs:
   entries missing on the other side, and files with a different size or

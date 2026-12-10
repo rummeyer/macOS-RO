@@ -170,7 +170,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Items opened before the window was there.
     private var pending: [URL] = []
 
-    /// Dock drop and "Open With › RO".
+    /// Dock drop, "Open With › RO" and `ro://` links.
     func application(_ application: NSApplication, open urls: [URL]) {
         if let model { model.openExternal(urls) } else { pending += urls }
     }

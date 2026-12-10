@@ -210,8 +210,13 @@ extension AppModel {
     }
 
     /// Items from the Dock icon or the Finder: folders are loaded into the
-    /// active pane, files get their filetype action (RO's AppIcon).
-    func openExternal(_ urls: [URL]) {
+    /// active pane, files get their filetype action (RO's AppIcon). `ro://` links
+    /// are scripting requests (`openScriptURL`).
+    func openExternal(_ all: [URL]) {
+        let links = all.filter { $0.scheme?.lowercased() == ScriptURLRequest.scheme }
+        links.forEach(openScriptURL)
+        let urls = all.filter(\.isFileURL)
+        guard !urls.isEmpty else { return }
         let side = workspace.activeSide
         let folders = urls.filter { (try? $0.resourceValues(forKeys: [.isDirectoryKey, .isPackageKey]))
             .map { $0.isDirectory == true && $0.isPackage != true } ?? false }

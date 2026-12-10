@@ -162,12 +162,32 @@
         }
       }
     },
+    "A command as on a button, with RO's placeholders.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Befehl wie auf einem Knopf, mit den Platzhaltern von RO."
+          }
+        }
+      }
+    },
     "A file operation is still running. Install the update when it is done.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Eine Dateioperation läuft noch. Installiere das Update, wenn sie fertig ist."
+          }
+        }
+      }
+    },
+    "A path; ~ is your home folder.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Pfad; ~ ist dein Benutzerordner."
           }
         }
       }
@@ -188,6 +208,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zugriff:"
+          }
+        }
+      }
+    },
+    "Active Pane": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktive Liste"
           }
         }
       }
@@ -228,6 +258,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Einträge unter Einstellungen › Menü & Tasten anlegen"
+          }
+        }
+      }
+    },
+    "Adds the entries matching a pattern (e.g. *.jpg) to the selection of a pane of RO. Returns how many match.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wählt in einer Liste von RO zusätzlich die Einträge aus, die zu einem Muster passen (z. B. *.jpg). Gibt zurück, wie viele passen."
           }
         }
       }
@@ -932,6 +972,26 @@
         }
       }
     },
+    "Entries": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einträge"
+          }
+        }
+      }
+    },
+    "Entry Kind": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Art der Einträge"
+          }
+        }
+      }
+    },
     "Error": {
       "localizations": {
         "de": {
@@ -978,6 +1038,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dateien"
+          }
+        }
+      }
+    },
+    "Files Only": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur Dateien"
+          }
+        }
+      }
+    },
+    "Files and Folders": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dateien und Ordner"
           }
         }
       }
@@ -1033,6 +1113,16 @@
       }
     },
     "Folder": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordner"
+          }
+        }
+      }
+    },
+    "Folders": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -1098,6 +1188,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Allgemein"
+          }
+        }
+      }
+    },
+    "Get Pane Path": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pfad einer Liste holen"
+          }
+        }
+      }
+    },
+    "Get Selected Entries": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausgewählte Einträge holen"
+          }
+        }
+      }
+    },
+    "Get the path of ${pane}": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pfad von ${pane} holen"
+          }
+        }
+      }
+    },
+    "Get the selected ${kind} in ${pane}": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausgewählte ${kind} in ${pane} holen"
           }
         }
       }
@@ -1208,6 +1338,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hot-Dirs"
+          }
+        }
+      }
+    },
+    "Inactive Pane": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inaktive Liste"
           }
         }
       }
@@ -1342,6 +1482,26 @@
         }
       }
     },
+    "Left Pane": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Linke Liste"
+          }
+        }
+      }
+    },
+    "Like Select by Name: *.jpg, *.{md,txt}, #?.info": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie „Nach Name auswählen“: *.jpg, *.{md,txt}, #?.info"
+          }
+        }
+      }
+    },
     "Link to:": {
       "localizations": {
         "de": {
@@ -1388,6 +1548,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Laden"
+          }
+        }
+      }
+    },
+    "Load ${path} in ${pane}": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${path} in ${pane} laden"
+          }
+        }
+      }
+    },
+    "Load Directory": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verzeichnis laden"
+          }
+        }
+      }
+    },
+    "Loads a directory into a pane of RO. Returns the loaded path.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lädt ein Verzeichnis in eine Liste von RO. Gibt den geladenen Pfad zurück."
           }
         }
       }
@@ -1822,6 +2012,16 @@
         }
       }
     },
+    "Pane": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liste"
+          }
+        }
+      }
+    },
     "Parent": {
       "localizations": {
         "de": {
@@ -1838,6 +2038,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pfad"
+          }
+        }
+      }
+    },
+    "Paths to use instead of the selection.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pfade, die statt der Auswahl benutzt werden."
           }
         }
       }
@@ -2132,6 +2342,26 @@
         }
       }
     },
+    "Returns the path of the directory a pane of RO shows.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gibt den Pfad des Verzeichnisses zurück, das eine Liste von RO zeigt."
+          }
+        }
+      }
+    },
+    "Returns the paths of the entries selected in a pane of RO.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gibt die Pfade der Einträge zurück, die in einer Liste von RO ausgewählt sind."
+          }
+        }
+      }
+    },
     "Reveal Config File in Finder": {
       "localizations": {
         "de": {
@@ -2162,12 +2392,62 @@
         }
       }
     },
+    "Right Pane": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechte Liste"
+          }
+        }
+      }
+    },
     "Root": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Wurzel"
+          }
+        }
+      }
+    },
+    "Run ${command} in RO": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${command} in RO ausführen"
+          }
+        }
+      }
+    },
+    "Run ${name}": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${name} ausführen"
+          }
+        }
+      }
+    },
+    "Run Command in RO": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befehl in RO ausführen"
+          }
+        }
+      }
+    },
+    "Run RO Function": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RO-Funktion ausführen"
           }
         }
       }
@@ -2188,6 +2468,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Läuft …"
+          }
+        }
+      }
+    },
+    "Runs a shell command with RO's placeholders as a button would, and returns its output. Without files it works on the selection of the active pane.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Führt einen Shell-Befehl mit den Platzhaltern von RO aus, wie ein Knopf es tut, und gibt seine Ausgabe zurück. Ohne Dateien arbeitet er mit der Auswahl der aktiven Liste."
+          }
+        }
+      }
+    },
+    "Runs one of RO's internal functions (COPY, RELOAD, BYNAME, …) as a button would, on the active pane.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Führt eine der internen Funktionen von RO (COPY, RELOAD, BYNAME, …) in der aktiven Liste aus, wie ein Knopf es tut."
           }
         }
       }
@@ -2232,6 +2532,16 @@
         }
       }
     },
+    "Select ${pattern} in ${pane}": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${pattern} in ${pane} auswählen"
+          }
+        }
+      }
+    },
     "Select Updates": {
       "localizations": {
         "de": {
@@ -2258,6 +2568,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nach Name auswählen …"
+          }
+        }
+      }
+    },
+    "Select by Pattern": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach Muster auswählen"
           }
         }
       }
