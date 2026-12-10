@@ -154,7 +154,7 @@ struct FunctionDispatchTests {
         h.scratch.file("left/two", String(repeating: "y", count: 24))
         await h.select(["d", "two"])
         h.model.runFunction(.bytes)
-        await eventually { h.model.workspace.status.hasPrefix("2 files, 1 dirs") }
+        await eventually { h.model.workspace.status.hasPrefix("2 files, 1 dir,") }
         #expect(h.model.workspace.status.contains("1,024") || h.model.workspace.status.contains("1.024")
                 || h.model.workspace.status.contains("1024"))
         h.model.runFunction(.fit)
@@ -207,7 +207,7 @@ struct FunctionDispatchTests {
         let s = Scratch()
         s.file("d/a", "abc")
         let text = AppModel.infoText(s.url.appendingPathComponent("d"))
-        #expect(text.contains("in 1 files, 0 folders"))
+        #expect(text.contains("in 1 file, 0 folders"))
         #expect(text.contains("Access:"))
     }
 

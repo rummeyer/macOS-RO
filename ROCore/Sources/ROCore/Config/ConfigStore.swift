@@ -15,12 +15,32 @@ public enum ConfigStore {
 
     public static func decode(_ data: Data) throws(ConfigError) -> ROConfig {
         do {
-            return try JSONDecoder().decode(ROConfig.self, from: data)
+            return migrated(try JSONDecoder().decode(ROConfig.self, from: data))
         } catch let error as DecodingError {
             throw ConfigError(message: describe(error, in: data))
         } catch {
             throw ConfigError(message: error.localizedDescription)
         }
+    }
+
+    /// Extract commands that 0.9 wrote as defaults: the target unquoted (wrong
+    /// directory when it contains a space) and existing files overwritten.
+    static let oldExtractDefaults: [String: String] = [
+        "ditto -x -k %f %T &R": "tar xkf %f -C %t &R",
+        "tar xzf %f -C %T &R": "tar xzkf %f -C %t &R",
+        "tar xjf %f -C %T &R": "tar xjkf %f -C %t &R",
+        "tar xJf %f -C %T &R": "tar xJkf %f -C %t &R",
+        "tar xf %f -C %T &R": "tar xkf %f -C %t &R",
+        "7z x %f -o%t &R": "7z x -aos %f -o%t &R",
+    ]
+
+    /// Replaces old default commands by the current ones; changed commands stay.
+    static func migrated(_ config: ROConfig) -> ROConfig {
+        var c = config
+        for i in c.archiveTypes.indices {
+            if let new = oldExtractDefaults[c.archiveTypes[i].extract] { c.archiveTypes[i].extract = new }
+        }
+        return c
     }
 
     public static func encode(_ config: ROConfig) throws -> Data {

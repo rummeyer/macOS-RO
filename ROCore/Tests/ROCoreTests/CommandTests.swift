@@ -163,4 +163,43 @@ import Testing
         let r = await CommandRunner.run("(sleep 0.3; printf late) &", in: nil, login: false)
         #expect(r.succeeded && r.output == "late")
     }
+
+    @Test func backgroundServerDoesNotKeepTheCommandRunning() async {
+        let start = Date()
+        let r = await CommandRunner.run("printf started; sleep 30 &", in: nil, login: false)
+        #expect(r.succeeded && r.output == "started")
+        #expect(Date().timeIntervalSince(start) < 10)
+    }
+}
+
+@Suite struct ArchiveDefaultTests {
+    /// The default extract commands, run for real: into a target with a space,
+    /// keeping a file that is already there.
+    @Test(arguments: [("zip", "zip -qr %A src"), ("tar.gz", "tar czf %A src"), ("tar", "tar cf %A src")])
+    func extractIntoTargetWithSpaceKeepsExistingFiles(ext: String, create: String) async throws {
+        let t = try TempDir()
+        try t.file("src/new.txt", "new")
+        try t.file("src/same.txt", "from archive")
+        let archive = t.url.appendingPathComponent("a.\(ext)")
+        let made = await CommandRunner.run(create.replacingOccurrences(of: "%A", with: CommandTemplate.quote(archive.path)),
+                                           in: t.url, login: false)
+        #expect(made.succeeded, "\(made.output)")
+        let target = try t.dir("target dir")
+        try t.file("target dir/src/same.txt", "mine")
+        let type = try #require(FileTypeMatcher(ROConfig.defaults).archive(archive))
+        let template = CommandTemplate(type.extract)
+        let cmd = template.expand(CommandContext(source: t.url, target: target), file: archive)
+        let r = await CommandRunner.run(cmd, in: t.url, login: false)
+        #expect(r.succeeded, "\(cmd): \(r.output)")
+        #expect(try t.read("target dir/src/new.txt") == "new")
+        #expect(try t.read("target dir/src/same.txt") == "mine")
+        #expect(!t.exists("dir"))
+    }
+
+    @Test func oldDefaultsAreMigrated() throws {
+        let json = #"{"archiveTypes": [{"pattern": "*.zip", "name": "Z", "list": "unzip -l %f", "extract": "ditto -x -k %f %T &R"},"#
+            + #"{"pattern": "*.x", "name": "X", "list": "x", "extract": "mytool %f %T"}]}"#
+        let c = try ConfigStore.decode(Data(json.utf8))
+        #expect(c.archiveTypes.map(\.extract) == ["tar xkf %f -C %t &R", "mytool %f %T"])
+    }
 }

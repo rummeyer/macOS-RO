@@ -91,9 +91,11 @@ struct PathField: View {
     @Environment(AppModel.self) private var model
     @Environment(\.theme) private var theme
     @State private var text = ""
+    @FocusState private var focused: Bool
 
     var body: some View {
         field
+            .focused($focused)
             .font(theme.listFont.monospaced())
             .onSubmit {
                 model.activate(pane.side)
@@ -101,6 +103,8 @@ struct PathField: View {
             }
             .onAppear(perform: sync)
             .onChange(of: pane.url) { sync() }
+            // Leaving the field without Return shows the pane's directory again.
+            .onChange(of: focused) { if !focused { sync() } }
     }
 
     @ViewBuilder private var field: some View {

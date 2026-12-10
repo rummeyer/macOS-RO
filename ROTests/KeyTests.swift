@@ -42,6 +42,19 @@ struct KeyTests {
         #expect(h.trash.items.map(\.lastPathComponent) == ["junk.txt"])
     }
 
+    /// ⌥ comes from the key event, not from the keyboard's state when the function runs.
+    @Test func commandOptionBackspaceDeletesForReal() async {
+        let h = await Harness()
+        h.scratch.file("left/junk.txt")
+        await h.select(["junk.txt"])
+        #expect(h.model.handleKey(key(KeyCode.delete, "\u{7f}", [.command, .option]), side: .left))
+        let prompt = await answer(h.model) { _ in .button(0) }
+        #expect(prompt?.title.contains("permanently") == true)
+        await eventually { !h.scratch.exists("left/junk.txt") }
+        await settle(h.model)
+        #expect(h.trash.items.isEmpty)
+    }
+
     @Test func tabGraveAndSectionSwitchSides() async {
         let h = await Harness()
         #expect(h.model.handleKey(key(KeyCode.tab, "\t"), side: .left))

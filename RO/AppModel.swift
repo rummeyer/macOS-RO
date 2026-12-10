@@ -271,7 +271,7 @@ final class AppModel {
             return true
         case KeyCode.delete where mods == .command || mods == [.command, .option]:
             guard pane.page == .directory else { return false }
-            runFunction(.delete)
+            deleteSelection(permanently: mods.contains(.option))
             return true
         case KeyCode.delete where mods.isEmpty:
             guard pane.page == .directory else { return false }

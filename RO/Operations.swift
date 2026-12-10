@@ -145,11 +145,12 @@ extension AppModel {
         }
     }
 
-    func deleteSelection() {
+    /// - Parameter permanently: ⌥ was held (from the key event); nil = ask the keyboard now.
+    func deleteSelection(permanently: Bool? = nil) {
         let selected = workspace.active.selectedEntries
         guard !selected.isEmpty else { workspace.status = "Nothing selected"; return }
         // ⌥ deletes for real instead of moving to the Trash.
-        let forReal = NSEvent.modifierFlags.contains(.option) || !config.delete.toTrash
+        let forReal = (permanently ?? NSEvent.modifierFlags.contains(.option)) || !config.delete.toTrash
         Task {
             let what = selected.count == 1 ? "“\(selected[0].name)”" : "\(selected.count) items"
             if forReal {
@@ -230,13 +231,19 @@ extension AppModel {
     }
 
     /// SETDATE: asks for a date and sets it on the selection.
+    /// The date on disk: the listing can be older than a change by another app.
+    private func currentDate(of entry: Entry) -> Date {
+        (try? entry.url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
+            ?? entry.modified ?? Date()
+    }
+
     func setDate() {
         let pane = workspace.active
         let selected = pane.selectedEntries
         guard !selected.isEmpty else { workspace.status = "Nothing selected"; return }
         Task {
             guard let date = await askDate("Set Date", "Modification date for \(selected.count == 1 ? selected[0].name : "\(selected.count) items"):",
-                                           initial: selected[0].modified ?? Date()) else { return }
+                                           initial: currentDate(of: selected[0])) else { return }
             for e in selected {
                 do { try FileOperations.touch(e.url, date: date) } catch { workspace.status = Format.error(error) }
             }

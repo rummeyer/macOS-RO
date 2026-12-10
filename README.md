@@ -440,7 +440,7 @@ with Homebrew).
 
 ```json
 { "name": "ZIP Archive", "pattern": "*.zip",
-  "list": "unzip -l %f", "extract": "ditto -x -k %f %T &R" }
+  "list": "unzip -l %f", "extract": "tar xkf %f -C %t &R" }
 ```
 
 #### Menu & Keys (`menu`, `hotKeys`)
