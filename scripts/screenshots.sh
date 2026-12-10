@@ -6,8 +6,7 @@
 #   scripts/screenshots.sh            builds the Debug app first
 #
 # Writes docs/screenshot-<variant>.png (README, English, 2x) and
-# docs/site-<variant>-<lang>.png (website, 1200 px wide; README only modern
-# and retro). Variants: modern,
+# docs/site-<variant>-<lang>.png (website, 1200 px wide). Variants: modern,
 # retro (with the pixel font) and retro-plain (retro, pixel font off).
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -61,7 +60,7 @@ for theme in modern retro retro-plain; do
     out=$DEMO/$theme-$lang.png
     shot $theme $lang $locale "$out"
     sips -Z 1200 "$out" --out "$ROOT/docs/site-$theme-$lang.png" >/dev/null
-    [[ $lang == en && $theme != *-plain ]] && cp "$out" "$ROOT/docs/screenshot-$theme.png"
+    [[ $lang == en ]] && cp "$out" "$ROOT/docs/screenshot-$theme.png"
   done
 done
 echo "Done: docs/screenshot-*.png, docs/site-*-{en,de}.png"
