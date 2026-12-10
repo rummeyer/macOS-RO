@@ -2,7 +2,6 @@
 
 <p align="center">
   <a href="https://github.com/rummeyer/macOS-RO/releases"><img src="https://img.shields.io/github/v/release/rummeyer/macOS-RO?label=release" alt="Release"></a>
-  <a href="https://github.com/rummeyer/macOS-RO/actions/workflows/ci.yml"><img src="https://github.com/rummeyer/macOS-RO/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-PolyForm%20Shield-blue" alt="Licence: PolyForm Shield"></a>
   <a href="https://buymeacoffee.com/rummeyer"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?logo=buymeacoffee&logoColor=000" alt="Buy Me a Coffee"></a>
   <img src="https://img.shields.io/badge/macOS-26%2B-black" alt="macOS 26+">
