@@ -191,6 +191,17 @@ final class RetroScroller: NSScroller {
 
     override var isFlipped: Bool { true }
 
+    // When the value changes AppKit only invalidates the old and new rects
+    // of *its* knob, which differ from the MUI knob (arrows below the slot,
+    // other insets) – the rest of the old knob stayed on screen as a smear.
+    // Always redraw the whole gadget, and let the system draw nothing.
+    override func setNeedsDisplay(_ invalidRect: NSRect) {
+        super.setNeedsDisplay(bounds)
+    }
+
+    override func drawKnob() {}
+    override func drawKnobSlot(in slotRect: NSRect, highlight flag: Bool) {}
+
     // MARK: Geometry (vertical only; RO's lists don't scroll sideways)
 
     private var slotRect: NSRect {
