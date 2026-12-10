@@ -6,6 +6,8 @@
   active, grey otherwise, with the close gadget on the left and the zoom and
   depth gadgets on the right (depth sends the window to the Dock). Drag the
   title to move the window, double-click it to zoom.
+- Website: German screenshots on the German page, English ones on the
+  English page; `scripts/screenshots.sh` makes them all.
 
 ## 1.0.0 – 2026-12-10
 

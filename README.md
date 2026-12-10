@@ -683,7 +683,9 @@ xcodebuild -scheme RO test   # the app's own tests (ROTests, hosted in RO)
 certificate and a `notarytool` profile, see the script).
 `scripts/make-icon.swift` makes the app icon from `docs/icon-source.png`.
 `scripts/sync-manual.py` copies the manual (`RO/Resources/Manual.md`)
-into this README.
+into this README. `scripts/screenshots.sh` makes the README and website
+screenshots (both themes, English and German) from demo files in a
+throwaway home folder.
 
 RO needs no sandbox; for the Desktop, Documents, Downloads and external
 drives macOS asks for access once (or grant Full Disk Access).
