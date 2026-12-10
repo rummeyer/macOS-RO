@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Retro theme: dates and times as RO showed them on the Amiga – "24.Nov 95"
+  and "18:56:00" in the lists, "Friday 24-Nov-95 18:56" in the status bar.
 - Updates: *RO › Check for Updates…* finds a newer release on GitHub and
   installs it with *Install and Relaunch* – downloaded, checked (RO, the
   announced version, a valid signature of the same team), swapped in for

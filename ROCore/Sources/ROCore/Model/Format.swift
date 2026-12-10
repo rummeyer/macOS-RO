@@ -2,6 +2,34 @@ import Foundation
 
 /// Text for the information field and status bar.
 public enum Format {
+    /// RO's list date on the Amiga: "22.Nov 95" (English month names).
+    public static func amigaDate(_ d: Date, timeZone: TimeZone = .current) -> String {
+        amiga("dd.MMM yy", timeZone).string(from: d)
+    }
+
+    /// RO's list time on the Amiga: "18:36:54".
+    public static func amigaTime(_ d: Date, timeZone: TimeZone = .current) -> String {
+        amiga("HH:mm:ss", timeZone).string(from: d)
+    }
+
+    /// The status bar clock in AmigaDOS style: "Friday 24-Nov-95 00:49".
+    public static func amigaClock(_ d: Date, day: Bool = true, date: Bool = true, time: Bool = true,
+                                  seconds: Bool = false, timeZone: TimeZone = .current) -> String {
+        var parts: [String] = []
+        if day { parts.append("EEEE") }
+        if date { parts.append("dd-MMM-yy") }
+        if time { parts.append(seconds ? "HH:mm:ss" : "HH:mm") }
+        return parts.isEmpty ? "" : amiga(parts.joined(separator: " "), timeZone).string(from: d)
+    }
+
+    private static func amiga(_ format: String, _ timeZone: TimeZone) -> DateFormatter {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.timeZone = timeZone
+        f.dateFormat = format
+        return f
+    }
+
     public static func bytes(_ n: Int64) -> String {
         let f = ByteCountFormatter()
         f.countStyle = .file

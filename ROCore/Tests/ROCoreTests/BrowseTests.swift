@@ -358,3 +358,23 @@ final class CaseSensitiveFileManager: FileManager, @unchecked Sendable {
 func waitUntilLoading(_ pane: Pane) async {
     for _ in 0..<2000 where !pane.isLoading { try? await Task.sleep(for: .milliseconds(1)) }
 }
+
+struct AmigaDateTests {
+    private let utc = TimeZone(identifier: "UTC")!
+    private var date: Date {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = utc
+        return c.date(from: DateComponents(year: 1995, month: 11, day: 24, hour: 18, minute: 56))!
+    }
+
+    @Test func listDateAndTime() {
+        #expect(Format.amigaDate(date, timeZone: utc) == "24.Nov 95")
+        #expect(Format.amigaTime(date, timeZone: utc) == "18:56:00")
+    }
+
+    @Test func clock() {
+        #expect(Format.amigaClock(date, timeZone: utc) == "Friday 24-Nov-95 18:56")
+        #expect(Format.amigaClock(date, day: false, seconds: true, timeZone: utc) == "24-Nov-95 18:56:00")
+        #expect(Format.amigaClock(date, day: false, date: false, time: false, timeZone: utc) == "")
+    }
+}

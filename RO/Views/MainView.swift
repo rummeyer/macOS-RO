@@ -98,6 +98,7 @@ struct StatusBar: View {
 
 struct ClockText: View {
     let settings: ClockSettings
+    @Environment(\.theme) private var theme
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: settings.seconds ? 1 : 10)) { ctx in
@@ -106,6 +107,10 @@ struct ClockText: View {
     }
 
     private func format(_ date: Date) -> String {
+        if theme.amigaDates {
+            return Format.amigaClock(date, day: settings.day, date: settings.date, time: settings.time,
+                                     seconds: settings.seconds)
+        }
         var style = Date.FormatStyle()
         if settings.day { style = style.weekday(.abbreviated) }
         if settings.date { style = style.day().month(.abbreviated).year() }

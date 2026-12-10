@@ -87,8 +87,10 @@ struct FileTable: NSViewRepresentable {
             }
             for col in table.tableColumns {
                 switch Column(rawValue: col.identifier.rawValue) {
-                case .date: col.width = max(col.minWidth, width(sample.formatted(date: .numeric, time: .omitted)))
-                case .time: col.width = max(col.minWidth, width(sample.formatted(date: .omitted, time: .shortened)))
+                case .date: col.width = max(col.minWidth, width(theme.amigaDates ? Format.amigaDate(sample)
+                                                                    : sample.formatted(date: .numeric, time: .omitted)))
+                case .time: col.width = max(col.minWidth, width(theme.amigaDates ? Format.amigaTime(sample)
+                                                                    : sample.formatted(date: .omitted, time: .shortened)))
                 case .size: col.width = max(col.minWidth, width(Format.bytes(999)), width(Format.bytes(999_900_000)))
                 default: break
                 }
@@ -163,8 +165,8 @@ struct FileTable: NSViewRepresentable {
             switch column {
             case .name: text = e.name
             case .size: text = e.isFolder ? "Dir" : e.isPackage ? "Pkg" : Format.bytes(e.size ?? 0)
-            case .date: text = e.modified?.formatted(date: .numeric, time: .omitted) ?? ""
-            case .time: text = e.modified?.formatted(date: .omitted, time: .shortened) ?? ""
+            case .date: text = e.modified.map { theme.amigaDates ? Format.amigaDate($0) : $0.formatted(date: .numeric, time: .omitted) } ?? ""
+            case .time: text = e.modified.map { theme.amigaDates ? Format.amigaTime($0) : $0.formatted(date: .omitted, time: .shortened) } ?? ""
             case .tags: text = e.tagText
             case .kind: text = e.isFolder ? "Folder" : (UTType(filenameExtension: e.fileExtension)?.localizedDescription ?? "Document")
             }
