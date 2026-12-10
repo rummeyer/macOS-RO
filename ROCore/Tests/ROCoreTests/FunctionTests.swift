@@ -123,4 +123,48 @@ import Testing
         #expect(KeyCombo("cmd+") == nil)
         #expect(KeyCombo("cmd+shift+t")?.display == "⇧⌘T")
     }
+
+    @Test func carbonModifiers() {
+        #expect(KeyCombo("cmd+t")?.carbonModifiers == 0x100)
+        #expect(KeyCombo("ctrl+opt+shift+cmd+t")?.carbonModifiers == 0x1B00)
+    }
+
+    @Test func keyCodes() {
+        #expect(KeyCombo("cmd+a")?.keyCode() == 0)
+        #expect(KeyCombo("ctrl+opt+f5")?.keyCode() == 96)
+        #expect(KeyCombo("ctrl+opt+space")?.keyCode() == 49)
+        #expect(KeyCombo("cmd+,")?.keyCode() == 43)
+        // The current layout wins over the US one (German: Z and Y are swapped).
+        #expect(KeyCombo("cmd+z")?.keyCode(layout: ["z": 16]) == 16)
+        #expect(KeyCombo("cmd+z")?.keyCode(layout: ["y": 6]) == 6)
+        #expect(KeyCombo("cmd++")?.keyCode() == nil)
+        #expect(KeyCombo("cmd+f99")?.keyCode() == nil)
+    }
+
+    @Test func globalHotKeyPlan() {
+        let keys = [
+            HotKey(key: "cmd+shift+t", function: "terminal"),               // local only
+            HotKey(key: "ctrl+opt+r", function: "front", global: true),
+            HotKey(key: "ctrl+opt+x", command: "open .", global: true),
+            HotKey(key: "opt+ctrl+r", function: "reveal", global: true),     // same combo again
+            HotKey(key: "ctrl+opt+", function: "front", global: true),       // invalid
+            HotKey(key: "ctrl+opt++", function: "front", global: true),      // no key code
+        ]
+        let plan = GlobalHotKey.plan(keys)
+        #expect(plan.valid == [
+            GlobalHotKey(keyCode: 15, modifiers: 0x1800, action: .function("front"), display: "⌃⌥R"),
+            GlobalHotKey(keyCode: 7, modifiers: 0x1800, action: .command("open ."), display: "⌃⌥X"),
+        ])
+        #expect(plan.invalid == ["⌃⌥R", "ctrl+opt+", "⌃⌥+"])
+        // The layout decides where a character is.
+        #expect(GlobalHotKey.plan([HotKey(key: "ctrl+opt+z", function: "front", global: true)],
+                                  layout: ["z": 16]).valid.first?.keyCode == 16)
+        #expect(GlobalHotKey.plan([]).valid.isEmpty)
+    }
+
+    @Test func frontFunction() {
+        #expect(ROFunction(name: "FRONT") == .front)
+        let defaults = ROConfig.defaults.hotKeys.filter(\.global)
+        #expect(defaults == [HotKey(key: "ctrl+opt+r", function: "front", global: true)])
+    }
 }

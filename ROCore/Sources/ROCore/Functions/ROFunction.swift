@@ -13,7 +13,7 @@ public enum ROFunction: String, CaseIterable, Sendable {
     // App
     case help, about, quit
     // New on macOS
-    case quicklook, terminal, reveal
+    case quicklook, terminal, reveal, front
 
     /// Old RO names that map to a function here.
     static let aliases: [String: ROFunction] = [

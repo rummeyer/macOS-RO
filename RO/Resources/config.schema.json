@@ -404,6 +404,7 @@
               "quicklook",
               "terminal",
               "reveal",
+              "front",
               "note",
               "comment",
               "refresh",
@@ -434,6 +435,10 @@
             "type": "string",
             "pattern": "^((cmd|command|shift|opt|option|alt|ctrl|control)\\+)+.+$",
             "description": "e.g. cmd+shift+t"
+          },
+          "global": {
+            "type": "boolean",
+            "description": "System-wide: works in every app, not only while RO is active (e.g. ctrl+opt+r with the function front)"
           },
           "function": {
             "type": "string",
@@ -489,6 +494,7 @@
               "quicklook",
               "terminal",
               "reveal",
+              "front",
               "note",
               "comment",
               "refresh",
@@ -581,6 +587,7 @@
                     "quicklook",
                     "terminal",
                     "reveal",
+                    "front",
                     "note",
                     "comment",
                     "refresh",

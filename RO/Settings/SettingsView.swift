@@ -485,6 +485,8 @@ struct MenuSettings: View {
             EditableList(items: $config.hotKeys, newItem: { HotKey(key: "cmd+shift+", function: "terminal") },
                          addTitle: "Add Hot Key") { $h in
                 TextField("Key", text: $h.key).frame(width: 140).font(.system(.body, design: .monospaced))
+                Toggle("Global", isOn: $h.global)
+                    .help("Works in every app, not only while RO is active – FRONT brings RO to the front")
                 ActionEditor(function: $h.function, command: $h.command)
             }
         }

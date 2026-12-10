@@ -36,6 +36,7 @@ import Testing
         config.general.theme = .retro
         config.general.language = .de
         config.banks[0][0] = nil
+        config.hotKeys.append(HotKey(key: "ctrl+opt+t", command: "open -a Terminal", global: true))
         let json = try JSONSerialization.jsonObject(with: ConfigStore.encode(config))
         #expect(check(json, schema, "config") == [])
         #expect(config.schema == nil || ROConfig.defaults.schema == "./config.schema.json")

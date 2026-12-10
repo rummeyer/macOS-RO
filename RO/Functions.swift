@@ -59,6 +59,7 @@ extension AppModel {
         case .quicklook: quickLook()
         case .terminal: openTerminal()
         case .reveal: reveal()
+        case .front: front()
         case .byname: selectByName()
         case .update: selectUpdates()
         case .compare: compare()

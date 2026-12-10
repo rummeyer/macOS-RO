@@ -15,6 +15,9 @@ struct SystemActions {
     var activate: @MainActor () -> Void
     var isActive: @MainActor () -> Bool
     var requestAttention: @MainActor (NSApplication.RequestUserAttentionType) -> Void
+    /// Registers the config's global hot keys (replacing the previous ones); returns
+    /// those that could not be registered, for the status bar.
+    var registerHotKeys: @MainActor (_ hotKeys: [HotKey], _ pressed: @escaping @MainActor (ButtonAction) -> Void) -> [String]
 
     static let live = SystemActions(
         open: { NSWorkspace.shared.open($0) },
@@ -31,5 +34,11 @@ struct SystemActions {
         about: { NSApp.orderFrontStandardAboutPanel(nil) },
         activate: { NSApp.activate() },
         isActive: { NSApp.isActive },
-        requestAttention: { _ = NSApp.requestUserAttention($0) })
+        requestAttention: { _ = NSApp.requestUserAttention($0) },
+        registerHotKeys: { hotKeys, pressed in
+            // Never grab keys system-wide while hosting unit tests.
+            guard !AppModel.isRunningTests else { return [] }
+            let plan = GlobalHotKey.plan(hotKeys, layout: GlobalHotKeys.currentLayout())
+            return plan.invalid + GlobalHotKeys.shared.register(plan.valid, pressed: pressed)
+        })
 }

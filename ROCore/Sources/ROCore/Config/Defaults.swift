@@ -43,6 +43,8 @@ extension ROConfig {
         ]
         c.hotKeys = [
             HotKey(key: "cmd+shift+t", function: "terminal"),
+            // Brings RO to the front from any app.
+            HotKey(key: "ctrl+opt+r", function: "front", global: true),
         ]
         typealias B = ButtonConfig
         c.banks = [

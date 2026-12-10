@@ -7,6 +7,11 @@
   entries missing on the other side, and files with a different size or
   date. Directories on both sides count as equal (no recursion, so it
   stays fast). The status bar says e.g. "3 differ left, 2 right".
+- Global hot keys, like RO's commodity hotkeys on the Amiga: a hot key
+  with `"global": true` (*Global* in *Settings › Menu & Keys*) works in
+  every app. The new function FRONT brings RO and its window to the
+  front; new configs get ⌃⌥R for it. A combination another app already
+  uses is reported in the status bar. No Accessibility permission needed.
 
 ## 1.1.1 – 2026-12-10
 

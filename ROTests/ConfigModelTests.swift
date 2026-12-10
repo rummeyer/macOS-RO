@@ -140,4 +140,48 @@ struct ConfigModelTests {
         #expect(Theme.modern.colorScheme == nil)
         #expect(Theme.retro.showsIcons == false)
     }
+
+    @Test func globalHotKeysFollowTheConfig() async throws {
+        let h = await Harness()
+        let front = HotKey(key: "ctrl+opt+r", function: "front", global: true)
+        #expect(h.spy.registeredHotKeys == [[front]])
+
+        // Unchanged global hot keys are not registered again.
+        var c = h.model.config
+        c.general.history = 7
+        h.model.useConfig(c)
+        #expect(h.spy.registeredHotKeys.count == 1)
+
+        // A taken combination is reported, the rest of the config still applies.
+        let terminal = HotKey(key: "ctrl+opt+t", command: "true", global: true)
+        c.hotKeys.append(terminal)
+        h.spy.takenHotKeys = ["⌃⌥T"]
+        h.model.saveConfig(c)
+        #expect(h.spy.registeredHotKeys.last == [front, terminal])
+        #expect(h.model.workspace.status == "Global hot key ⌃⌥T could not be registered")
+        #expect(h.model.config.general.history == 7)
+
+        // Reloading a config without global hot keys unregisters them.
+        h.spy.takenHotKeys = []
+        c.hotKeys = [HotKey(key: "cmd+shift+t", function: "terminal")]
+        try ConfigStore.save(c, to: h.model.configURL)
+        h.model.loadConfig()
+        #expect(h.spy.registeredHotKeys.last == [])
+        #expect(h.model.workspace.status == "Config reloaded")
+
+        L10n.with(language: "de") {
+            h.spy.takenHotKeys = ["⌃⌥R"]
+            c.hotKeys = [front]
+            h.model.useConfig(c)
+            #expect(h.model.workspace.status == "Globale Tastenkombination ⌃⌥R konnte nicht registriert werden")
+        }
+    }
+
+    @Test func pressingAGlobalHotKeyRunsItsAction() async {
+        let h = await Harness()
+        h.spy.hotKeyPressed?(.function("front"))
+        #expect(h.spy.activations == 1)
+        h.spy.hotKeyPressed?(.function("ractive"))
+        #expect(h.model.workspace.activeSide == .right)
+    }
 }

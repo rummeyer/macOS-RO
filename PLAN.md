@@ -61,7 +61,7 @@ like RO:
 | Buffers (path history) | Per-window history of visited paths, size from `HISTORY` |
 | Command buttons, 5 banks × 24 | Same grid; bank switch by clicking the status bar or ⌥⇥ |
 | Underscore hotkey in button text (`_Copy`) | Keyboard shortcut: the marked letter (without modifier when the pane has focus, like RO) |
-| HotKeys (global commodity hotkeys) | v1: app-local shortcuts. Later: global hotkey via `NSEvent.addGlobalMonitorForEvents` (needs Accessibility) |
+| HotKeys (global commodity hotkeys) | App-local shortcuts; with `"global": true` system-wide via Carbon `RegisterEventHotKey` (no Accessibility needed) ✅ |
 | HotDirs 1–10 | ⌘1 … ⌘0 load a configured directory into the active pane |
 | User menus (MENU) | A "User" menu in the menu bar |
 | Datatypes / MultiView | Quick Look (`QLPreviewPanel`, space bar), `NSWorkspace.open` |
@@ -325,7 +325,7 @@ filetypes, drives, variables), retro theme, German localisation, app icon,
 dock-drop, "Open with RO" for folders, signing + notarization script, README with
 screenshots.
 
-**Later:** global hotkeys, AppleScript/App Intents (replacement for the ARexx
+**Later:** ~~global hotkeys~~ ✅, AppleScript/App Intents (replacement for the ARexx
 port: `LOAD side dir`, `PATH side`, `GETENTRY`, `COMMAND`, `FUNCTION`),
 tabs per pane, FTP/SFTP via `rclone`?, archive browsing as folders.
 
