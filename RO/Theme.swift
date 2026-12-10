@@ -101,17 +101,23 @@ struct Theme: Sendable {
     /// Amiga Workbench 2 look as in RO's own screenshots: grey, black, white and
     /// blue pens, square buttons, colours measured from docs/amiga.png.
     /// Text in the bundled Topaz-style pixel font (RetroFont), or the system
-    /// monospaced font if that cannot be loaded.
-    static let retro: Theme = {
+    /// monospaced font if that cannot be loaded or `general.pixelFont` is off.
+    static let retro = makeRetro(pixelFont: true)
+    /// The retro theme with the system monospaced font instead of the pixel font.
+    static let retroSystemFont = makeRetro(pixelFont: false)
+
+    static func retro(pixelFont: Bool) -> Theme { pixelFont ? retro : retroSystemFont }
+
+    private static func makeRetro(pixelFont: Bool) -> Theme {
         let greyPen = NSColor(srgbRed: 0xAA / 255, green: 0xAA / 255, blue: 0xAA / 255, alpha: 1)
         let grey = Color(nsColor: greyPen)
         let bluePen = NSColor(srgbRed: 0x8B / 255, green: 0x8D / 255, blue: 0xBC / 255, alpha: 1)
         let blue = Color(nsColor: bluePen)
         let lightPen = NSColor(srgbRed: 0xC3 / 255, green: 0xC3 / 255, blue: 0xC3 / 255, alpha: 1)
-        let pixelNSFont = RetroFont.font()
+        let pixelNSFont = pixelFont ? RetroFont.font() : nil
         let pixel = pixelNSFont.map { Font($0 as CTFont) }
         return Theme(
-            id: "retro",
+            id: pixelNSFont != nil ? "retro" : "retro-system",
             listNSFont: pixelNSFont ?? .monospacedSystemFont(ofSize: 12, weight: .regular),
             secondaryForeground: .black,
             problemForeground: Color(red: 0.75, green: 0, blue: 0),
@@ -152,7 +158,7 @@ struct Theme: Sendable {
             textPen: .black,
             fillPen: bluePen,
             lightPen: lightPen)
-    }()
+    }
 }
 
 /// The retro theme's Topaz-style pixel font: "Workbench" by Jens Kutílek

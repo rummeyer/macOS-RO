@@ -162,6 +162,8 @@ struct GeneralSettings: View {
                     Text("Modern").tag(ThemeName.modern)
                     Text("Retro (Amiga)").tag(ThemeName.retro)
                 }
+                Toggle("Pixel font (retro theme)", isOn: $config.general.pixelFont)
+                    .disabled(config.general.theme != .retro)
                 Picker("Language", selection: $config.general.language) {
                     Text("System").tag(LanguageName.system)
                     Text(verbatim: "English").tag(LanguageName.en)

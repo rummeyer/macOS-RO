@@ -131,7 +131,7 @@ struct FileTable: NSViewRepresentable {
                 table.backgroundColor = NSColor(theme.paneBackground)
                 table.usesAlternatingRowBackgroundColors = theme.alternatingRows
                 table.gridStyleMask = []
-                table.style = theme.id == "retro" ? .plain : .inset
+                table.style = theme.bevels ? .plain : .inset
                 if themeChanged { fitDateColumns(theme) }
                 table.reloadData()
                 if dirChanged { table.scrollRowToVisible(0) }

@@ -21,6 +21,15 @@ struct RetroFontTests {
         #expect(font.ascender - font.descender + font.leading <= 20)
     }
 
+    @Test func pixelFontCanBeTurnedOff() {
+        let plain = Theme.retro(pixelFont: false)
+        #expect(plain.listNSFont.fontName != RetroFont.postScriptName)
+        #expect(plain.listNSFont.isFixedPitch)
+        #expect(plain.id != Theme.retro.id)  // lists refit their columns on the switch
+        #expect(plain.bevels && plain.amigaDates)
+        #expect(Theme.retro(pixelFont: true).id == Theme.retro.id)
+    }
+
     @Test func pixelFontCoversLatin1() throws {
         let font = try #require(RetroFont.font())
         let text = "Größe ÄÖÜäöüß éàç ½ © 0123456789"

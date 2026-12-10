@@ -260,6 +260,15 @@ final class ArchiveFixture {
         #expect(!back.general.enterArchives)
     }
 
+    @Test func pixelFontDefaultsToTrueAndRoundTrips() throws {
+        let old = try JSONDecoder().decode(ROConfig.self, from: Data(#"{"general": {"theme": "retro"}}"#.utf8))
+        #expect(old.general.pixelFont)
+        var c = ROConfig.defaults
+        c.general.pixelFont = false
+        let back = try JSONDecoder().decode(ROConfig.self, from: JSONEncoder().encode(c))
+        #expect(!back.general.pixelFont)
+    }
+
     @Test func functionsThatChangeTheSource() {
         let refused = ROFunction.allCases.filter(\.changesSource)
         #expect(Set(refused) == [.move, .moveas, .delete, .rename, .dup, .makedir, .mdload, .touch, .setdate, .tags, .protect])
