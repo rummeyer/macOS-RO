@@ -91,7 +91,8 @@ original RO guide; where the Mac version differs, it says so.
 6. [Configuration](#configuration)
 7. [Commands: placeholders and flags](#commands-placeholders-and-flags)
 8. [Internal functions](#internal-functions)
-9. [Differences from RO on the Amiga](#differences-from-ro-on-the-amiga)
+9. [Scripting](#scripting)
+10. [Differences from RO on the Amiga](#differences-from-ro-on-the-amiga)
 
 ### Introduction
 
@@ -679,6 +680,44 @@ the target up to date.
 
 **VOLUMES** – brings the Volumes page of the active side to the front.
 
+### Scripting
+
+On the Amiga, RO had an ARexx port. On the Mac its commands are actions
+for the **Shortcuts** app (App Intents): find them under *RO* when you
+add an action to a shortcut. A shortcut can also be run from the
+Terminal (`shortcuts run "Name"`), from Spotlight, by Siri, or from
+AppleScript (`tell application "Shortcuts Events" to run shortcut
+"Name"`). The actions work on the running RO and start it if needed.
+
+| Action | ARexx | What it does |
+|---|---|---|
+| **Load Directory** (*Directory*, *Pane*) | `LOAD SIDE DIR` | Loads a directory into a pane and returns its path. `~` is your home folder; a relative path is taken from that pane's directory. Brings RO to the front. |
+| **Get Pane Path** (*Pane*) | `PATH SIDE` | Returns the path of the directory a pane shows. |
+| **Get Selected Entries** (*Pane*, *Entries*) | `GETENTRY SIDE TYPE` | Returns the paths of the selected entries: files and folders, files only or folders only. Unlike ARexx, all of them at once, and the selection stays. |
+| **Select by Pattern** (*Pattern*, *Pane*, *Files Only*) | `FUNCTION BYNAME` | Adds the entries matching a pattern (as in BYNAME: `*.jpg`, `*.{md,txt}`, `#?.info`) to the selection; returns how many match. |
+| **Run RO Function** (*Function*) | `FUNCTION NAME` | Runs one of the [internal functions](#internal-functions) on the active pane, as a button would (COPY, RELOAD, BYNAME, …). An unknown name is an error. |
+| **Run Command in RO** (*Command*, *Files*) | `COMMAND STRING FILE` | Runs a shell command with RO's [placeholders](#commands-placeholders-and-flags), as a button would, and returns its output. *Files* (paths) replace the selection for `%f`. The command shows in the status bar and, depending on *Output*, in the output window; a failing command is an error. |
+
+*Pane* is the active pane (the default), the inactive one, the left or
+the right one – ARexx's `Active`, `Inactive`, `Left` and `Right`.
+
+**Links.** RO also opens `ro://` links, e.g. from a web page, a note or
+`open` in the Terminal:
+
+```
+open "ro://load?side=left&path=~/Downloads"
+open "ro://select?side=active&pattern=*.jpg"
+open "ro://function?name=reload"
+```
+
+`side` is optional (default: the active pane). As a link can come from
+anywhere, it can't run commands or functions that change files (COPY,
+DELETE, RENAME, ACTION, …), open a Terminal or quit RO; use a shortcut
+or a button for those. Errors go to the status bar.
+
+There is no AppleScript dictionary; run a shortcut from AppleScript as
+shown above.
+
 ### Differences from RO on the Amiga
 
 - **Not available**, because macOS has no equivalent: ASSIGN, COPYDEV,
@@ -693,7 +732,10 @@ the target up to date.
   bytes and the system's `open`.
 - **Configuration** is a JSON file instead of `ENV:RO/RO.prefs`, and
   RO-Prefs is built in as the Settings window.
-- **ARexx** has no counterpart yet; AppleScript support may follow.
+- **ARexx** is replaced by actions for the Shortcuts app and `ro://`
+  links (see [Scripting](#scripting)). QUIT, HIDE, SHOW, MESSAGE,
+  SLEEP/WAKEUP and the requester commands have no action of their own;
+  Shortcuts has its own for these.
 - **Iconify** is simply hiding RO (⌘H). Files dropped on RO's Dock icon
   get their filetype command, as files dropped on the AppIcon did;
   directories dropped on it, or opened with *Open With › RO*, are

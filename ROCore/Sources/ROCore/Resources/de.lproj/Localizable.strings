@@ -1,6 +1,18 @@
 /* German texts made by ROCore. The keys are the English texts (L10n.swift). */
 
 "No Directory" = "Kein Verzeichnis";
+
+/* Scripting (Shortcuts, ro:// links) */
+"Unknown pane: %@ (left, right, active or inactive)" = "Unbekannte Liste: %@ (left, right, active oder inactive)";
+"Unknown function: %@" = "Unbekannte Funktion: %@";
+"%@ does not exist on macOS" = "%@ gibt es unter macOS nicht";
+"%@ cannot be run from a link" = "%@ kann nicht über einen Link ausgeführt werden";
+"Unknown RO link: %@" = "Unbekannter RO-Link: %@";
+"Missing parameter: %@" = "Parameter fehlt: %@";
+"Directory not found: %@" = "Verzeichnis nicht gefunden: %@";
+"No directory loaded" = "Kein Verzeichnis geladen";
+"RO is not ready yet" = "RO ist noch nicht bereit";
+"Command failed: %@" = "Befehl fehlgeschlagen: %@";
 "%@  %lld%% full, %@ free, %@ in use" = "%@  %lld %% belegt, %@ frei, %@ benutzt";
 "%lld%%  %@ free" = "%lld %%  %@ frei";
 "%@ selected" = "%@ ausgewählt";

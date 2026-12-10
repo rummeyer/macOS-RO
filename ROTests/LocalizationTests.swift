@@ -13,6 +13,25 @@ struct LocalizationTests {
         #expect(ProgressPanel.detail(p) == "3 of 10 items")
     }
 
+    /// Every text of the App Intents (titles, parameters, summaries) has a German translation.
+    @Test func intentTextsInGerman() throws {
+        let url = try #require(Bundle.main.url(forResource: "extract", withExtension: "actionsdata",
+                                               subdirectory: "Metadata.appintents"))
+        let json = try JSONSerialization.jsonObject(with: Data(contentsOf: url))
+        var keys: Set<String> = []
+        func walk(_ o: Any, _ name: String) {
+            if let d = o as? [String: Any] { d.forEach { walk($1, $0) } }
+            else if let a = o as? [Any] { a.forEach { walk($0, name) } }
+            else if let s = o as? String, name == "key" || name == "formatString" { keys.insert(s) }
+        }
+        walk(json, "")
+        #expect(keys.contains("Load Directory") && keys.contains("Load ${path} in ${pane}"))
+        let de = try #require(Bundle.main.path(forResource: "de", ofType: "lproj").flatMap(Bundle.init(path:)))
+        for key in keys {
+            #expect(de.localizedString(forKey: key, value: "\u{1}", table: nil) != "\u{1}", "\(key)")
+        }
+    }
+
     @Test func statusAndProgressInGerman() async {
         let h = await Harness()
         h.scratch.file("left/a.txt")

@@ -41,7 +41,8 @@ like RO:
 
 - No App Store build (needs full disk access, runs arbitrary commands →
   no sandbox). Distributed as a signed + notarized app or simply built locally.
-- No ARexx. Scripting comes later via AppleScript/App Intents or a URL scheme.
+- No ARexx. Scripting comes later via AppleScript/App Intents or a URL scheme
+  (done: App Intents and `ro://` links, Manual › Scripting).
 - No XPK / PowerPacker / ARCHandler. Archives are handled by external tools
   (`ditto`, `tar`, `unzip`, `7z`) via buttons/archive types.
 - No Amiga-specific functions (Reboot, Relabel, Assign, CopyDev, Icon `.info`).
@@ -325,8 +326,9 @@ filetypes, drives, variables), retro theme, German localisation, app icon,
 dock-drop, "Open with RO" for folders, signing + notarization script, README with
 screenshots.
 
-**Later:** ~~global hotkeys~~ ✅, AppleScript/App Intents (replacement for the ARexx
-port: `LOAD side dir`, `PATH side`, `GETENTRY`, `COMMAND`, `FUNCTION`),
+**Later:** ~~global hotkeys~~ ✅, ~~App Intents (replacement for the ARexx
+port: `LOAD side dir`, `PATH side`, `GETENTRY`, `COMMAND`, `FUNCTION`) and
+`ro://` links~~ ✅ (no AppleScript dictionary: AppleScript runs shortcuts),
 tabs per pane, FTP/SFTP via `rclone`?, archive browsing as folders.
 
 ---

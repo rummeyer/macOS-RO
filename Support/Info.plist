@@ -32,5 +32,17 @@
 			</array>
 		</dict>
 	</array>
+	<!-- ro://load?side=left&path=…, ro://select?…, ro://function?name=… (Manual: Scripting). -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.rummeyer.RO</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>ro</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>
