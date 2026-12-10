@@ -22,17 +22,21 @@ extension AppModel {
     }
 
     /// Runs a button/menu command on the selection of the active pane.
-    func runCommand(_ command: String, files explicit: [URL]? = nil, forceOutput: Bool = false) {
+    /// - Returns: the running command; its value is the first failure's status (0 if all
+    ///   succeeded) with the output of all runs, nil if a requester was cancelled.
+    ///   Nil if nothing is selected for a per-file command.
+    @discardableResult
+    func runCommand(_ command: String, files explicit: [URL]? = nil, forceOutput: Bool = false) -> Task<CommandResult?, Never>? {
         let template = CommandTemplate(command)
         let sourceSide = workspace.activeSide
         let source = workspace.active
         let ctx = commandContext
         let selected = explicit ?? source.selectedEntries.map(\.url)
-        if template.isPerFile && !requireSelection(selected) { return }
-        Task {
+        if template.isPerFile && !requireSelection(selected) { return nil }
+        return Task {
             var once: String?
             if template.asksOnce {
-                guard let s = await askText("Command", String(ro: "Enter a string for:\n\(command)")) else { return }
+                guard let s = await askText("Command", String(ro: "Enter a string for:\n\(command)")) else { return nil }
                 once = s
             }
             var runs: [(cmd: String, file: URL?)] = []
@@ -41,18 +45,18 @@ extension AppModel {
                 if template.asksPerFile {
                     let message = file.map { String(ro: "Enter a string for \($0.lastPathComponent):\n\(command)") }
                         ?? String(ro: "Enter a string:\n\(command)")
-                    guard let s = await askText("Command", message) else { return }
+                    guard let s = await askText("Command", message) else { return nil }
                     perFile = s
                 }
                 runs.append((template.expand(ctx, file: file, perFile: perFile, once: once), file))
             }
-            await execute(runs, template: template, workingDirectory: template.workingDirectory(ctx),
-                          forceOutput: forceOutput, sourceSide: sourceSide)
+            return await execute(runs, template: template, workingDirectory: template.workingDirectory(ctx),
+                                 forceOutput: forceOutput, sourceSide: sourceSide)
         }
     }
 
     private func execute(_ runs: [(cmd: String, file: URL?)], template: CommandTemplate, workingDirectory: URL?,
-                         forceOutput: Bool, sourceSide: Side) async {
+                         forceOutput: Bool, sourceSide: Side) async -> CommandResult {
         let mode = config.general.output
         let show = forceOutput || template.flags.contains(.waitOutput) || mode == .on
         if show { showOutput() }
@@ -60,6 +64,7 @@ extension AppModel {
         defer { output.running -= 1 }
         var processed: [URL] = []
         var failure: CommandResult?
+        var allOutput = ""
         for run in runs {
             workspace.status = String(ro: "Running: \(run.cmd)")
             if mode != .off || show { output.append("$ \(run.cmd)\n") }
@@ -71,6 +76,7 @@ extension AppModel {
                     if autoShow { self?.showOutput() }
                 }
             }
+            allOutput += result.output
             if !result.succeeded {
                 failure = result
                 if mode != .off || show { output.append("[exit \(result.status)]\n") }
@@ -92,6 +98,7 @@ extension AppModel {
         if template.flags.contains(.reloadSource) { reload(sourceSide) }
         if template.flags.contains(.reloadTarget) { reload(sourceSide.other) }
         notifyCompleted()
+        return CommandResult(status: failure?.status ?? 0, output: allOutput)
     }
 
     /// Opens the output window without taking the keyboard away from the lists.

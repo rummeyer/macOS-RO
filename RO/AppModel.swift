@@ -362,9 +362,15 @@ extension AppModel {
     /// The app's model. While hosting unit tests it uses a throwaway config
     /// and loads no directories, so tests never see the user's settings or files.
     static func forThisProcess() -> AppModel {
-        guard isRunningTests else { return AppModel() }
-        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("RO-test-host-\(UUID().uuidString)")
-        return AppModel(configURL: dir.appendingPathComponent("config.json"), loadStartDirectories: false,
-                        trash: { _ in throw CocoaError(.featureUnsupported) })
+        let model: AppModel
+        if isRunningTests {
+            let dir = FileManager.default.temporaryDirectory.appendingPathComponent("RO-test-host-\(UUID().uuidString)")
+            model = AppModel(configURL: dir.appendingPathComponent("config.json"), loadStartDirectories: false,
+                             trash: { _ in throw CocoaError(.featureUnsupported) })
+        } else {
+            model = AppModel()
+        }
+        current = model
+        return model
     }
 }
