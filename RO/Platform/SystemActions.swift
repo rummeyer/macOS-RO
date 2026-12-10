@@ -31,7 +31,7 @@ struct SystemActions {
                                     in: nil, login: false)
         },
         quit: { NSApp.terminate(nil) },
-        about: { NSApp.orderFrontStandardAboutPanel(nil) },
+        about: { NSApp.orderFrontStandardAboutPanel(options: [.credits: SystemActions.aboutCredits]) },
         activate: { NSApp.activate() },
         isActive: { NSApp.isActive },
         requestAttention: { _ = NSApp.requestUserAttention($0) },
@@ -41,4 +41,17 @@ struct SystemActions {
             let plan = GlobalHotKey.plan(hotKeys, layout: GlobalHotKeys.currentLayout())
             return plan.invalid + GlobalHotKeys.shared.register(plan.valid, pressed: pressed)
         })
+
+    /// Credits in the About panel: the bundled font and its licence.
+    @MainActor static var aboutCredits: NSAttributedString {
+        let text = "Retro theme font: Workbench by Jens Kutílek, "
+            + "licensed under the SIL Open Font License 1.1."
+        let centered = NSMutableParagraphStyle()
+        centered.alignment = .center
+        return NSAttributedString(string: text, attributes: [
+            .font: NSFont.systemFont(ofSize: NSFont.smallSystemFontSize),
+            .foregroundColor: NSColor.labelColor,
+            .paragraphStyle: centered,
+        ])
+    }
 }

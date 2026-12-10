@@ -18,6 +18,10 @@
   names, names used twice and names that are taken are marked and stop
   the rename; swaps and chains are renamed safely through temporary
   names. *One by One* asks for each name as before.
+- The retro theme now shows its text in a Topaz-style pixel font like
+  RO on the Amiga: Workbench by Jens Kutílek (SIL Open Font License 1.1),
+  bundled with the app and credited in the About panel. If it can't be
+  loaded, the theme falls back to the system's monospaced font.
 
 ## 1.1.1 – 2026-12-10
 

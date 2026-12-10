@@ -262,7 +262,7 @@ A small example:
 |---|---|---|
 | Ask before quitting | `quitVerify` | `true` / `false` |
 | Show hidden files | `showHidden` | `true` / `false` |
-| Theme | `theme` | `modern`, `retro` (the MUI look: Workbench grey, blue, black and white, a Workbench title bar, 3D buttons, register tabs and scrollbars with arrow buttons, Amiga dates, a monospaced font) |
+| Theme | `theme` | `modern`, `retro` (the MUI look: Workbench grey, blue, black and white, a Workbench title bar, 3D buttons, register tabs and scrollbars with arrow buttons, Amiga dates, and the Topaz-style pixel font Workbench by Jens Kutílek, SIL Open Font License 1.1) |
 | Drive buttons | `driveButtons` | `normal`, `active` (see *Drive buttons*) |
 | Hot dirs | `hotDirs` | `normal`, `active`: into which side a hot directory is loaded |
 | Terminal app | `terminal` | the app for TERMINAL, e.g. `Terminal`, `iTerm`, `Ghostty` |

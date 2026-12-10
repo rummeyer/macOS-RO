@@ -100,24 +100,25 @@ struct Theme: Sendable {
 
     /// Amiga Workbench 2 look as in RO's own screenshots: grey, black, white and
     /// blue pens, square buttons, colours measured from docs/amiga.png.
-    /// Uses the system monospaced font; a Topaz look-alike can be bundled once
-    /// its licence is checked (PLAN.md §3).
+    /// Text in the bundled Topaz-style pixel font (RetroFont), or the system
+    /// monospaced font if that cannot be loaded.
     static let retro: Theme = {
         let greyPen = NSColor(srgbRed: 0xAA / 255, green: 0xAA / 255, blue: 0xAA / 255, alpha: 1)
         let grey = Color(nsColor: greyPen)
         let bluePen = NSColor(srgbRed: 0x8B / 255, green: 0x8D / 255, blue: 0xBC / 255, alpha: 1)
         let blue = Color(nsColor: bluePen)
         let lightPen = NSColor(srgbRed: 0xC3 / 255, green: 0xC3 / 255, blue: 0xC3 / 255, alpha: 1)
-        let mono = NSFont.monospacedSystemFont(ofSize: 12, weight: .regular)
+        let pixelNSFont = RetroFont.font()
+        let pixel = pixelNSFont.map { Font($0 as CTFont) }
         return Theme(
             id: "retro",
-            listNSFont: mono,
+            listNSFont: pixelNSFont ?? .monospacedSystemFont(ofSize: 12, weight: .regular),
             secondaryForeground: .black,
             problemForeground: Color(red: 0.75, green: 0, blue: 0),
-            listFont: .system(size: 12, design: .monospaced),
-            infoFont: .system(size: 12, design: .monospaced),
-            buttonFont: .system(size: 11, weight: .medium, design: .monospaced),
-            statusFont: .system(size: 11, design: .monospaced),
+            listFont: pixel ?? .system(size: 12, design: .monospaced),
+            infoFont: pixel ?? .system(size: 12, design: .monospaced),
+            buttonFont: pixel ?? .system(size: 11, weight: .medium, design: .monospaced),
+            statusFont: pixel ?? .system(size: 11, design: .monospaced),
             activeInfoBackground: blue,
             activeInfoForeground: .black,
             inactiveInfoBackground: grey,
@@ -152,6 +153,33 @@ struct Theme: Sendable {
             fillPen: bluePen,
             lightPen: lightPen)
     }()
+}
+
+/// The retro theme's Topaz-style pixel font: "Workbench" by Jens Kutílek
+/// (SIL Open Font License 1.1, Resources/Fonts/Workbench-OFL.txt), an Amiga
+/// Workbench look-alike on an 8×8 grid with doubled rows, like Workbench's
+/// 640×200 screens. Registered for this process on first use.
+enum RetroFont {
+    /// The variable font's "Touching" instance: pixel rows meet without
+    /// scanline gaps, so text looks like solid Amiga pixels.
+    static let postScriptName = "WorkbenchTouching-Regular"
+    /// 16 pt: a glyph cell of 8 × 16 points, each pixel one point wide and
+    /// two high, so the glyphs stay on the pixel grid.
+    static let size: CGFloat = 16
+
+    /// Whether the bundled font is registered (checked once per process).
+    static let isAvailable: Bool = {
+        if let url = Bundle.main.url(forResource: "Workbench", withExtension: "ttf") {
+            CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
+        }
+        // Also true if it was registered before.
+        return NSFont(name: postScriptName, size: size) != nil
+    }()
+
+    /// The pixel font, or nil if it could not be loaded.
+    static func font(size: CGFloat = size) -> NSFont? {
+        isAvailable ? NSFont(name: postScriptName, size: size) : nil
+    }
 }
 
 private struct ThemeKey: EnvironmentKey {
