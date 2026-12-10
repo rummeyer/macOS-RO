@@ -76,6 +76,8 @@ public struct FileOpResult: Sendable, Equatable {
     public var cancelled = false
     /// Top-level sources that were fully processed (to deselect them).
     public var completed: [URL] = []
+    /// Why the operation could not start or finish, if not because of single items.
+    public var error: String?
 
     public init() {}
 
@@ -84,6 +86,7 @@ public struct FileOpResult: Sendable, Equatable {
         if skipped > 0 { parts.append(L10n.text("%lld skipped", skipped)) }
         if failed > 0 { parts.append(L10n.text("%lld failed", failed)) }
         if cancelled { parts.append(L10n.text("cancelled")) }
+        if let error { parts.append(error) }
         return parts.joined(separator: ", ")
     }
 }
@@ -102,4 +105,9 @@ public struct Measurement: Sendable, Equatable {
     public var dirs = 0
     public var bytes: Int64 = 0
     public init() {}
+}
+
+extension FileOperations {
+    /// `Measurement` by a name that does not clash with Foundation's.
+    public typealias Totals = Measurement
 }

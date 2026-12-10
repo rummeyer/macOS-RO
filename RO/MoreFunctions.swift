@@ -33,11 +33,12 @@ extension AppModel {
 
     /// BYTES: counts the selection recursively.
     func bytes() {
-        let urls = workspace.active.selectedEntries.map(\.url)
+        let pane = workspace.active
+        let urls = pane.selectedEntries.map(\.url)
         guard requireSelection(urls) else { return }
         workspace.status = String(ro: "Counting…")
         Task {
-            let m = await Task.detached { FileOperations.measure(urls) }.value
+            let m = await measure(pane.selectedEntries, in: pane)
             let files = Format.count(m.files, "file", "files"), dirs = Format.count(m.dirs, "dir", "dirs")
             workspace.status = String(ro: "\(files), \(dirs), \(Format.bytes(m.bytes)) (\(m.bytes.formatted()) bytes)")
         }
@@ -45,14 +46,15 @@ extension AppModel {
 
     /// FIT: does the selection fit into the target volume?
     func fit() {
-        let urls = workspace.active.selectedEntries.map(\.url)
-        guard requireSelection(urls) else { return }
-        guard let target = workspace.target.url, let volume = VolumeInfo.of(target) else {
+        let pane = workspace.active
+        let selected = pane.selectedEntries
+        guard requireSelection(selected) else { return }
+        guard let target = workspace.target.realDirectory, let volume = VolumeInfo.of(target) else {
             workspace.status = String(ro: "No target directory"); return
         }
         workspace.status = String(ro: "Counting…")
         Task {
-            let bytes = await Task.detached { FileOperations.measure(urls).bytes }.value
+            let bytes = await measure(selected, in: pane).bytes
             let fits = bytes <= volume.available
             let size = Format.bytes(bytes), free = Format.bytes(volume.available)
             workspace.status = fits ? String(ro: "\(size) fits on \(volume.name) (\(free) free)")
@@ -60,11 +62,21 @@ extension AppModel {
         }
     }
 
+    /// Files, folders and bytes of entries, recursively; inside an archive from its listing.
+    private func measure(_ entries: [Entry], in pane: Pane) async -> FileOperations.Totals {
+        if let archive = pane.archive {
+            return archive.tree.measure(entries.map { archive.path(of: $0.url) ?? archive.path(of: $0.name) })
+        }
+        let urls = entries.map(\.url)
+        return await Task.detached { FileOperations.measure(urls) }.value
+    }
+
     // MARK: Information
 
     func info() {
         let selected = workspace.active.selectedEntries
         guard requireSelection(selected) else { return }
+        if let archive = workspace.active.archive { return archiveInfo(selected, in: archive) }
         Task {
             for e in selected {
                 let text = await Task.detached { Self.infoText(e.url) }.value
@@ -112,7 +124,7 @@ extension AppModel {
 
     /// DISK: information about the active pane's volume.
     func disk() {
-        guard let url = workspace.active.url else { return }
+        guard let url = workspace.active.realDirectory else { return }
         let keys: Set<URLResourceKey> = [.volumeNameKey, .volumeLocalizedFormatDescriptionKey, .volumeTotalCapacityKey,
                                          .volumeAvailableCapacityForImportantUsageKey, .volumeIsRemovableKey,
                                          .volumeIsInternalKey, .volumeURLKey, .volumeIsReadOnlyKey]

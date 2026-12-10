@@ -23,6 +23,7 @@ extension AppModel {
     func runFunction(_ f: ROFunction) {
         let side = workspace.activeSide
         let pane = workspace.active
+        if f.changesSource && refuseReadOnly(pane) { return }
         switch f {
         case .all: pane.selectAll()
         case .none: pane.selectNone()

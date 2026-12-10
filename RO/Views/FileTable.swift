@@ -206,7 +206,7 @@ struct FileTable: NSViewRepresentable {
             let ids = Set(table.selectedRowIndexes.compactMap { $0 < entries.count ? entries[$0].id : nil })
             if ids != parent.pane.selection { parent.pane.selection = ids }
             if !ids.isEmpty { parent.model.activate(parent.pane.side) }
-            QuickLook.shared.update(parent.pane.selectedEntries.map(\.url))
+            parent.model.followQuickLook(parent.pane)
         }
 
         func tableView(_ tableView: NSTableView, sortDescriptorsDidChange oldDescriptors: [NSSortDescriptor]) {
@@ -225,14 +225,16 @@ struct FileTable: NSViewRepresentable {
         // MARK: Drag & drop
 
         func tableView(_ tableView: NSTableView, pasteboardWriterForRow row: Int) -> NSPasteboardWriting? {
-            row < entries.count ? entries[row].url as NSURL : nil
+            // Entries inside an archive are not files: copy them out with COPY.
+            row < entries.count && !parent.pane.isInArchive ? entries[row].url as NSURL : nil
         }
 
         /// Drops go into the folder under the pointer, else into the pane's directory.
         /// Copy by default; ⌥ moves (as in RO).
         func tableView(_ tableView: NSTableView, validateDrop info: NSDraggingInfo, proposedRow row: Int,
                        proposedDropOperation op: NSTableView.DropOperation) -> NSDragOperation {
-            guard let target = dropTarget(row: row, op: op, tableView: tableView) else { return [] }
+            guard !parent.pane.isInArchive,
+                  let target = dropTarget(row: row, op: op, tableView: tableView) else { return [] }
             let urls = Self.urls(from: info)
             if urls.isEmpty { return [] }
             // Dropping into the folder the items come from, or onto themselves, does nothing.

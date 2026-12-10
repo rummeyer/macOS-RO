@@ -9,6 +9,17 @@
   `ro://` links load a directory, select by pattern or run a function
   that changes no files (`ro://load?side=left&path=~/Downloads`). See
   *Scripting* in the manual.
+- Archives as folders: Return or a double-click on a zip, tar, tar.gz,
+  tar.bz2, tar.xz or 7z archive shows its contents in the listview, like
+  a directory, with the path in the path field (`~/Downloads/x.zip/docs/`)
+  and the archive's name and number of entries in the information bar.
+  ⌫ goes up and out of the archive. COPY and COPY AS extract the
+  selection into the other side with the usual overwrite questions;
+  viewing a file (double-click, Quick Look, *Read*) extracts it to a
+  temporary folder first. Archives are read-only: DELETE, MOVE, RENAME
+  and the other changes are refused. *Enter archives like folders* in
+  *Settings › General* (`enterArchives`) turns it off; then ⌥ enters.
+  Uses the `tar` built into macOS, nothing to install.
 - COMPARE (*Functions › Compare Panes*, or the function `compare` on a
   button, menu item or hot key) selects in both panes what differs:
   entries missing on the other side, and files with a different size or

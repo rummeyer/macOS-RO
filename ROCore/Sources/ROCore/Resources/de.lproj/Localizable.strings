@@ -58,3 +58,6 @@
 "invalid name" = "ungültiger Name";
 "name used twice" = "Name doppelt";
 "already exists" = "gibt es schon";
+"%@ is not a directory in %@" = "%@ ist kein Verzeichnis in %@";
+"Cannot read archive %@: %@" = "Archiv %@ kann nicht gelesen werden: %@";
+"%@  %@, read-only" = "%@  %@, schreibgeschützt";
