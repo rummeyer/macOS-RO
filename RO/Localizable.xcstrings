@@ -867,7 +867,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Volume-Info"
+            "value": "Laufwerks-Info"
           }
         }
       }
@@ -3137,7 +3137,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Volumes"
+            "value": "Laufwerke"
           }
         }
       }
