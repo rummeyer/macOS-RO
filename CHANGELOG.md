@@ -5,7 +5,8 @@
 - Retro theme: a Workbench title bar of its own – blue while the window is
   active, grey otherwise, with the close gadget on the left and the zoom and
   depth gadgets on the right (depth sends the window to the Dock). Drag the
-  title to move the window, double-click it to zoom.
+  title to move the window, double-click it to zoom. The gadgets are AppKit
+  views, since SwiftUI buttons get no clicks in the title bar area.
 - Website: German screenshots on the German page, English ones on the
   English page; `scripts/screenshots.sh` makes them all.
 

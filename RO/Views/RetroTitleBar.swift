@@ -59,7 +59,7 @@ struct RetroTitleBar: View {
     var body: some View {
         let fill = appearsActive ? Color(nsColor: theme.fillPen) : Color(nsColor: theme.backgroundPen)
         HStack(spacing: 0) {
-            Gadget(kind: .close, fill: fill) { NSApp.mainWindow?.performClose(nil) }
+            Gadget(kind: .close, fill: fill) { $0.performClose(nil) }
                 .help("Close (quits RO)")
             Separator()
             ZStack(alignment: .leading) {
@@ -71,10 +71,10 @@ struct RetroTitleBar: View {
                     .allowsHitTesting(false)
             }
             Separator()
-            Gadget(kind: .zoom, fill: fill) { NSApp.mainWindow?.performZoom(nil) }
+            Gadget(kind: .zoom, fill: fill) { $0.performZoom(nil) }
                 .help("Zoom")
             Separator()
-            Gadget(kind: .depth, fill: fill) { NSApp.mainWindow?.performMiniaturize(nil) }
+            Gadget(kind: .depth, fill: fill) { $0.performMiniaturize(nil) }
                 .help("Minimize to the Dock")
         }
         .frame(height: Self.height)
@@ -102,11 +102,12 @@ private struct Gadget: View {
     enum Kind { case close, zoom, depth }
     let kind: Kind
     let fill: Color
-    let action: () -> Void
+    let action: (NSWindow) -> Void
     @Environment(\.theme) private var theme
+    @State private var pressed = false
 
     var body: some View {
-        Button(action: action) {
+        Group {
             Canvas { ctx, size in
                 let black = Color(nsColor: theme.shadowPen), white = Color(nsColor: theme.shinePen)
                 let grey = Color(nsColor: theme.backgroundPen)
@@ -129,19 +130,46 @@ private struct Gadget: View {
                 }
             }
             .frame(width: 26)
-            .contentShape(.rect)
         }
-        .buttonStyle(GadgetStyle(fill: fill))
+        .background(fill)
+        .colorInvert(pressed)
+        // SwiftUI buttons get no clicks in the title bar area; an AppKit view does.
+        .overlay { ClickArea(pressed: $pressed, action: action) }
+        .accessibilityElement()
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction { if let w = NSApp.mainWindow { action(w) } }
     }
 }
 
-/// Pressed gadgets turn black and white inverted, as on the Workbench.
-private struct GadgetStyle: ButtonStyle {
-    let fill: Color
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .background(fill)
-            .colorInvert(configuration.isPressed)
+/// Tracks the mouse like a button: pressed while inside, the action on release.
+private struct ClickArea: NSViewRepresentable {
+    @Binding var pressed: Bool
+    let action: (NSWindow) -> Void
+
+    func makeNSView(context: Context) -> ClickView { ClickView() }
+    func updateNSView(_ view: ClickView, context: Context) {
+        view.onPress = { pressed = $0 }
+        view.action = action
+    }
+
+    final class ClickView: NSView {
+        var onPress: (Bool) -> Void = { _ in }
+        var action: (NSWindow) -> Void = { _ in }
+        override var mouseDownCanMoveWindow: Bool { false }
+        override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
+        override func mouseDown(with event: NSEvent) {
+            onPress(true)
+            var inside = true
+            // Pressed while the mouse stays on the gadget, as on the Workbench.
+            while let e = window?.nextEvent(matching: [.leftMouseDragged, .leftMouseUp]) {
+                inside = bounds.contains(convert(e.locationInWindow, from: nil))
+                onPress(inside && e.type == .leftMouseDragged)
+                if e.type == .leftMouseUp { break }
+            }
+            onPress(false)
+            if inside, let window { action(window) }
+        }
     }
 }
 
