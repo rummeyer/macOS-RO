@@ -122,6 +122,16 @@
         }
       }
     },
+    "%lld of %lld entries get a new name": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld von %lld Einträgen bekommen einen neuen Namen"
+          }
+        }
+      }
+    },
     "%lld of %lld items": {
       "localizations": {
         "de": {
@@ -1052,6 +1062,16 @@
         }
       }
     },
+    "From:": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von:"
+          }
+        }
+      }
+    },
     "Function": {
       "localizations": {
         "de": {
@@ -1692,6 +1712,16 @@
         }
       }
     },
+    "Nothing to rename": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nichts umzubenennen"
+          }
+        }
+      }
+    },
     "OK": {
       "localizations": {
         "de": {
@@ -1708,6 +1738,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aus"
+          }
+        }
+      }
+    },
+    "One by One": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einzeln"
           }
         }
       }
@@ -2018,6 +2058,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Umbenennen"
+          }
+        }
+      }
+    },
+    "Rename %lld entries with a pattern. #? and * stand for any text, ? for one character; in the target they take the matched parts, in order.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Einträge mit einem Muster umbenennen. #? und * stehen für beliebigen Text, ? für ein Zeichen; im Ziel setzen sie die passenden Teile der Reihe nach ein."
           }
         }
       }
@@ -2572,6 +2622,16 @@
         }
       }
     },
+    "To:": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach:"
+          }
+        }
+      }
+    },
     "Touch": {
       "localizations": {
         "de": {
@@ -2822,6 +2882,16 @@
         }
       }
     },
+    "no match": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "passt nicht"
+          }
+        }
+      }
+    },
     "read-only": {
       "localizations": {
         "de": {
@@ -2838,6 +2908,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "wechselbar"
+          }
+        }
+      }
+    },
+    "unchanged": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "unverändert"
           }
         }
       }

@@ -175,6 +175,15 @@ extension AppModel {
         let selected = pane.selectedEntries
         guard requireSelection(selected) else { return }
         Task {
+            if selected.count > 1, let dir = pane.url {
+                switch await askRenamePattern(selected.map(\.name), in: dir) {
+                case .pattern(let source, let target):
+                    await renameWithPattern(selected.map(\.name), in: dir, source: source, target: target, pane: pane)
+                    return
+                case .button(1): break   // One by One
+                default: return
+                }
+            }
             var renamed: [String] = []
             for e in selected {
                 guard let name = await askText("Rename", String(ro: "New name for \(e.name):"), initial: e.name, ok: "Rename") else { break }
@@ -187,6 +196,47 @@ extension AppModel {
             }
             await workspace.perform { try await pane.reload() }
             if !renamed.isEmpty { pane.selection = Set(renamed) }
+        }
+    }
+
+    /// The pattern pair for renaming several entries, with a live preview.
+    private func askRenamePattern(_ names: [String], in dir: URL) async -> Prompt.Answer {
+        let prompt = Prompt(title: "Rename",
+                            message: String(ro: "Rename \(names.count) entries with a pattern. #? and * stand for any text, ? for one character; in the target they take the matched parts, in order."),
+                            kind: .renamePattern(names: names, existing: directoryNames(dir, or: names)),
+                            buttons: ["Rename", "One by One", "Cancel"], cancelIndex: 2, text: "#?")
+        prompt.target = "#?"
+        return await ask(prompt)
+    }
+
+    /// Every name in `dir`, hidden ones included (the pane may not list them).
+    private func directoryNames(_ dir: URL, or fallback: [String]) -> Set<String> {
+        Set((try? FileManager.default.contentsOfDirectory(atPath: dir.path)) ?? fallback)
+    }
+
+    /// RENAME with a pattern pair: checks the new names against the directory as
+    /// it is now and renames in an order (or via temporary names) that never
+    /// overwrites anything. All or nothing.
+    func renameWithPattern(_ names: [String], in dir: URL, source: String, target: String, pane: Pane) async {
+        do {
+            let pattern = try RenamePattern(source: source, target: target)
+            let existing = directoryNames(dir, or: names)
+            let preview = RenamePreview(names: names, pattern: pattern, existing: existing)
+            if let bad = preview.items.first(where: { $0.problem != nil }), let problem = bad.problem {
+                workspace.status = "\(bad.newName ?? bad.name): \(problem.message)"
+                return
+            }
+            guard preview.canRename else { workspace.status = String(ro: "Nothing to rename"); return }
+            let steps = try RenamePlan.steps(preview.renames, existing: existing)
+            let urls = try FileOperations.rename(steps, in: dir)
+            var result = FileOpResult()
+            result.done = urls.count
+            workspace.status = "RENAME: \(result.summary)"
+            await workspace.perform { try await pane.reload() }
+            pane.selection = Set(urls.map(\.lastPathComponent))
+        } catch {
+            workspace.status = Format.error(error)
+            await workspace.perform { try await pane.reload() }
         }
     }
 
