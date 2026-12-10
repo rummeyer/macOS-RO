@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Status messages, the information bar and the progress window in German
+  when RO runs in German (system language, or *Language* in the settings),
+  as are the questions RO asks and the INFO, DISK, BYTES and FIT texts.
+  The retro theme's Amiga dates stay English, as on the Amiga.
+
 ## 1.1.0 – 2026-12-10
 
 - Retro theme: dates and times as RO showed them on the Amiga – "24.Nov 95"

@@ -87,7 +87,8 @@ struct ROCommands: Commands {
                 .keyboardShortcut("[", modifiers: [.command, .option])
             Divider()
             ForEach(0..<10, id: \.self) { i in
-                let title = i < model.config.hotDirs.count ? "Hot Dir \(i + 1): \(model.config.hotDirs[i])" : "Hot Dir \(i + 1)"
+                let title = i < model.config.hotDirs.count ? String(localized: "Hot Dir \(i + 1): \(model.config.hotDirs[i])")
+                    : String(localized: "Hot Dir \(i + 1)")
                 Button(title) { model.hotDir(i) }
                     .keyboardShortcut(KeyEquivalent(Character(String((i + 1) % 10))), modifiers: .command)
                     .disabled(i >= model.config.hotDirs.count)

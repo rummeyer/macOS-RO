@@ -8,8 +8,8 @@ extension AppModel {
         case .function(let name):
             guard let f = ROFunction(name: name) else {
                 workspace.status = ROFunction.dropped.contains(name.lowercased())
-                    ? "\(name.uppercased()) does not exist on macOS"
-                    : "Unknown function: \(name)"
+                    ? String(ro: "\(name.uppercased()) does not exist on macOS")
+                    : String(ro: "Unknown function: \(name)")
                 return
             }
             runFunction(f)
@@ -41,7 +41,7 @@ extension AppModel {
         case .directory: pane.page = .directory
         case .buffers: pane.page = .buffers
         case .volumes: pane.page = .volumes
-        case .change: pane.sort = pane.sort.cycled(); workspace.status = "Sorted by \(pane.sort.key.rawValue)"
+        case .change: pane.sort = pane.sort.cycled(); workspace.status = pane.sort.key.sortedMessage
         case .copy: copySelection(move: false, askNames: false)
         case .copyas: copySelection(move: false, askNames: true)
         case .move: copySelection(move: true, askNames: false)
@@ -74,6 +74,18 @@ extension AppModel {
         case .help: help()
         case .quit: system.quit()
         case .about: system.about()
+        }
+    }
+}
+
+extension SortKey {
+    /// Status bar text after CHANGE.
+    var sortedMessage: String {
+        switch self {
+        case .name: String(ro: "Sorted by name")
+        case .size: String(ro: "Sorted by size")
+        case .date: String(ro: "Sorted by date")
+        case .type: String(ro: "Sorted by type")
         }
     }
 }

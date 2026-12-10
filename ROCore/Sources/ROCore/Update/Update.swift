@@ -202,13 +202,13 @@ public enum UpdateError: Error, Equatable, LocalizedError {
 
     public var errorDescription: String? {
         switch self {
-        case .server(let code): "GitHub answered with status \(code)."
-        case .unpack: "The download is not a zip with RO in it."
-        case .notRO: "The download is not RO."
-        case .wrongVersion: "The download has a different version than announced."
-        case .unsignedRunning: "This copy of RO is not signed, so it cannot check the update. Install it by hand."
-        case .badSignature: "The download is not signed by Rummeyer Consulting GmbH."
-        case .notWritable(let dir): "RO cannot write to \(dir). Install the update by hand."
+        case .server(let code): L10n.text("GitHub answered with status %lld.", code)
+        case .unpack: L10n.text("The download is not a zip with RO in it.")
+        case .notRO: L10n.text("The download is not RO.")
+        case .wrongVersion: L10n.text("The download has a different version than announced.")
+        case .unsignedRunning: L10n.text("This copy of RO is not signed, so it cannot check the update. Install it by hand.")
+        case .badSignature: L10n.text("The download is not signed by Rummeyer Consulting GmbH.")
+        case .notWritable(let dir): L10n.text("RO cannot write to %@. Install the update by hand.", dir)
         }
     }
 }

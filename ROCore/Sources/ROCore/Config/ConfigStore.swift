@@ -54,7 +54,7 @@ public enum ConfigStore {
     public static func load(from url: URL) throws(ConfigError) -> ROConfig {
         let data: Data
         do { data = try Data(contentsOf: url) } catch {
-            throw ConfigError(message: "Cannot read \(url.path): \(error.localizedDescription)")
+            throw ConfigError(message: L10n.text("Cannot read %@: %@", url.path, error.localizedDescription))
         }
         return try decode(data)
     }
@@ -68,7 +68,7 @@ public enum ConfigStore {
     public static func loadOrCreate(at url: URL) throws(ConfigError) -> ROConfig {
         if !FileManager.default.fileExists(atPath: url.path) {
             do { try save(.defaults, to: url) } catch {
-                throw ConfigError(message: "Cannot write \(url.path): \(error.localizedDescription)")
+                throw ConfigError(message: L10n.text("Cannot write %@: %@", url.path, error.localizedDescription))
             }
         }
         return try load(from: url)
@@ -79,26 +79,26 @@ public enum ConfigStore {
     static func describe(_ error: DecodingError, in data: Data) -> String {
         func path(_ ctx: DecodingError.Context) -> String {
             let p = ctx.codingPath.map { $0.intValue.map { "[\($0)]" } ?? ".\($0.stringValue)" }.joined()
-            return p.isEmpty ? "top level" : String(p.drop { $0 == "." })
+            return p.isEmpty ? L10n.text("top level") : String(p.drop { $0 == "." })
         }
         switch error {
         case .dataCorrupted(let ctx):
             if let underlying = ctx.underlyingError as NSError?,
                let offset = underlying.userInfo["NSJSONSerializationErrorIndex"] as? Int {
                 let (line, col) = lineColumn(of: offset, in: data)
-                return "Invalid JSON at line \(line), column \(col)"
+                return L10n.text("Invalid JSON at line %lld, column %lld", line, col)
             }
             if let desc = (ctx.underlyingError as NSError?)?.userInfo[NSDebugDescriptionErrorKey] as? String {
-                return "Invalid JSON: \(desc)"
+                return L10n.text("Invalid JSON: %@", desc)
             }
-            return ctx.codingPath.isEmpty ? "Invalid JSON: \(ctx.debugDescription)"
-                : "Invalid value at \(path(ctx)): \(ctx.debugDescription)"
+            return ctx.codingPath.isEmpty ? L10n.text("Invalid JSON: %@", ctx.debugDescription)
+                : L10n.text("Invalid value at %@: %@", path(ctx), ctx.debugDescription)
         case .typeMismatch(let type, let ctx):
-            return "Wrong type at \(path(ctx)): expected \(type)"
+            return L10n.text("Wrong type at %@: expected %@", path(ctx), "\(type)")
         case .valueNotFound(let type, let ctx):
-            return "Missing value at \(path(ctx)): expected \(type)"
+            return L10n.text("Missing value at %@: expected %@", path(ctx), "\(type)")
         case .keyNotFound(let key, let ctx):
-            return "Missing key \"\(key.stringValue)\" at \(path(ctx))"
+            return L10n.text("Missing key \"%@\" at %@", key.stringValue, path(ctx))
         @unknown default:
             return "\(error)"
         }

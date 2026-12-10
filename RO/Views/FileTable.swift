@@ -168,7 +168,8 @@ struct FileTable: NSViewRepresentable {
             case .date: text = e.modified.map { theme.amigaDates ? Format.amigaDate($0) : $0.formatted(date: .numeric, time: .omitted) } ?? ""
             case .time: text = e.modified.map { theme.amigaDates ? Format.amigaTime($0) : $0.formatted(date: .omitted, time: .shortened) } ?? ""
             case .tags: text = e.tagText
-            case .kind: text = e.isFolder ? "Folder" : (UTType(filenameExtension: e.fileExtension)?.localizedDescription ?? "Document")
+            case .kind: text = e.isFolder ? String(localized: "Folder")
+                : (UTType(filenameExtension: e.fileExtension)?.localizedDescription ?? String(localized: "Document"))
             }
             cell.textField?.stringValue = text
             if column == .size, e.isFolder, theme.retroIcons {

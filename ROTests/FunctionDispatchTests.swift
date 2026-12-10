@@ -127,7 +127,7 @@ struct FunctionDispatchTests {
         h.model.runFunction(.byname)
         await answer(h.model, title: "Select by Name") { $0.text = "*.jpg"; return .text("*.jpg") }
         await eventually { h.leftPane.selection == ["b.jpg"] }
-        #expect(h.model.workspace.status == "1 entries match *.jpg")
+        #expect(h.model.workspace.status == "1 entry matches *.jpg")
         #expect(h.model.lastPattern == "*.jpg")
         h.model.runFunction(.byname)
         let p = await answer(h.model) { _ in .cancel }

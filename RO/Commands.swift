@@ -32,15 +32,16 @@ extension AppModel {
         Task {
             var once: String?
             if template.asksOnce {
-                guard let s = await askText("Command", "Enter a string for:\n\(command)") else { return }
+                guard let s = await askText("Command", String(ro: "Enter a string for:\n\(command)")) else { return }
                 once = s
             }
             var runs: [(cmd: String, file: URL?)] = []
             for file in template.isPerFile ? selected.map(Optional.some) : [nil] {
                 var perFile: String?
                 if template.asksPerFile {
-                    let what = file.map { "for \($0.lastPathComponent)" } ?? ""
-                    guard let s = await askText("Command", "Enter a string \(what):\n\(command)") else { return }
+                    let message = file.map { String(ro: "Enter a string for \($0.lastPathComponent):\n\(command)") }
+                        ?? String(ro: "Enter a string:\n\(command)")
+                    guard let s = await askText("Command", message) else { return }
                     perFile = s
                 }
                 runs.append((template.expand(ctx, file: file, perFile: perFile, once: once), file))
@@ -60,7 +61,7 @@ extension AppModel {
         var processed: [URL] = []
         var failure: CommandResult?
         for run in runs {
-            workspace.status = "Running: \(run.cmd)"
+            workspace.status = String(ro: "Running: \(run.cmd)")
             if mode != .off || show { output.append("$ \(run.cmd)\n") }
             let log = output
             let autoShow = mode == .auto && !show
@@ -80,9 +81,9 @@ extension AppModel {
         }
         if let failure {
             let detail = failure.output.split(separator: "\n").last.map(String.init) ?? ""
-            workspace.status = "Command failed (exit \(failure.status))" + (detail.isEmpty ? "" : ": \(detail)")
+            workspace.status = String(ro: "Command failed (exit \(Int(failure.status)))") + (detail.isEmpty ? "" : ": \(detail)")
         } else {
-            workspace.status = runs.count == 1 ? "Done: \(runs[0].cmd)" : "Done: \(runs.count) commands"
+            workspace.status = runs.count == 1 ? String(ro: "Done: \(runs[0].cmd)") : String(ro: "Done: \(runs.count) commands")
         }
         if !template.flags.contains(.keepSelection) {
             let names = Set(processed.map(\.lastPathComponent))
@@ -124,7 +125,7 @@ extension AppModel {
             guard let type = matcher.archive(e.url) else { unknown.append(e.name); continue }
             runCommand(extract ? type.extract : type.list, files: [e.url], forceOutput: !extract)
         }
-        if !unknown.isEmpty { workspace.status = "Not an archive: \(unknown.joined(separator: ", "))" }
+        if !unknown.isEmpty { workspace.status = String(ro: "Not an archive: \(unknown.joined(separator: ", "))") }
     }
 
     // MARK: macOS extras
@@ -134,7 +135,7 @@ extension AppModel {
         let app = config.general.terminal
         Task {
             let r = await system.terminal(app, dir)
-            if !r.succeeded { workspace.status = "Cannot open \(app): \(r.output)" }
+            if !r.succeeded { workspace.status = String(ro: "Cannot open \(app): \(r.output)") }
         }
     }
 
