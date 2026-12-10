@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.0 – 2026-12-10
 
 - *Pixel font (retro theme)* in *Settings › General* (`general.pixelFont`)
   turns the pixel font off; the retro theme then uses the system
@@ -43,6 +43,7 @@
   RO on the Amiga: Workbench by Jens Kutílek (SIL Open Font License 1.1),
   bundled with the app and credited in the About panel. If it can't be
   loaded, the theme falls back to the system's monospaced font.
+- German: the Volumes page is called *Laufwerke*.
 
 ## 1.1.1 – 2026-12-10
 
