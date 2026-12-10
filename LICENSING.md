@@ -18,6 +18,9 @@ If RO is useful to you, you can [buy me a coffee](https://buymeacoffee.com/rumme
 - The files in [`reference/`](reference/) are taken from
   [amiga-RO](https://github.com/rummeyer/amiga-RO) and stay under its MIT licence:
   [reference/LICENSE](reference/LICENSE).
+- The retro theme's font, Workbench by Jens Kutílek
+  ([`RO/Resources/Fonts/`](RO/Resources/Fonts/)), stays under the SIL Open Font License 1.1:
+  [Workbench-OFL.txt](RO/Resources/Fonts/Workbench-OFL.txt).
 
 Amiga, AmigaOS, Workbench, MUI, Apple, macOS and Finder are trademarks of their owners; RO for
 macOS is not affiliated with or endorsed by any of them.

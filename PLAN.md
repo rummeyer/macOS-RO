@@ -111,7 +111,8 @@ Key decisions:
   M6. Views take colours and fonts from a `Theme` value, never hard-coded,
   so the retro theme needs no second set of views. The original Topaz font
   belongs to the Amiga ROMs: use a freely licensed look-alike and check its
-  licence before bundling it.
+  licence before bundling it. Bundled: Workbench by Jens Kutílek (SIL OFL
+  1.1, `RO/Resources/Fonts/`).
 - **Model:** `@Observable final class Pane { url, entries, selection, sort, page }`,
   `@Observable final class Workspace { left, right, active }`. Directory loads
   via `FileManager.contentsOfDirectory(at:includingPropertiesForKeys:)` with the

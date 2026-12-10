@@ -12,6 +12,10 @@
   every app. The new function FRONT brings RO and its window to the
   front; new configs get ⌃⌥R for it. A combination another app already
   uses is reported in the status bar. No Accessibility permission needed.
+- The retro theme now shows its text in a Topaz-style pixel font like
+  RO on the Amiga: Workbench by Jens Kutílek (SIL Open Font License 1.1),
+  bundled with the app and credited in the About panel. If it can't be
+  loaded, the theme falls back to the system's monospaced font.
 
 ## 1.1.1 – 2026-12-10
 
