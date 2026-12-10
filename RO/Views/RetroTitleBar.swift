@@ -59,7 +59,7 @@ struct RetroTitleBar: View {
     var body: some View {
         let fill = appearsActive ? Color(nsColor: theme.fillPen) : Color(nsColor: theme.backgroundPen)
         HStack(spacing: 0) {
-            Gadget(kind: .close, fill: fill) { $0.performClose(nil) }
+            Gadget(kind: .close, fill: fill) { $0.close() }
                 .help("Close (quits RO)")
             Separator()
             ZStack(alignment: .leading) {
@@ -71,10 +71,10 @@ struct RetroTitleBar: View {
                     .allowsHitTesting(false)
             }
             Separator()
-            Gadget(kind: .zoom, fill: fill) { $0.performZoom(nil) }
+            Gadget(kind: .zoom, fill: fill) { $0.zoom(nil) }
                 .help("Zoom")
             Separator()
-            Gadget(kind: .depth, fill: fill) { $0.performMiniaturize(nil) }
+            Gadget(kind: .depth, fill: fill) { $0.miniaturize(nil) }
                 .help("Minimize to the Dock")
         }
         .frame(height: Self.height)
@@ -132,7 +132,9 @@ private struct Gadget: View {
             .frame(width: 26)
         }
         .background(fill)
-        .colorInvert(pressed)
+        // Inverted while pressed. (A conditional modifier would replace the
+        // click view below in the middle of the click.)
+        .overlay { Color.white.blendMode(.difference).opacity(pressed ? 1 : 0).allowsHitTesting(false) }
         // SwiftUI buttons get no clicks in the title bar area; an AppKit view does.
         .overlay { ClickArea(pressed: $pressed, action: action) }
         .accessibilityElement()
@@ -159,23 +161,18 @@ private struct ClickArea: NSViewRepresentable {
         override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
         override func mouseDown(with event: NSEvent) {
+            guard let window else { return }
             onPress(true)
             var inside = true
             // Pressed while the mouse stays on the gadget, as on the Workbench.
-            while let e = window?.nextEvent(matching: [.leftMouseDragged, .leftMouseUp]) {
+            while let e = window.nextEvent(matching: [.leftMouseDragged, .leftMouseUp]) {
                 inside = bounds.contains(convert(e.locationInWindow, from: nil))
                 onPress(inside && e.type == .leftMouseDragged)
                 if e.type == .leftMouseUp { break }
             }
             onPress(false)
-            if inside, let window { action(window) }
+            if inside { action(window) }
         }
-    }
-}
-
-private extension View {
-    @ViewBuilder func colorInvert(_ on: Bool) -> some View {
-        if on { colorInvert() } else { self }
     }
 }
 
@@ -187,7 +184,7 @@ private struct TitleDragArea: NSViewRepresentable {
     final class DragView: NSView {
         override func mouseDown(with event: NSEvent) {
             if event.clickCount == 2 {
-                window?.performZoom(nil)
+                window?.zoom(nil)
             } else {
                 window?.performDrag(with: event)
             }
