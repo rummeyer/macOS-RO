@@ -33,6 +33,9 @@ struct LocalizationTests {
             #expect(ProgressPanel.detail(p) == "3 von 10 Einträgen")
             p.doneBytes = 1; p.totalBytes = 2
             #expect(ProgressPanel.detail(p) == "3 von 10 Einträgen · \(Format.bytes(1)) von \(Format.bytes(2))")
+            #expect(String(ro: "Nothing to rename") == "Nichts umzubenennen")
+            let n = 2, total = 3
+            #expect(String(ro: "\(n) of \(total) entries get a new name") == "2 von 3 Einträgen bekommen einen neuen Namen")
         }
         // Back to English outside the closure.
         h.model.run(.function("frobnicate"))

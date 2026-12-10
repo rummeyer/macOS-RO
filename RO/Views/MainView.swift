@@ -52,7 +52,7 @@ struct MainView: View {
             #endif
         }
         .sheet(item: promptBinding) { prompt in
-            PromptSheet(prompt: prompt)
+            PromptSheet(prompt: prompt).environment(\.theme, model.theme)
         }
     }
 

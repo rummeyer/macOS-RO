@@ -12,6 +12,12 @@
   every app. The new function FRONT brings RO and its window to the
   front; new configs get ⌃⌥R for it. A combination another app already
   uses is reported in the status bar. No Accessibility permission needed.
+- RENAME with a pattern: with several entries selected, RENAME asks for a
+  pattern pair, AmigaDOS style – `IMG_#?.jpg` → `Holiday_#?.jpg`, or
+  `*.jpeg` → `*.jpg` – with a live preview of the new names. Invalid
+  names, names used twice and names that are taken are marked and stop
+  the rename; swaps and chains are renamed safely through temporary
+  names. *One by One* asks for each name as before.
 
 ## 1.1.1 – 2026-12-10
 

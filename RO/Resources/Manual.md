@@ -572,7 +572,20 @@ the same.
 notices changes by itself.
 
 **RENAME** – asks for a new name for each selected entry; *Skip* leaves
-one out, *Cancel* stops.
+one out, *Cancel* stops. With more than one entry selected, RENAME first
+asks for a pattern pair, AmigaDOS style: *From* `IMG_#?.jpg`, *To*
+`Holiday_#?.jpg` renames `IMG_0042.jpg` to `Holiday_0042.jpg`; `*.jpeg`
+→ `*.jpg` changes the extension. In *From*, `#?` and `*` stand for any
+text and `?` for one character (the other pattern characters of BYNAME
+work too, case-insensitive); in *To*, each `#?`, `*` or `?` puts back what
+the wildcards matched, in order (`'` quotes the next character). A
+preview lists old and new names as you type and marks problems – an
+invalid name, the same new name twice, a name another entry already has
+(hidden ones included); *Rename* only works without problems. Entries the
+pattern does not match keep their names. Swaps and chains (`a` → `ax`
+while `ax` → `axx`) are fine: RO renames in a safe order, through a
+temporary name where needed, and puts everything back if a rename fails.
+*One by One* asks for each name as before.
 
 **REVEAL** (FINDER) – shows the selection in the Finder.
 
