@@ -128,8 +128,14 @@ public enum Updates {
             guard let v = (new.infoDictionary?["CFBundleShortVersionString"] as? String).flatMap(AppVersion.init),
                   v == version else { throw UpdateError.wrongVersion }
         }
-        guard let team = teamIdentifier(of: running) else { throw UpdateError.unsignedRunning }
-        guard validSignature(app), teamIdentifier(of: app) == team else { throw UpdateError.badSignature }
+        guard let team = teamIdentifier(of: running), let id = new.bundleIdentifier else {
+            throw UpdateError.unsignedRunning
+        }
+        // Issued by Apple to our team (a self-made certificate can claim any
+        // team in its OU, but not an Apple anchor), for this bundle id.
+        let requirement = "anchor apple generic and identifier \"\(id)\" "
+            + "and certificate leaf[subject.OU] = \"\(team)\""
+        guard validSignature(app, requirement: requirement) else { throw UpdateError.badSignature }
     }
 
     public static func teamIdentifier(of app: URL) -> String? {
@@ -141,11 +147,16 @@ public enum Updates {
         return dict[kSecCodeInfoTeamIdentifier as String] as? String
     }
 
-    public static func validSignature(_ app: URL) -> Bool {
+    /// A valid signature, meeting `requirement` (code requirement language) if given.
+    public static func validSignature(_ app: URL, requirement: String? = nil) -> Bool {
         var code: SecStaticCode?
         guard SecStaticCodeCreateWithPath(app as CFURL, [], &code) == errSecSuccess, let code else { return false }
+        var req: SecRequirement?
+        if let requirement {
+            guard SecRequirementCreateWithString(requirement as CFString, [], &req) == errSecSuccess else { return false }
+        }
         let flags = SecCSFlags(rawValue: kSecCSCheckAllArchitectures | kSecCSStrictValidate | kSecCSCheckNestedCode)
-        return SecStaticCodeCheckValidity(code, flags, nil) == errSecSuccess
+        return SecStaticCodeCheckValidity(code, flags, req) == errSecSuccess
     }
 
     /// A shell script that waits until process `pid` has quit, puts `new` in
@@ -158,11 +169,12 @@ public enum Updates {
         return """
         while kill -0 \(pid) 2>/dev/null; do sleep 0.2; done
         rm -rf \(q(backup.path))
-        mv \(q(old.path)) \(q(backup.path)) || exit 1
-        if ditto \(q(new.path)) \(q(old.path)); then
-          rm -rf \(q(backup.path))
-        else
-          rm -rf \(q(old.path)); mv \(q(backup.path)) \(q(old.path))
+        if mv \(q(old.path)) \(q(backup.path)); then
+          if ditto \(q(new.path)) \(q(old.path)); then
+            rm -rf \(q(backup.path))
+          else
+            rm -rf \(q(old.path)); mv \(q(backup.path)) \(q(old.path))
+          fi
         fi
         \(cleanup.map { "rm -rf \(q($0.path))" } ?? "true")
         \(relaunch ? "open \(q(old.path))" : "true")

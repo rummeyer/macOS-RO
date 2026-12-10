@@ -23,10 +23,23 @@ struct WindowChrome: NSViewRepresentable {
         var barHeight: CGFloat = 0
         var custom = false { didSet { apply() } }
 
+        private var observers: [NSObjectProtocol] = []
+
         override func viewDidMoveToWindow() {
             super.viewDidMoveToWindow()
+            observers.forEach(NotificationCenter.default.removeObserver)
+            observers = []
+            guard let window else { return }
+            // Full screen and resizing change the system title bar's height.
+            for name in [NSWindow.didEnterFullScreenNotification, NSWindow.didExitFullScreenNotification,
+                         NSWindow.didResizeNotification] {
+                observers.append(NotificationCenter.default.addObserver(forName: name, object: window, queue: .main) { [weak self] _ in
+                    MainActor.assumeIsolated { self?.apply() }
+                })
+            }
             apply()
         }
+
 
         private func apply() {
             guard let window else { return }
@@ -40,10 +53,14 @@ struct WindowChrome: NSViewRepresentable {
             for b in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] {
                 window.standardWindowButton(b)?.isHidden = custom
             }
-            // The system title bar's height, minus ours, comes off the safe area.
+            // The safe area ends below our bar – and, with the content's own
+            // padding, not above the end of the (invisible) system title bar,
+            // where SwiftUI controls would get no clicks.
             if let content = window.contentView {
                 let system = window.frame.height - window.contentLayoutRect.height
-                content.additionalSafeAreaInsets.top = custom && system > 0 ? barHeight - system : 0
+                let top = max(barHeight, system - MainView.contentPadding)
+                let inset = custom ? top - system : 0
+                if content.additionalSafeAreaInsets.top != inset { content.additionalSafeAreaInsets.top = inset }
             }
         }
     }

@@ -162,4 +162,34 @@ struct UpdateTests {
                                   new: URL(fileURLWithPath: "/tmp/x.app"), pid: 1, cleanup: nil, relaunch: false)
         }
     }
+
+    @Test func swapThatCannotMoveTheOldAppStillCleansUp() throws {
+        let t = try TempDir()
+        let apps = try t.dir("Applications")
+        let installed = try app(in: apps, marker: "old")
+        let download = try t.dir("download")
+        let new = try app(in: download.appendingPathComponent("unpacked"), version: "1.1.0", marker: "new")
+        // A read-only folder: the old app cannot be moved aside.
+        try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: apps.path)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: apps.path) }
+        let script = Updates.swapScript(old: installed, new: new, pid: 999_999, cleanup: download, relaunch: false)
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: "/bin/sh")
+        p.arguments = ["-c", script]
+        p.standardError = FileHandle.nullDevice
+        try p.run()
+        p.waitUntilExit()
+        #expect(p.terminationStatus == 0)
+        #expect(try String(contentsOf: installed.appendingPathComponent("Contents/marker"), encoding: .utf8) == "old")
+        #expect(!FileManager.default.fileExists(atPath: download.path))
+    }
+
+    @Test func requirementsAreChecked() throws {
+        // Apple's own apps have a valid signature, but no developer team.
+        let calculator = URL(fileURLWithPath: "/System/Applications/Calculator.app")
+        #expect(Updates.validSignature(calculator))
+        #expect(!Updates.validSignature(calculator, requirement:
+            "anchor apple generic and certificate leaf[subject.OU] = \"2JQQ4S3FLN\""))
+        #expect(!Updates.validSignature(calculator, requirement: "this is not a requirement"))
+    }
 }

@@ -61,4 +61,5 @@ struct TitleBarTests {
         try await Task.sleep(for: .milliseconds(300))
         #expect(!w.isVisible)
     }
+
 }

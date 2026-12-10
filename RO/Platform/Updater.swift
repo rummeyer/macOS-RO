@@ -80,6 +80,13 @@ final class Updater {
         do {
             let running = Bundle.main.bundleURL
             let (app, folder) = try await Updates.download(update, like: running)
+            // A copy started during the download must not be cut off by the quit.
+            if let model, !model.operations.isEmpty {
+                try? FileManager.default.removeItem(at: folder)
+                model.workspace.status = ""
+                fail(String(localized: "A file operation is still running. Install the update when it is done."))
+                return
+            }
             _ = try Updates.startSwap(old: running, new: app, pid: ProcessInfo.processInfo.processIdentifier,
                                       cleanup: folder)
             installing = true

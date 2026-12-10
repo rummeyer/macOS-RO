@@ -2,6 +2,8 @@ import SwiftUI
 import ROCore
 
 struct MainView: View {
+    /// Space around the window's content.
+    static let contentPadding: CGFloat = 8
     @Environment(AppModel.self) private var model
     @Environment(\.theme) private var theme
     @Environment(\.openWindow) private var openWindow
@@ -32,7 +34,7 @@ struct MainView: View {
             ButtonBank()
             StatusBar()
         }
-        .padding(8)
+        .padding(Self.contentPadding)
         .background(theme.windowBackground)
         .frame(minWidth: 760, minHeight: 520)
         .overlay {
