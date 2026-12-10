@@ -331,9 +331,29 @@ public struct HotKey: Codable, Hashable, Sendable {
     public var key: String
     public var function: String?
     public var command: String?
+    /// Works in every app, not only while RO is active (RO's commodity hotkeys).
+    public var global: Bool
 
-    public init(key: String, function: String? = nil, command: String? = nil) {
-        self.key = key; self.function = function; self.command = command
+    public init(key: String, function: String? = nil, command: String? = nil, global: Bool = false) {
+        self.key = key; self.function = function; self.command = command; self.global = global
+    }
+
+    enum CodingKeys: String, CodingKey { case key, function, command, global }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        key = try c.decode(String.self, forKey: .key)
+        function = try c.decodeIfPresent(String.self, forKey: .function)
+        command = try c.decodeIfPresent(String.self, forKey: .command)
+        global = try c.decodeIfPresent(Bool.self, forKey: .global) ?? false
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(key, forKey: .key)
+        try c.encodeIfPresent(function, forKey: .function)
+        try c.encodeIfPresent(command, forKey: .command)
+        if global { try c.encode(true, forKey: .global) }
     }
 
     public var action: ButtonAction { ButtonConfig(label: key, function: function, command: command).action }

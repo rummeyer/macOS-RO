@@ -21,6 +21,8 @@ final class AppModel {
     /// Bumped when volumes are mounted or unmounted.
     var volumesVersion = 0
     @ObservationIgnored var lastPattern = "*"
+    /// The global hot keys registered last.
+    @ObservationIgnored private var registeredHotKeys: [HotKey]?
     @ObservationIgnored var startup: Task<Void, Never>?
     @ObservationIgnored private var volumeObservers: [NSObjectProtocol] = []
     /// Set by the main view, so the model can open the output window.
@@ -81,9 +83,9 @@ final class AppModel {
         installSchema()
         do {
             let new = try ConfigStore.loadOrCreate(at: configURL)
+            if !initial { workspace.status = String(ro: "Config reloaded") }
             apply(new)
             applyLanguage()
-            if !initial { workspace.status = String(ro: "Config reloaded") }
         } catch {
             // Keep the last good config.
             workspace.status = String(ro: "Config error: \(error.message)")
@@ -93,8 +95,8 @@ final class AppModel {
 
     /// Settings window "Use": apply without saving.
     func useConfig(_ new: ROConfig) {
-        apply(new)
         workspace.status = String(ro: "Settings in use (not saved)")
+        apply(new)
         reloadBoth()
     }
 
@@ -104,10 +106,10 @@ final class AppModel {
         do {
             let language = config.general.language
             try ConfigStore.save(new, to: configURL)
-            apply(new)
-            applyLanguage()
             workspace.status = new.general.language == language
                 ? String(ro: "Settings saved") : String(ro: "Settings saved – the language changes when RO is restarted")
+            apply(new)
+            applyLanguage()
             reloadBoth()
             return true
         } catch {
@@ -137,14 +139,40 @@ final class AppModel {
         try? data.write(to: dst, options: .atomic)
     }
 
+    /// Sets `new` as the config; a global hot key that cannot be registered
+    /// replaces the status message.
     private func apply(_ new: ROConfig) {
         config = new
+        registerGlobalHotKeys()
         for side in Side.allCases {
             let pane = workspace.pane(side)
             pane.apply(new.panes[side], showHidden: new.general.showHidden, historyLimit: new.general.history)
             pane.autoRefresh = true
         }
         if bank >= banks.count { bank = 0 }
+    }
+
+    /// Registers the global hot keys when they changed.
+    private func registerGlobalHotKeys() {
+        let globals = config.hotKeys.filter(\.global)
+        guard globals != registeredHotKeys else { return }
+        registeredHotKeys = globals
+        let failed = system.registerHotKeys(globals) { [weak self] in self?.run($0) }
+        if !failed.isEmpty {
+            workspace.status = String(ro: "Global hot key \(failed.joined(separator: ", ")) could not be registered")
+        }
+    }
+
+    /// FRONT: RO and its main window to the front – opened again if it was closed.
+    func front() {
+        system.activate()
+        if let window = mainWindow {
+            if window.isMiniaturized { window.deminiaturize(nil) }
+            window.makeKeyAndOrderFront(nil)
+            focusActivePane()
+        } else {
+            openWindowAction?(id: "main")
+        }
     }
 
     private func loadStartDirectories() async {

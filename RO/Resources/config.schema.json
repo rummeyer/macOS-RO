@@ -358,6 +358,7 @@
               "toggle",
               "byname",
               "update",
+              "compare",
               "bytes",
               "fit",
               "action",
@@ -403,6 +404,7 @@
               "quicklook",
               "terminal",
               "reveal",
+              "front",
               "note",
               "comment",
               "refresh",
@@ -434,6 +436,10 @@
             "pattern": "^((cmd|command|shift|opt|option|alt|ctrl|control)\\+)+.+$",
             "description": "e.g. cmd+shift+t"
           },
+          "global": {
+            "type": "boolean",
+            "description": "System-wide: works in every app, not only while RO is active (e.g. ctrl+opt+r with the function front)"
+          },
           "function": {
             "type": "string",
             "enum": [
@@ -442,6 +448,7 @@
               "toggle",
               "byname",
               "update",
+              "compare",
               "bytes",
               "fit",
               "action",
@@ -487,6 +494,7 @@
               "quicklook",
               "terminal",
               "reveal",
+              "front",
               "note",
               "comment",
               "refresh",
@@ -533,6 +541,7 @@
                     "toggle",
                     "byname",
                     "update",
+                    "compare",
                     "bytes",
                     "fit",
                     "action",
@@ -578,6 +587,7 @@
                     "quicklook",
                     "terminal",
                     "reveal",
+                    "front",
                     "note",
                     "comment",
                     "refresh",

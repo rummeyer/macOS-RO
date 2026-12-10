@@ -161,6 +161,14 @@ import Testing
         #expect(MenuItem(label: "M", command: "ls").action == .command("ls"))
     }
 
+    @Test func globalHotKeysAreOptIn() throws {
+        let c = try ConfigStore.decode(Data(#"{"hotKeys": [{"key": "cmd+t"}, {"key": "ctrl+opt+r", "global": true}]}"#.utf8))
+        #expect(c.hotKeys.map(\.global) == [false, true])
+        let json = String(decoding: try ConfigStore.encode(c), as: UTF8.self)
+        #expect(json.components(separatedBy: "\"global\"").count == 2)
+        #expect(throws: (any Error).self) { try ConfigStore.decode(Data(#"{"hotKeys": [{"global": true}]}"#.utf8)) }
+    }
+
     @Test func emptyNestedObjectsGetFieldDefaults() throws {
         let json = #"""
         {"general": {"clock": {}}, "copy": {}, "delete": {}, "fileTypes": {"custom": [{}]},

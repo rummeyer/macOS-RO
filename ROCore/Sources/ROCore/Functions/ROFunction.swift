@@ -1,7 +1,7 @@
 /// RO's internal functions (PLAN.md §5), as used in `"function"` fields.
 public enum ROFunction: String, CaseIterable, Sendable {
     // Selection
-    case all, none, toggle, byname, update, bytes, fit
+    case all, none, toggle, byname, update, compare, bytes, fit
     // File operations
     case action, copy, copyas, move, moveas, delete, rename, dup, makedir, mdload, touch, setdate
     case tags, protect, info, disk
@@ -13,7 +13,7 @@ public enum ROFunction: String, CaseIterable, Sendable {
     // App
     case help, about, quit
     // New on macOS
-    case quicklook, terminal, reveal
+    case quicklook, terminal, reveal, front
 
     /// Old RO names that map to a function here.
     static let aliases: [String: ROFunction] = [

@@ -92,6 +92,16 @@
         }
       }
     },
+    "%lld differ left, %lld right": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unterschiede: %lld links, %lld rechts"
+          }
+        }
+      }
+    },
     "%lld entries are new or newer than in the target": {
       "localizations": {
         "de": {
@@ -548,6 +558,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Befehle"
+          }
+        }
+      }
+    },
+    "Compare Panes": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seiten vergleichen"
           }
         }
       }
@@ -1062,6 +1082,26 @@
         }
       }
     },
+    "Global": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Global"
+          }
+        }
+      }
+    },
+    "Global hot key %@ could not be registered": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Globale Tastenkombination %@ konnte nicht registriert werden"
+          }
+        }
+      }
+    },
     "Go": {
       "localizations": {
         "de": {
@@ -1558,6 +1598,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nächste Knopfbank"
+          }
+        }
+      }
+    },
+    "No differences": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Unterschiede"
           }
         }
       }
@@ -2688,6 +2738,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ort:"
+          }
+        }
+      }
+    },
+    "Works in every app, not only while RO is active – FRONT brings RO to the front": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wirkt in jeder App, nicht nur wenn RO aktiv ist – FRONT holt RO nach vorn"
           }
         }
       }

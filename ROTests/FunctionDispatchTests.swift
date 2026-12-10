@@ -148,6 +148,34 @@ struct FunctionDispatchTests {
         #expect(h.model.workspace.status.hasPrefix("2 entries"))
     }
 
+    @Test func compareSelectsInBothPanes() async {
+        let h = await Harness()
+        let old = Date(timeIntervalSinceNow: -3600)
+        h.scratch.file("left/same", date: old)
+        h.scratch.file("right/same", date: old)
+        h.scratch.file("left/size", "xx", date: old)
+        h.scratch.file("right/size", "x", date: old)
+        h.scratch.file("left/onlyleft")
+        h.scratch.dir("right/onlyright")
+        await h.refresh()
+        h.model.run(.function("compare"))
+        #expect(h.model.workspace.left.selection == ["size", "onlyleft"])
+        #expect(h.model.workspace.right.selection == ["size", "onlyright"])
+        #expect(h.model.workspace.status == "2 differ left, 2 right")
+        h.scratch.file("left/size", "x", date: old)
+        try? FileManager.default.removeItem(at: h.scratch.url.appendingPathComponent("left/onlyleft"))
+        h.scratch.file("left/onlyright")   // a file against a directory still differs
+        await h.refresh()
+        h.model.runFunction(.compare)
+        #expect(h.model.workspace.status == "1 differ left, 1 right")
+        try? FileManager.default.removeItem(at: h.scratch.url.appendingPathComponent("left/onlyright"))
+        h.scratch.dir("left/onlyright")
+        await h.refresh()
+        h.model.runFunction(.compare)
+        #expect(h.model.workspace.status == "No differences")
+        #expect(h.model.workspace.left.selection.isEmpty && h.model.workspace.right.selection.isEmpty)
+    }
+
     @Test func bytesAndFit() async {
         let h = await Harness()
         h.scratch.file("left/d/one", String(repeating: "x", count: 1000))
