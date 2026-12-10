@@ -15,7 +15,8 @@ enum DebugSnapshot {
             guard let window = NSApp.windows.first(where: {
                       $0.isVisible && $0.contentView != nil && (wanted == nil || $0.title.contains(wanted!))
                   }),
-                  let view = window.contentView?.superview ?? window.contentView,
+                  // RO_SNAPSHOT_CONTENT: only the content, without the system title bar views.
+                  let view = env["RO_SNAPSHOT_CONTENT"] != nil ? window.contentView : (window.contentView?.superview ?? window.contentView),
                   let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return }
             view.cacheDisplay(in: view.bounds, to: rep)
             FileHandle.standardError.write(Data("snapshot: active=\(NSApp.isActive) key=\(window.isKeyWindow) responder=\(String(describing: window.firstResponder))\n".utf8))

@@ -1,0 +1,170 @@
+import AppKit
+import SwiftUI
+
+// The retro theme draws its own Workbench 2 title bar: blue (fill pen) while
+// the window is active, grey otherwise, with the close gadget on the left and
+// the zoom and depth gadgets on the right. The system title bar is hidden.
+
+/// Hides the system title bar's own drawing; the content's top safe area is
+/// set to the height of our title bar, so the panes start right below it.
+struct WindowChrome: NSViewRepresentable {
+    let custom: Bool
+    let barHeight: CGFloat
+
+    func makeNSView(context: Context) -> NSView { ChromeView() }
+
+    func updateNSView(_ view: NSView, context: Context) {
+        guard let view = view as? ChromeView else { return }
+        view.barHeight = barHeight
+        view.custom = custom
+    }
+
+    final class ChromeView: NSView {
+        var barHeight: CGFloat = 0
+        var custom = false { didSet { apply() } }
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            apply()
+        }
+
+        private func apply() {
+            guard let window else { return }
+            if custom {
+                window.styleMask.insert(.fullSizeContentView)
+            } else {
+                window.styleMask.remove(.fullSizeContentView)
+            }
+            window.titlebarAppearsTransparent = custom
+            window.titleVisibility = custom ? .hidden : .visible
+            for b in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] {
+                window.standardWindowButton(b)?.isHidden = custom
+            }
+            // The system title bar's height, minus ours, comes off the safe area.
+            if let content = window.contentView {
+                let system = window.frame.height - window.contentLayoutRect.height
+                content.additionalSafeAreaInsets.top = custom && system > 0 ? barHeight - system : 0
+            }
+        }
+    }
+}
+
+struct RetroTitleBar: View {
+    let title: String
+    @Environment(\.theme) private var theme
+    @Environment(\.appearsActive) private var appearsActive
+
+    static let height: CGFloat = 20
+
+    var body: some View {
+        let fill = appearsActive ? Color(nsColor: theme.fillPen) : Color(nsColor: theme.backgroundPen)
+        HStack(spacing: 0) {
+            Gadget(kind: .close, fill: fill) { NSApp.mainWindow?.performClose(nil) }
+                .help("Close (quits RO)")
+            Separator()
+            ZStack(alignment: .leading) {
+                TitleDragArea()
+                Text(verbatim: title)
+                    .font(theme.listFont)
+                    .foregroundStyle(Color(nsColor: theme.textPen))
+                    .padding(.leading, 6)
+                    .allowsHitTesting(false)
+            }
+            Separator()
+            Gadget(kind: .zoom, fill: fill) { NSApp.mainWindow?.performZoom(nil) }
+                .help("Zoom")
+            Separator()
+            Gadget(kind: .depth, fill: fill) { NSApp.mainWindow?.performMiniaturize(nil) }
+                .help("Minimize to the Dock")
+        }
+        .frame(height: Self.height)
+        .background(fill)
+        .overlay(alignment: .top) { Color(nsColor: theme.shinePen).frame(height: 1) }
+        .overlay(alignment: .bottom) { Color(nsColor: theme.shadowPen).frame(height: 1) }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text(verbatim: title))
+    }
+
+    /// Black and white lines between the gadgets.
+    private struct Separator: View {
+        @Environment(\.theme) private var theme
+        var body: some View {
+            HStack(spacing: 0) {
+                Color(nsColor: theme.shadowPen).frame(width: 1)
+                Color(nsColor: theme.shinePen).frame(width: 1)
+            }
+        }
+    }
+}
+
+/// The Workbench gadgets, drawn in the theme's pens.
+private struct Gadget: View {
+    enum Kind { case close, zoom, depth }
+    let kind: Kind
+    let fill: Color
+    let action: () -> Void
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        Button(action: action) {
+            Canvas { ctx, size in
+                let black = Color(nsColor: theme.shadowPen), white = Color(nsColor: theme.shinePen)
+                let grey = Color(nsColor: theme.backgroundPen)
+                let cx = (size.width / 2).rounded(.down), cy = (size.height / 2).rounded(.down)
+                func box(_ r: CGRect, _ inside: Color?) {
+                    if let inside { ctx.fill(Path(r), with: .color(inside)) }
+                    ctx.stroke(Path(r.insetBy(dx: 0.5, dy: 0.5)), with: .color(black), lineWidth: 1)
+                }
+                switch kind {
+                case .close:
+                    box(CGRect(x: cx - 5, y: cy - 5, width: 10, height: 10), nil)
+                    ctx.fill(Path(CGRect(x: cx - 2, y: cy - 2, width: 4, height: 4)), with: .color(white))
+                    ctx.stroke(Path(CGRect(x: cx - 2.5, y: cy - 2.5, width: 5, height: 5)), with: .color(black), lineWidth: 1)
+                case .zoom:
+                    box(CGRect(x: cx - 8, y: cy - 5, width: 16, height: 11), nil)
+                    box(CGRect(x: cx - 8, y: cy - 5, width: 7, height: 6), white)
+                case .depth:
+                    box(CGRect(x: cx - 8, y: cy - 6, width: 11, height: 8), grey)
+                    box(CGRect(x: cx - 3, y: cy - 2, width: 11, height: 8), white)
+                }
+            }
+            .frame(width: 26)
+            .contentShape(.rect)
+        }
+        .buttonStyle(GadgetStyle(fill: fill))
+    }
+}
+
+/// Pressed gadgets turn black and white inverted, as on the Workbench.
+private struct GadgetStyle: ButtonStyle {
+    let fill: Color
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .background(fill)
+            .colorInvert(configuration.isPressed)
+    }
+}
+
+private extension View {
+    @ViewBuilder func colorInvert(_ on: Bool) -> some View {
+        if on { colorInvert() } else { self }
+    }
+}
+
+/// Moves the window when the title is dragged; a double click zooms it.
+private struct TitleDragArea: NSViewRepresentable {
+    func makeNSView(context: Context) -> NSView { DragView() }
+    func updateNSView(_ nsView: NSView, context: Context) {}
+
+    final class DragView: NSView {
+        override func mouseDown(with event: NSEvent) {
+            if event.clickCount == 2 {
+                window?.performZoom(nil)
+            } else {
+                window?.performDrag(with: event)
+            }
+        }
+        override var mouseDownCanMoveWindow: Bool { true }
+    }
+}
+

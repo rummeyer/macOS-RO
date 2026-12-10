@@ -8,6 +8,19 @@ struct MainView: View {
     @Environment(\.openSettings) private var openSettings
 
     var body: some View {
+        // Retro: the window's own title bar is hidden; ours is drawn over the
+        // top edge and the content starts below it.
+        content
+            .overlay(alignment: .top) {
+                if theme.bevels {
+                    RetroTitleBar(title: ROCore.appName)
+                        .ignoresSafeArea(.container, edges: .top)
+                }
+            }
+            .background(WindowChrome(custom: theme.bevels, barHeight: RetroTitleBar.height))
+    }
+
+    private var content: some View {
         VStack(spacing: 6) {
             HSplitView {
                 if model.folded != .left { PaneView(pane: model.workspace.left) }

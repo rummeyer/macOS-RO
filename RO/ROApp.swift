@@ -20,6 +20,9 @@ struct ROApp: App {
                 }
         }
         .defaultSize(width: 1100, height: 760)
+        // Retro draws its own title bar; WindowChrome brings the system's back
+        // for the modern theme.
+        .windowStyle(.hiddenTitleBar)
         .commands { ROCommands(model: model) }
 
         Settings {
