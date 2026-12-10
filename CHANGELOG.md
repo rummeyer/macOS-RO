@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.1 – 2026-12-10
+
+- The scrollbar in the Amiga looks no longer leaves a smeared trail of
+  the old knob when scrolling.
+
 ## 1.3.0 – 2026-12-10
 
 - *Settings › Switches › Appearance* has three choices: *Mac look*,
