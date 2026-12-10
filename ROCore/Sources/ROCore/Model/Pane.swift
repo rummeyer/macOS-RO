@@ -193,7 +193,7 @@ public final class Pane {
     /// Info text: the selection summary, or the volume when nothing is selected.
     public var infoText: String {
         let sel = selectedEntries
-        guard !sel.isEmpty else { return url == nil ? "No Directory" : Format.volume(volume) }
+        guard !sel.isEmpty else { return url == nil ? L10n.text("No Directory") : Format.volume(volume) }
         let dirs = sel.filter(\.isFolder).count
         let files = sel.count - dirs
         let bytes = sel.compactMap { $0.isFolder ? nil : $0.size }.reduce(0, +)

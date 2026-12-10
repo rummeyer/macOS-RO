@@ -46,7 +46,7 @@ public enum CommandRunner {
             try process.run()
         } catch {
             pipe.fileHandleForReading.readabilityHandler = nil
-            return CommandResult(status: -1, output: "Cannot run \(shell): \(error.localizedDescription)")
+            return CommandResult(status: -1, output: L10n.text("Cannot run %@: %@", shell, error.localizedDescription))
         }
         let status: Int32 = await withTaskCancellationHandler {
             await exit.wait()

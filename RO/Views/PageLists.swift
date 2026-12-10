@@ -28,7 +28,7 @@ struct VolumesList: View {
 
     var body: some View {
         PageTable(rows: volumes.map { v in
-            PageTable.Row(url: v.url, title: v.name, detail: "\(v.percentFull)%  \(Format.bytes(v.available)) free",
+            PageTable.Row(url: v.url, title: v.name, detail: Format.volumeDetail(v),
                           icon: NSWorkspace.shared.icon(forFile: v.url.path))
         }, theme: theme) { url in model.go(pane.side, to: url) }
     }

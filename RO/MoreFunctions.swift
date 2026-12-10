@@ -7,27 +7,29 @@ extension AppModel {
     func selectByName() {
         let pane = workspace.active
         Task {
-            guard let pattern = await askText("Select by Name", "Pattern, e.g. *.jpg, *.{md,txt}, #?.info:",
+            guard let pattern = await askText("Select by Name", String(ro: "Pattern, e.g. *.jpg, *.{md,txt}, #?.info:"),
                                               initial: lastPattern, ok: "Select") else { return }
             lastPattern = pattern
             let n = pane.select(matching: pattern)
-            workspace.status = "\(n) entries match \(pattern)"
+            workspace.status = n == 1 ? String(ro: "1 entry matches \(pattern)") : String(ro: "\(n) entries match \(pattern)")
         }
     }
 
     func selectUpdates() {
         let n = workspace.active.selectUpdates(comparedTo: workspace.target.entries)
-        workspace.status = "\(n) entries are new or newer than in the target"
+        workspace.status = n == 1 ? String(ro: "1 entry is new or newer than in the target")
+            : String(ro: "\(n) entries are new or newer than in the target")
     }
 
     /// BYTES: counts the selection recursively.
     func bytes() {
         let urls = workspace.active.selectedEntries.map(\.url)
         guard requireSelection(urls) else { return }
-        workspace.status = "Counting…"
+        workspace.status = String(ro: "Counting…")
         Task {
             let m = await Task.detached { FileOperations.measure(urls) }.value
-            workspace.status = "\(Format.count(m.files, "file", "files")), \(Format.count(m.dirs, "dir", "dirs")), \(Format.bytes(m.bytes)) (\(m.bytes.formatted()) bytes)"
+            let files = Format.count(m.files, "file", "files"), dirs = Format.count(m.dirs, "dir", "dirs")
+            workspace.status = String(ro: "\(files), \(dirs), \(Format.bytes(m.bytes)) (\(m.bytes.formatted()) bytes)")
         }
     }
 
@@ -36,14 +38,15 @@ extension AppModel {
         let urls = workspace.active.selectedEntries.map(\.url)
         guard requireSelection(urls) else { return }
         guard let target = workspace.target.url, let volume = VolumeInfo.of(target) else {
-            workspace.status = "No target directory"; return
+            workspace.status = String(ro: "No target directory"); return
         }
-        workspace.status = "Counting…"
+        workspace.status = String(ro: "Counting…")
         Task {
             let bytes = await Task.detached { FileOperations.measure(urls).bytes }.value
             let fits = bytes <= volume.available
-            workspace.status = "\(Format.bytes(bytes)) \(fits ? "fits" : "does NOT fit") on \(volume.name) "
-                + "(\(Format.bytes(volume.available)) free)"
+            let size = Format.bytes(bytes), free = Format.bytes(volume.available)
+            workspace.status = fits ? String(ro: "\(size) fits on \(volume.name) (\(free) free)")
+                : String(ro: "\(size) does NOT fit on \(volume.name) (\(free) free)")
         }
     }
 
@@ -68,24 +71,33 @@ extension AppModel {
         let v = try? url.resourceValues(forKeys: keys)
         let attrs = try? FileManager.default.attributesOfItem(atPath: url.path)
         let m = FileOperations.measure([url])
-        var lines: [String] = []
-        lines.append("Where:     \(Format.path(url.deletingLastPathComponent()))")
-        lines.append("Kind:      \(v?.contentType?.localizedDescription ?? "?") (\(v?.contentType?.identifier ?? "?"))")
+        var rows: [(String, String)] = []
+        rows.append((String(ro: "Where:"), Format.path(url.deletingLastPathComponent())))
+        rows.append((String(ro: "Kind:"), "\(v?.contentType?.localizedDescription ?? "?") (\(v?.contentType?.identifier ?? "?"))"))
+        let size = Format.bytes(m.bytes)
         if v?.isDirectory == true {
-            lines.append("Size:      \(Format.bytes(m.bytes)) in \(Format.count(m.files, "file", "files")), \(Format.count(max(0, m.dirs - 1), "folder", "folders"))")
+            let files = Format.count(m.files, "file", "files"), folders = Format.count(max(0, m.dirs - 1), "folder", "folders")
+            rows.append((String(ro: "Size:"), String(ro: "\(size) in \(files), \(folders)")))
         } else {
-            lines.append("Size:      \(Format.bytes(m.bytes)) (\(m.bytes.formatted()) bytes)")
+            rows.append((String(ro: "Size:"), String(ro: "\(size) (\(m.bytes.formatted()) bytes)")))
         }
-        if let c = v?.creationDate { lines.append("Created:   \(c.formatted(date: .abbreviated, time: .standard))") }
-        if let d = v?.contentModificationDate { lines.append("Modified:  \(d.formatted(date: .abbreviated, time: .standard))") }
+        if let c = v?.creationDate { rows.append((String(ro: "Created:"), c.formatted(date: .abbreviated, time: .standard))) }
+        if let d = v?.contentModificationDate { rows.append((String(ro: "Modified:"), d.formatted(date: .abbreviated, time: .standard))) }
         let owner = attrs?[.ownerAccountName] as? String ?? "?"
         let group = attrs?[.groupOwnerAccountName] as? String ?? "?"
-        lines.append("Access:    \(Permissions.of(url)?.string ?? "?")  \(owner):\(group)\(v?.isUserImmutable == true ? "  locked" : "")")
-        if let tags = v?.tagNames, !tags.isEmpty { lines.append("Tags:      \(tags.joined(separator: ", "))") }
+        let locked = v?.isUserImmutable == true ? "  " + String(ro: "locked") : ""
+        rows.append((String(ro: "Access:"), "\(Permissions.of(url)?.string ?? "?")  \(owner):\(group)\(locked)"))
+        if let tags = v?.tagNames, !tags.isEmpty { rows.append((String(ro: "Tags:"), tags.joined(separator: ", "))) }
         if let dest = try? FileManager.default.destinationOfSymbolicLink(atPath: url.path) {
-            lines.append("Link to:   \(dest)")
+            rows.append((String(ro: "Link to:"), dest))
         }
-        return lines.joined(separator: "\n")
+        return table(rows)
+    }
+
+    /// Label/value lines with the values aligned (shown in a monospaced font).
+    nonisolated static func table(_ rows: [(String, String)]) -> String {
+        let width = (rows.map(\.0.count).max() ?? 0) + 2
+        return rows.map { $0.0.padding(toLength: width, withPad: " ", startingAt: 0) + $0.1 }.joined(separator: "\n")
     }
 
     /// DISK: information about the active pane's volume.
@@ -97,14 +109,18 @@ extension AppModel {
         let v = try? url.resourceValues(forKeys: keys)
         let total = Int64(v?.volumeTotalCapacity ?? 0)
         let free = v?.volumeAvailableCapacityForImportantUsage ?? 0
-        let text = """
-            Mounted at: \(v?.volume?.path ?? "?")
-            Format:     \(v?.volumeLocalizedFormatDescription ?? "?")
-            Capacity:   \(Format.bytes(total))
-            Free:       \(Format.bytes(free))
-            Used:       \(Format.bytes(max(0, total - free))) (\(total > 0 ? Int(Double(total - free) / Double(total) * 100) : 0)%)
-            Type:       \(v?.volumeIsInternal == true ? "internal" : "external")\(v?.volumeIsRemovable == true ? ", removable" : "")\(v?.volumeIsReadOnly == true ? ", read-only" : "")
-            """
+        let percent = total > 0 ? Int(Double(total - free) / Double(total) * 100) : 0
+        var type = v?.volumeIsInternal == true ? String(ro: "internal") : String(ro: "external")
+        if v?.volumeIsRemovable == true { type += ", " + String(ro: "removable") }
+        if v?.volumeIsReadOnly == true { type += ", " + String(ro: "read-only") }
+        let text = Self.table([
+            (String(ro: "Mounted at:"), v?.volume?.path ?? "?"),
+            (String(ro: "Format:"), v?.volumeLocalizedFormatDescription ?? "?"),
+            (String(ro: "Capacity:"), Format.bytes(total)),
+            (String(ro: "Free:"), Format.bytes(free)),
+            (String(ro: "Used:"), "\(Format.bytes(max(0, total - free))) (\(percent)%)"),
+            (String(ro: "Type:"), type),
+        ])
         Task { _ = await choose(v?.volumeName ?? "Volume", text, buttons: ["OK"]) }
     }
 
@@ -117,13 +133,13 @@ extension AppModel {
         guard requireSelection(selected) else { return }
         Task {
             for e in selected {
-                let prompt = Prompt(title: "Protect", message: "Permissions for \(e.name) (rwxr-xr-x or 755):",
+                let prompt = Prompt(title: "Protect", message: String(ro: "Permissions for \(e.name) (rwxr-xr-x or 755):"),
                                     kind: .text(placeholder: "rw-r--r--"), buttons: ["Set", "Cancel"], cancelIndex: 1,
                                     text: Permissions.of(e.url)?.string ?? "")
                 prompt.toggleLabel = "Locked"
                 prompt.toggle = FileOperations.isLocked(e.url)
                 guard case .text(let text) = await ask(prompt) else { break }
-                guard let p = Permissions(text) else { workspace.status = "Invalid permissions: \(text)"; continue }
+                guard let p = Permissions(text) else { workspace.status = String(ro: "Invalid permissions: \(text)"); continue }
                 do {
                     let wasLocked = FileOperations.isLocked(e.url)
                     if wasLocked { try FileOperations.setLocked(false, e.url) }
@@ -144,8 +160,8 @@ extension AppModel {
         guard requireSelection(selected) else { return }
         Task {
             let current = FileOperations.tags(of: selected[0].url).joined(separator: ", ")
-            let what = selected.count == 1 ? selected[0].name : "\(selected.count) items"
-            guard let text = await askText("Tags", "Finder tags for \(what), separated by commas:",
+            let what = selected.count == 1 ? selected[0].name : Format.count(selected.count, "item", "items")
+            guard let text = await askText("Tags", String(ro: "Finder tags for \(what), separated by commas:"),
                                            initial: current, ok: "Set") else { return }
             let tags = FileOperations.parseTags(text)
             for e in selected {
@@ -167,14 +183,14 @@ extension AppModel {
     }
 
     func current() {
-        guard let prev = workspace.active.previousDirectory else { workspace.status = "No previous directory"; return }
+        guard let prev = workspace.active.previousDirectory else { workspace.status = String(ro: "No previous directory"); return }
         go(workspace.activeSide, to: prev)
     }
 
     /// Hot dir n (0-based): ⌘1–⌘5 left and ⌘6–⌘0 right in normal mode, else the active pane.
     func hotDir(_ index: Int) {
         guard index < config.hotDirs.count, let url = PathResolver.resolve(config.hotDirs[index], relativeTo: nil) else {
-            workspace.status = "Hot dir \(index + 1) is not set"
+            workspace.status = String(ro: "Hot dir \(index + 1) is not set")
             return
         }
         let side: Side = config.general.hotDirs == .active ? workspace.activeSide : (index < 5 ? .left : .right)

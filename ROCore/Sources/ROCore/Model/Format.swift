@@ -38,13 +38,19 @@ public enum Format {
     }
 
     public static func volume(_ v: VolumeInfo?) -> String {
-        guard let v else { return "No Directory" }
-        return "\(v.name)  \(v.percentFull)% full, \(bytes(v.available)) free, \(bytes(v.used)) in use"
+        guard let v else { return L10n.text("No Directory") }
+        return L10n.text("%@  %lld%% full, %@ free, %@ in use", v.name, v.percentFull, bytes(v.available), bytes(v.used))
     }
 
-    /// "1 file", "3 files".
+    /// The Volumes page: "75%  250 GB free".
+    public static func volumeDetail(_ v: VolumeInfo) -> String {
+        L10n.text("%lld%%  %@ free", v.percentFull, bytes(v.available))
+    }
+
+    /// "1 file", "3 files" – in English; translated for the nouns that are in
+    /// Localizable.strings ("%lld file", "%lld files", …).
     public static func count(_ n: Int, _ singular: String, _ plural: String) -> String {
-        n == 1 ? "1 \(singular)" : "\(n) \(plural)"
+        L10n.count(n, one: "%lld \(singular)", other: "%lld \(plural)")
     }
 
     public static func selection(dirs: Int, files: Int, bytes n: Int64?) -> String {
@@ -52,7 +58,7 @@ public enum Format {
         if dirs > 0 { parts.append(count(dirs, "dir", "dirs")) }
         if files > 0 { parts.append(count(files, "file", "files")) }
         if let n { parts.append(bytes(n)) }
-        return parts.joined(separator: ", ") + " selected"
+        return L10n.text("%@ selected", parts.joined(separator: ", "))
     }
 
     /// Path for display: the home directory becomes `~`.

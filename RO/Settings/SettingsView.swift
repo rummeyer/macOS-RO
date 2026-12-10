@@ -115,7 +115,7 @@ struct ActionEditor: View {
 
     var body: some View {
         Picker("", selection: kind) {
-            ForEach(Kind.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+            ForEach(Kind.allCases, id: \.self) { Text(LocalizedStringKey($0.rawValue)).tag($0) }
         }
         .labelsHidden()
         .frame(width: 110)
@@ -243,7 +243,7 @@ struct PaneSettingsForm: View {
 
     var body: some View {
         Form {
-            Section(title) {
+            Section(LocalizedStringKey(title)) {
                 Picker("Page", selection: $settings.page) {
                     Text("Directory").tag(PanePage.directory)
                     Text("Buffers").tag(PanePage.buffers)

@@ -69,16 +69,16 @@ public struct FileOperations: Sendable {
         try validateName(newName)
         let dst = url.deletingLastPathComponent().appendingPathComponent(newName)
         let caseOnly = dst.path.lowercased() == url.path.lowercased()
-        if !caseOnly, exists(dst) { throw FileOpError("\(newName) already exists") }
+        if !caseOnly, exists(dst) { throw FileOpError(L10n.text("%@ already exists", newName)) }
         try FileManager.default.moveItem(at: url, to: dst)
         return dst
     }
 
     public static func makeDirectory(named name: String, in directory: URL) throws -> URL {
         let trimmed = name.trimmingCharacters(in: .whitespaces)
-        guard !trimmed.isEmpty, !trimmed.hasPrefix("/") else { throw FileOpError("Invalid name: \(name)") }
+        guard !trimmed.isEmpty, !trimmed.hasPrefix("/") else { throw FileOpError(L10n.text("Invalid name: %@", name)) }
         let dst = directory.appendingPathComponent(trimmed, isDirectory: true)
-        if exists(dst) { throw FileOpError("\(trimmed) already exists") }
+        if exists(dst) { throw FileOpError(L10n.text("%@ already exists", trimmed)) }
         try FileManager.default.createDirectory(at: dst, withIntermediateDirectories: trimmed.contains("/"))
         return dst
     }
@@ -89,7 +89,7 @@ public struct FileOperations: Sendable {
             try FileManager.default.setAttributes([.modificationDate: date], ofItemAtPath: url.path)
         } else {
             guard FileManager.default.createFile(atPath: url.path, contents: Data()) else {
-                throw FileOpError("Cannot create \(url.lastPathComponent)")
+                throw FileOpError(L10n.text("Cannot create %@", url.lastPathComponent))
             }
             try FileManager.default.setAttributes([.modificationDate: date], ofItemAtPath: url.path)
         }
@@ -124,7 +124,7 @@ public struct FileOperations: Sendable {
 
     static func validateName(_ name: String) throws {
         if name.isEmpty || name.contains("/") || name == "." || name == ".." {
-            throw FileOpError("Invalid name: \(name)")
+            throw FileOpError(L10n.text("Invalid name: %@", name))
         }
     }
 
@@ -149,12 +149,13 @@ public struct FileOperations: Sendable {
             let dst = directory.appendingPathComponent(name)
             let srcPath = item.standardizedFileURL.resolvingSymlinksInPath().path
             if srcPath == dst.standardizedFileURL.resolvingSymlinksInPath().path {
-                if await run.fail(item, "Source and destination are the same") { result.cancelled = true; break }
+                if await run.fail(item, L10n.text("Source and destination are the same")) { result.cancelled = true; break }
                 result.failed += 1
                 continue
             }
             if dirPath == srcPath || dirPath.hasPrefix(srcPath + "/") {
-                if await run.fail(item, "Cannot \(move ? "move" : "copy") a directory into itself") { result.cancelled = true; break }
+                if await run.fail(item, move ? L10n.text("Cannot move a directory into itself")
+                                             : L10n.text("Cannot copy a directory into itself")) { result.cancelled = true; break }
                 result.failed += 1
                 continue
             }
@@ -178,7 +179,7 @@ public struct FileOperations: Sendable {
         run.progress.current = src.lastPathComponent
         run.report()
         guard let s = Self.info(src) else {
-            _ = try await run.attempt(src) { throw FileOpError("Cannot read \(src.lastPathComponent)") }
+            _ = try await run.attempt(src) { throw FileOpError(L10n.text("Cannot read %@", src.lastPathComponent)) }
             return false
         }
         if let d = Self.info(dst) {
@@ -261,7 +262,7 @@ public struct FileOperations: Sendable {
             do {
                 try copyFile(src, to: dst, size: s.size, run: run)
                 if options.verify, !s.isLink, !Self.sameContents(src, dst) {
-                    throw FileOpError("Verify failed: \(dst.lastPathComponent) differs from the source")
+                    throw FileOpError(L10n.text("Verify failed: %@ differs from the source", dst.lastPathComponent))
                 }
                 run.addDone(files: 1, bytes: s.size)
                 return true

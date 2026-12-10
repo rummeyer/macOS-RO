@@ -76,7 +76,7 @@ final class Updater {
         }
         busy = true
         defer { busy = false }
-        model?.workspace.status = String(localized: "Downloading RO \(update.version.description)…")
+        model?.workspace.status = String(ro: "Downloading RO \(update.version.description)…")
         do {
             let running = Bundle.main.bundleURL
             let (app, folder) = try await Updates.download(update, like: running)

@@ -211,6 +211,7 @@ final class CaseSensitiveFileManager: FileManager, @unchecked Sendable {
         #expect(VolumeInfo(name: "X", url: url, total: 10, available: 20).used == 0)
         #expect(Format.volume(v) == "Disk  75% full, \(Format.bytes(250)) free, \(Format.bytes(750)) in use")
         #expect(Format.volume(nil) == "No Directory")
+        #expect(Format.volumeDetail(v) == "75%  \(Format.bytes(250)) free")
     }
 
     @Test func formatErrors() {

@@ -18,7 +18,7 @@ final class RunningOperation: Identifiable {
 extension AppModel {
     /// False, with "Nothing selected" in the status bar, if `entries` is empty.
     func requireSelection(_ entries: some Collection) -> Bool {
-        if entries.isEmpty { workspace.status = "Nothing selected" }
+        if entries.isEmpty { workspace.status = String(ro: "Nothing selected") }
         return !entries.isEmpty
     }
 }
@@ -84,13 +84,9 @@ extension AppModel {
         func describe(_ date: Date?, _ size: Int64) -> String {
             "\(Format.bytes(size)), \(date?.formatted(date: .abbreviated, time: .shortened) ?? "?")"
         }
-        let message = """
-            \(Format.path(c.destination)) already exists.
-
-            Existing: \(describe(c.destinationDate, c.destinationSize))
-            New:      \(describe(c.sourceDate, c.sourceSize))
-            """
-        let answer = await choose("Replace \(c.destination.lastPathComponent)?", message,
+        let existing = describe(c.destinationDate, c.destinationSize), new = describe(c.sourceDate, c.sourceSize)
+        let message = String(ro: "\(Format.path(c.destination)) already exists.\n\nExisting: \(existing)\nNew:      \(new)")
+        let answer = await choose(String(ro: "Replace \(c.destination.lastPathComponent)?"), message,
                                   buttons: ["Replace", "Skip", "Replace All", "Skip All", "Abort"], cancel: 4)
         switch answer {
         case 0: return .replace
@@ -130,7 +126,7 @@ extension AppModel {
         let bytes = await Task.detached { FileOperations.measure(urls).bytes }.value
         guard let volume = VolumeInfo.of(directory), bytes > volume.available else { return true }
         return await confirm("Not enough space",
-                             "\(Format.bytes(bytes)) to copy, \(Format.bytes(volume.available)) free on \(volume.name).",
+                             String(ro: "\(Format.bytes(bytes)) to copy, \(Format.bytes(volume.available)) free on \(volume.name)."),
                              ok: "Copy Anyway")
     }
 
@@ -138,13 +134,13 @@ extension AppModel {
         let source = workspace.active
         let selected = source.selectedEntries
         guard requireSelection(selected) else { return }
-        guard let target = workspace.target.url else { workspace.status = "No target directory"; return }
+        guard let target = workspace.target.url else { workspace.status = String(ro: "No target directory"); return }
         Task {
             var names: [URL: String] = [:]
             if askNames {
                 for e in selected {
                     guard let name = await askText(move ? "Move As" : "Copy As",
-                                                   "New name for \(e.name):", initial: e.name, ok: move ? "Move" : "Copy")
+                                                   String(ro: "New name for \(e.name):"), initial: e.name, ok: move ? "Move" : "Copy")
                     else { return }
                     names[e.url] = name
                 }
@@ -160,11 +156,12 @@ extension AppModel {
         // ⌥ deletes for real instead of moving to the Trash.
         let forReal = (permanently ?? NSEvent.modifierFlags.contains(.option)) || !config.delete.toTrash
         Task {
-            let what = selected.count == 1 ? "“\(selected[0].name)”" : "\(selected.count) items"
+            let what = selected.count == 1 ? String(ro: "“\(selected[0].name)”") : Format.count(selected.count, "item", "items")
             if forReal {
-                guard await confirm("Delete \(what) permanently?", "This cannot be undone.", ok: "Delete") else { return }
+                guard await confirm(String(ro: "Delete \(what) permanently?"), String(ro: "This cannot be undone."),
+                                    ok: "Delete") else { return }
             } else if config.delete.verify {
-                guard await confirm("Move \(what) to the Trash?", ok: "Move to Trash") else { return }
+                guard await confirm(String(ro: "Move \(what) to the Trash?"), ok: "Move to Trash") else { return }
             }
             let urls = selected.map(\.url)
             runOperation(forReal ? "DELETE" : "TRASH", toTrash: !forReal) { ops in await ops.delete(urls) }
@@ -180,7 +177,7 @@ extension AppModel {
         Task {
             var renamed: [String] = []
             for e in selected {
-                guard let name = await askText("Rename", "New name for \(e.name):", initial: e.name, ok: "Rename") else { break }
+                guard let name = await askText("Rename", String(ro: "New name for \(e.name):"), initial: e.name, ok: "Rename") else { break }
                 if name == e.name { continue }
                 do {
                     renamed.append(try FileOperations.rename(e.url, to: name).lastPathComponent)
@@ -198,8 +195,8 @@ extension AppModel {
         let pane = workspace.active
         guard let dir = pane.url else { return }
         Task {
-            guard let name = await askText("New Directory", "Name of the new directory in \(Format.path(dir)):",
-                                           initial: "New Folder", ok: "Create") else { return }
+            guard let name = await askText("New Directory", String(ro: "Name of the new directory in \(Format.path(dir)):"),
+                                           initial: String(ro: "New Folder"), ok: "Create") else { return }
             do {
                 let url = try FileOperations.makeDirectory(named: name, in: dir)
                 if load { await self.load(side, url) } else {
@@ -225,7 +222,8 @@ extension AppModel {
         let selected = pane.selectedEntries
         Task {
             if selected.isEmpty {
-                guard let name = await askText("Touch", "Name of the new file:", initial: "untitled.txt", ok: "Create") else { return }
+                guard let name = await askText("Touch", String(ro: "Name of the new file:"), initial: String(ro: "untitled.txt"),
+                                               ok: "Create") else { return }
                 do { try FileOperations.touch(dir.appendingPathComponent(name)) } catch { workspace.status = Format.error(error) }
                 await workspace.perform { try await pane.reload() }
                 pane.selection = [name]
@@ -250,7 +248,8 @@ extension AppModel {
         let selected = pane.selectedEntries
         guard requireSelection(selected) else { return }
         Task {
-            guard let date = await askDate("Set Date", "Modification date for \(selected.count == 1 ? selected[0].name : "\(selected.count) items"):",
+            let what = selected.count == 1 ? selected[0].name : Format.count(selected.count, "item", "items")
+            guard let date = await askDate("Set Date", String(ro: "Modification date for \(what):"),
                                            initial: currentDate(of: selected[0])) else { return }
             for e in selected {
                 do { try FileOperations.touch(e.url, date: date) } catch { workspace.status = Format.error(error) }
@@ -268,11 +267,11 @@ struct ProgressPanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(operation.title).font(.headline)
-            Text(operation.progress.current.isEmpty ? String(localized: "Preparing…") : operation.progress.current)
+            Text(operation.progress.current.isEmpty ? String(ro: "Preparing…") : operation.progress.current)
                 .lineLimit(1).truncationMode(.middle)
                 .font(.callout)
             ProgressView(value: operation.progress.fraction)
-            Text(detail).font(.caption).foregroundStyle(.secondary).monospacedDigit()
+            Text(Self.detail(operation.progress)).font(.caption).foregroundStyle(.secondary).monospacedDigit()
             HStack {
                 Button("Continue in Background") { operation.inBackground = true }
                 Spacer()
@@ -286,10 +285,10 @@ struct ProgressPanel: View {
         .shadow(radius: 20)
     }
 
-    private var detail: String {
-        let p = operation.progress
-        var s = "\(p.doneFiles) of \(p.totalFiles) items"
-        if p.totalBytes > 0 { s += " · \(Format.bytes(p.doneBytes)) of \(Format.bytes(p.totalBytes))" }
+    /// "3 of 10 items · 1 MB of 4 MB".
+    static func detail(_ p: FileOpProgress) -> String {
+        var s = String(ro: "\(p.doneFiles) of \(p.totalFiles) items")
+        if p.totalBytes > 0 { s += " · " + String(ro: "\(Format.bytes(p.doneBytes)) of \(Format.bytes(p.totalBytes))") }
         return s
     }
 }

@@ -42,6 +42,7 @@ final class AppModel {
             ?? ConfigStore.defaultURL
         self.system = system
         self.trash = trash
+        L10n.language = L10n.appLanguage
         updater.model = self
         loadConfig(initial: true)
         if loadStartDirectories { startup = Task { await self.loadStartDirectories() } }
@@ -82,10 +83,10 @@ final class AppModel {
             let new = try ConfigStore.loadOrCreate(at: configURL)
             apply(new)
             applyLanguage()
-            if !initial { workspace.status = "Config reloaded" }
+            if !initial { workspace.status = String(ro: "Config reloaded") }
         } catch {
             // Keep the last good config.
-            workspace.status = "Config error: \(error.message)"
+            workspace.status = String(ro: "Config error: \(error.message)")
             if initial { apply(.defaults) }
         }
     }
@@ -93,7 +94,7 @@ final class AppModel {
     /// Settings window "Use": apply without saving.
     func useConfig(_ new: ROConfig) {
         apply(new)
-        workspace.status = "Settings in use (not saved)"
+        workspace.status = String(ro: "Settings in use (not saved)")
         reloadBoth()
     }
 
@@ -106,11 +107,11 @@ final class AppModel {
             apply(new)
             applyLanguage()
             workspace.status = new.general.language == language
-                ? "Settings saved" : "Settings saved – the language changes when RO is restarted"
+                ? String(ro: "Settings saved") : String(ro: "Settings saved – the language changes when RO is restarted")
             reloadBoth()
             return true
         } catch {
-            workspace.status = "Cannot save settings: \(Format.error(error))"
+            workspace.status = String(ro: "Cannot save settings: \(Format.error(error))")
             return false
         }
     }
@@ -219,7 +220,7 @@ final class AppModel {
     func enterPath(_ side: Side, _ text: String) -> Bool {
         let pane = workspace.pane(side)
         guard let url = PathResolver.resolve(text, relativeTo: pane.url) else {
-            workspace.status = "Directory not found: \(text)"
+            workspace.status = String(ro: "Directory not found: \(text)")
             return false
         }
         go(side, to: url)
@@ -230,7 +231,7 @@ final class AppModel {
     func drive(_ drive: Drive, under side: Side) {
         let target = config.general.driveButtons == .active ? workspace.activeSide : side
         guard let url = PathResolver.resolve(drive.path, relativeTo: nil) else {
-            workspace.status = "Directory not found: \(drive.path)"
+            workspace.status = String(ro: "Directory not found: \(drive.path)")
             return
         }
         activate(target)

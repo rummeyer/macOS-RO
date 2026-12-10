@@ -80,10 +80,10 @@ public struct FileOpResult: Sendable, Equatable {
     public init() {}
 
     public var summary: String {
-        var parts = ["\(done) done"]
-        if skipped > 0 { parts.append("\(skipped) skipped") }
-        if failed > 0 { parts.append("\(failed) failed") }
-        if cancelled { parts.append("cancelled") }
+        var parts = [L10n.text("%lld done", done)]
+        if skipped > 0 { parts.append(L10n.text("%lld skipped", skipped)) }
+        if failed > 0 { parts.append(L10n.text("%lld failed", failed)) }
+        if cancelled { parts.append(L10n.text("cancelled")) }
         return parts.joined(separator: ", ")
     }
 }
