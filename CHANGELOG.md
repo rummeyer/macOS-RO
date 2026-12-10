@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- *Settings › Switches › Appearance* has three choices: *Mac look*,
+  *Classic Amiga* (the retro theme with the Topaz-style pixel font) and
+  the new *MagicWB Amiga* – the MagicWB palette with a readable
+  monospaced font. It replaces 1.2.0's pixel font switch; a config with
+  the pixel font off opens as MagicWB.
+- The quit question (and the update messages) appear centred on RO's
+  window instead of the middle of the screen.
+
 ## 1.2.0 – 2026-12-10
 
 - *Pixel font (retro theme)* in *Settings › General* (`general.pixelFont`)

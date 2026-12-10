@@ -1,4 +1,5 @@
 import AppKit
+import ROCore
 import SwiftUI
 
 /// All colours and fonts the views use. Views never hard-code them.
@@ -54,6 +55,16 @@ struct Theme: Sendable {
     /// Workbench fill (blue) and a light grey, for the retro images.
     var fillPen: NSColor
     var lightPen: NSColor
+    /// Text on the fill pen (title bar, selected rows); nil = the normal colours.
+    var fillTextPen: NSColor?
+
+    static func named(_ name: ThemeName) -> Theme {
+        switch name {
+        case .modern: modern
+        case .retro: retro
+        case .magicwb: magicWB
+        }
+    }
 
     static let modern = Theme(
         id: "modern",
@@ -98,26 +109,34 @@ struct Theme: Sendable {
         fillPen: .controlAccentColor,
         lightPen: .quaternaryLabelColor)
 
-    /// Amiga Workbench 2 look as in RO's own screenshots: grey, black, white and
-    /// blue pens, square buttons, colours measured from docs/amiga.png.
-    /// Text in the bundled Topaz-style pixel font (RetroFont), or the system
-    /// monospaced font if that cannot be loaded or `general.pixelFont` is off.
-    static let retro = makeRetro(pixelFont: true)
-    /// The retro theme with the system monospaced font instead of the pixel font.
-    static let retroSystemFont = makeRetro(pixelFont: false)
+    /// Classic Amiga: the Workbench 2 look as in RO's own screenshots – grey,
+    /// black, white and blue pens, square buttons, colours measured from
+    /// docs/amiga.png – with the bundled Topaz-style pixel font (RetroFont),
+    /// or the system monospaced font if that cannot be loaded.
+    static let retro = amiga(id: "retro", grey: 0xAAAAAA, blue: 0x8B8DBC, light: 0xC3C3C3,
+                             frame: 0xFFB9A6, fillText: nil, pixelFont: true)
 
-    static func retro(pixelFont: Bool) -> Theme { pixelFont ? retro : retroSystemFont }
+    /// MagicWB Amiga: the MagicWB palette (grey, dark blue, light grey, pink)
+    /// and the system monospaced font, easier to read than the pixel font.
+    static let magicWB = amiga(id: "magicwb", grey: 0x959595, blue: 0x3B67A2, light: 0xAFAFAF,
+                               frame: 0xFFA997, fillText: .white, pixelFont: false)
 
-    private static func makeRetro(pixelFont: Bool) -> Theme {
-        let greyPen = NSColor(srgbRed: 0xAA / 255, green: 0xAA / 255, blue: 0xAA / 255, alpha: 1)
+    private static func pen(_ rgb: Int) -> NSColor {
+        NSColor(srgbRed: CGFloat(rgb >> 16 & 0xFF) / 255, green: CGFloat(rgb >> 8 & 0xFF) / 255,
+                blue: CGFloat(rgb & 0xFF) / 255, alpha: 1)
+    }
+
+    private static func amiga(id: String, grey greyRGB: Int, blue blueRGB: Int, light lightRGB: Int,
+                              frame: Int, fillText: NSColor?, pixelFont: Bool) -> Theme {
+        let greyPen = pen(greyRGB)
         let grey = Color(nsColor: greyPen)
-        let bluePen = NSColor(srgbRed: 0x8B / 255, green: 0x8D / 255, blue: 0xBC / 255, alpha: 1)
+        let bluePen = pen(blueRGB)
         let blue = Color(nsColor: bluePen)
-        let lightPen = NSColor(srgbRed: 0xC3 / 255, green: 0xC3 / 255, blue: 0xC3 / 255, alpha: 1)
+        let lightPen = pen(lightRGB)
         let pixelNSFont = pixelFont ? RetroFont.font() : nil
         let pixel = pixelNSFont.map { Font($0 as CTFont) }
         return Theme(
-            id: pixelNSFont != nil ? "retro" : "retro-system",
+            id: id,
             listNSFont: pixelNSFont ?? .monospacedSystemFont(ofSize: 12, weight: .regular),
             secondaryForeground: .black,
             problemForeground: Color(red: 0.75, green: 0, blue: 0),
@@ -126,7 +145,7 @@ struct Theme: Sendable {
             buttonFont: pixel ?? .system(size: 11, weight: .medium, design: .monospaced),
             statusFont: pixel ?? .system(size: 11, design: .monospaced),
             activeInfoBackground: blue,
-            activeInfoForeground: .black,
+            activeInfoForeground: fillText.map { Color(nsColor: $0) } ?? .black,
             inactiveInfoBackground: grey,
             inactiveInfoForeground: .black,
             functionButtonForeground: .black,
@@ -137,7 +156,7 @@ struct Theme: Sendable {
             amigaDates: true,
             retroIcons: true,
             fillback: true,
-            activeListFrame: Color(red: 0xFF / 255, green: 0xB9 / 255, blue: 0xA6 / 255),
+            activeListFrame: Color(nsColor: pen(frame)),
             statusBackground: Color(nsColor: lightPen),
             windowBackground: grey,
             paneBackground: grey,
@@ -157,7 +176,8 @@ struct Theme: Sendable {
             shadowPen: .black,
             textPen: .black,
             fillPen: bluePen,
-            lightPen: lightPen)
+            lightPen: lightPen,
+            fillTextPen: fillText)
     }
 }
 

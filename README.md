@@ -69,13 +69,16 @@ SwiftUI with `NSTableView` lists. English and German.
   a relaunch.
 - The manual is below and in the app under *Help › RO Help*.
 
-## Retro theme
+## Amiga looks
+
+*Settings › Switches › Appearance*: *Mac look*, *Classic Amiga* or
+*MagicWB Amiga*.
 
 <p align="center">
-  <img src="docs/screenshot-retro.png" width="900" alt="RO on macOS – retro theme">
+  <img src="docs/screenshot-retro.png" width="900" alt="RO on macOS – Classic Amiga">
 </p>
 
-*Settings › Switches › Theme › Retro (Amiga)*: the MUI look of the
+**Classic Amiga**: the MUI look of the
 original – Workbench grey, blue, black and white pens with colours taken
 from the original, a Workbench title bar with close, zoom and depth
 gadgets, 3D buttons and fields, register tabs, the active information bar
@@ -83,12 +86,13 @@ in MUI's raster, scrollbars with arrow buttons, drawer and drive images,
 dates like `24.Nov 95 18:56:00`, listviews without column titles, and a
 Topaz-style pixel font (see [Credits](#credits)).
 
-Rather without the pixel font? *Settings › Switches › Pixel font (retro
-theme)* off keeps the Amiga look with the system's monospaced font:
-
 <p align="center">
-  <img src="docs/screenshot-retro-plain.png" width="900" alt="RO on macOS – retro theme without the pixel font">
+  <img src="docs/screenshot-magicwb.png" width="900" alt="RO on macOS – MagicWB Amiga">
 </p>
+
+**MagicWB Amiga**: the same MUI look in the MagicWB palette – a darker
+grey, dark blue with white text, pink for the active list – with an
+easy-to-read monospaced font instead of the pixel font.
 
 <!-- manual -->
 ## Manual
@@ -390,8 +394,7 @@ A small example:
 | Ask before quitting | `quitVerify` | `true` / `false` |
 | Show hidden files | `showHidden` | `true` / `false` |
 | Enter archives like folders | `enterArchives` | `true` (Return and double-click show an archive's contents, see *Archives as folders*) / `false` (they run its filetype command) |
-| Theme | `theme` | `modern`, `retro` (the MUI look: Workbench grey, blue, black and white, a Workbench title bar, 3D buttons, register tabs and scrollbars with arrow buttons, Amiga dates, and the Topaz-style pixel font Workbench by Jens Kutílek, SIL Open Font License 1.1) |
-| Pixel font (retro theme) | `pixelFont` | `true` (the Topaz-style pixel font) / `false` (the system monospaced font in the retro theme) |
+| Appearance | `theme` | `modern` (Mac look), `retro` (Classic Amiga: the MUI look – Workbench grey, blue, black and white, a Workbench title bar, 3D buttons, register tabs and scrollbars with arrow buttons, Amiga dates, and the Topaz-style pixel font Workbench by Jens Kutílek, SIL Open Font License 1.1), `magicwb` (MagicWB Amiga: the same MUI look in the MagicWB palette – grey, dark blue, pink – with a readable monospaced font) |
 | Drive buttons | `driveButtons` | `normal`, `active` (see *Drive buttons*) |
 | Hot dirs | `hotDirs` | `normal`, `active`: into which side a hot directory is loaded |
 | Terminal app | `terminal` | the app for TERMINAL, e.g. `Terminal`, `iTerm`, `Ghostty` |

@@ -128,6 +128,14 @@ final class ROScrollView: NSScrollView {
             installScroller()
         }
     }
+    /// The theme's background pen for the MUI scrollbar's slot.
+    var retroBackground: NSColor = Theme.retro.backgroundPen {
+        didSet {
+            guard let scroller = verticalScroller as? RetroScroller, scroller.background != retroBackground else { return }
+            scroller.background = retroBackground
+            scroller.needsDisplay = true
+        }
+    }
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -148,7 +156,9 @@ final class ROScrollView: NSScrollView {
 
     private func installScroller() {
         if retro {
-            verticalScroller = RetroScroller()
+            let scroller = RetroScroller()
+            scroller.background = retroBackground
+            verticalScroller = scroller
             autohidesScrollers = false
             scrollerStyle = .legacy
         } else {
@@ -166,8 +176,8 @@ final class RetroScroller: NSScroller {
     static let width: CGFloat = 16
     private static let arrowLength: CGFloat = 15
 
-    /// Theme pens; the retro theme's values.
-    private let background = Theme.retro.backgroundPen
+    /// Theme pens; the background follows the theme, the rest is black and white.
+    var background = Theme.retro.backgroundPen
     private let shinePen = Theme.retro.shinePen
     private let shadowPen = Theme.retro.shadowPen
     private let text = Theme.retro.textPen

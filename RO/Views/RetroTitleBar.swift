@@ -83,7 +83,7 @@ struct RetroTitleBar: View {
                 TitleDragArea()
                 Text(verbatim: title)
                     .font(theme.listFont)
-                    .foregroundStyle(Color(nsColor: theme.textPen))
+                    .foregroundStyle(Color(nsColor: appearsActive ? (theme.fillTextPen ?? theme.textPen) : theme.textPen))
                     .padding(.leading, 6)
                     .allowsHitTesting(false)
             }

@@ -282,6 +282,16 @@
         }
       }
     },
+    "Appearance": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erscheinungsbild"
+          }
+        }
+      }
+    },
     "Archive:": {
       "localizations": {
         "de": {
@@ -528,6 +538,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Prüfen, ob es auf das Ziel passt"
+          }
+        }
+      }
+    },
+    "Classic Amiga": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klassischer Amiga"
           }
         }
       }
@@ -1632,12 +1652,32 @@
         }
       }
     },
+    "Mac look": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac-Look"
+          }
+        }
+      }
+    },
     "Magic": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Magic"
+          }
+        }
+      }
+    },
+    "MagicWB Amiga": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MagicWB-Amiga"
           }
         }
       }
@@ -1678,16 +1718,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gemischt"
-          }
-        }
-      }
-    },
-    "Modern": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modern"
           }
         }
       }
@@ -2132,16 +2162,6 @@
         }
       }
     },
-    "Pixel font (retro theme)": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pixelschrift (Retro-Look)"
-          }
-        }
-      }
-    },
     "Preparing…": {
       "localizations": {
         "de": {
@@ -2368,16 +2388,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ältere ersetzen"
-          }
-        }
-      }
-    },
-    "Retro (Amiga)": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Retro (Amiga)"
           }
         }
       }
@@ -2948,16 +2958,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Das Update hat nicht geklappt."
-          }
-        }
-      }
-    },
-    "Theme": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aussehen"
           }
         }
       }
