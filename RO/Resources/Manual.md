@@ -590,6 +590,7 @@ the target up to date.
   get their filetype command, as files dropped on the AppIcon did;
   directories dropped on it, or opened with *Open With › RO*, are
   loaded.
-- RO was shareware; on the Mac it is free for private use, and a
-  business needs a commercial license (see `LICENSING.md`). There is no
-  unregistered version with reminders.
+- RO was shareware; on the Mac it is free for everyone, at work too
+  (see `LICENSING.md`). There is no unregistered version with reminders;
+  if you like it, you can buy me a coffee
+  (<https://buymeacoffee.com/rummeyer>).

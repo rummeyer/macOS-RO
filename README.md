@@ -3,7 +3,8 @@
 <p align="center">
   <a href="https://github.com/rummeyer/macOS-RO/releases"><img src="https://img.shields.io/github/v/release/rummeyer/macOS-RO?label=release" alt="Release"></a>
   <a href="https://github.com/rummeyer/macOS-RO/actions/workflows/ci.yml"><img src="https://github.com/rummeyer/macOS-RO/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-PolyForm%20Noncommercial-blue" alt="Licence: PolyForm Noncommercial"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-PolyForm%20Shield-blue" alt="Licence: PolyForm Shield"></a>
+  <a href="https://buymeacoffee.com/rummeyer"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?logo=buymeacoffee&logoColor=000" alt="Buy Me a Coffee"></a>
   <img src="https://img.shields.io/badge/macOS-26%2B-black" alt="macOS 26+">
   <img src="https://img.shields.io/badge/Swift-6-f05138" alt="Swift 6">
 </p>
@@ -74,6 +75,7 @@ RO is a two-pane file manager for macOS in the spirit of RO, the MUI file
 manager for AmigaOS (1994–1996). This manual follows the chapters of the
 original RO guide; where the Mac version differs, it says so.
 
+© 2026 Rummeyer Consulting GmbH. All rights reserved.
 
 ### Contents
 
@@ -659,9 +661,10 @@ the target up to date.
   get their filetype command, as files dropped on the AppIcon did;
   directories dropped on it, or opened with *Open With › RO*, are
   loaded.
-- RO was shareware; on the Mac it is free for private use, and a
-  business needs a commercial license (see `LICENSING.md`). There is no
-  unregistered version with reminders.
+- RO was shareware; on the Mac it is free for everyone, at work too
+  (see `LICENSING.md`). There is no unregistered version with reminders;
+  if you like it, you can buy me a coffee
+  (<https://buymeacoffee.com/rummeyer>).
 <!-- /manual -->
 
 ## Building
@@ -693,9 +696,10 @@ The planning mockups are in [`docs/`](docs/) (`mockup.html`).
 
 ## License
 
-Free for private, non-commercial use under the
-[PolyForm Noncommercial License 1.0.0](LICENSE). **For a business – a
-freelancer's work too – a commercial license is needed: 20 € per user,
-once, plus VAT**, see [LICENSING.md](LICENSING.md).
+Free for everyone, at home and at work, under the
+[PolyForm Shield License 1.0.0](LICENSE): use it, change it, pass it on –
+but don't sell it or offer it as a competing product. See
+[LICENSING.md](LICENSING.md). If RO is useful to you, you can
+[buy me a coffee](https://buymeacoffee.com/rummeyer).
 
 © 2026 Rummeyer Consulting GmbH.

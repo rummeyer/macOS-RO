@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Free for everyone, at work too: the licence is now PolyForm Shield 1.0.0
+  instead of PolyForm Noncommercial; no commercial license any more. Not to
+  be sold or offered as a competing product. A coffee is welcome:
+  <https://buymeacoffee.com/rummeyer>.
 - Copying a folder whose contents cannot be read now reports an error
   instead of silently creating an empty copy.
 - Error messages from file operations (e.g. "… already exists") are shown

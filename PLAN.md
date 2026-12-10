@@ -352,7 +352,7 @@ tabs per pane, FTP/SFTP via `rclone`?, archive browsing as folders.
 | Look | **Modern macOS look**, **retro Amiga theme** as an option in the settings (M6) |
 | Filenotes (NOTE) | **Finder tags**, function `TAGS` (alias `NOTE`), "Tags" column |
 | Minimum macOS | **macOS 26 Tahoe**, Xcode 26 |
-| Rights and licence | **All rights reserved by Rummeyer Consulting GmbH** (`LICENSE`); no public licence for now, decide when publishing or selling. `reference/` stays MIT (from amiga-RO) |
+| Rights and licence | Rummeyer Consulting GmbH; **PolyForm Shield 1.0.0** (`LICENSE`): free for everyone, also at work, not to be sold or offered as a competing product; donations via Buy Me a Coffee. `reference/` stays MIT (from amiga-RO) |
 
 ---
 

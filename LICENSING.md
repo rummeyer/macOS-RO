@@ -1,20 +1,17 @@
 # Licensing
 
-RO for macOS is **source-available**: its code is public, its use is licensed.
-The licensor is **Rummeyer Consulting GmbH**, which holds the rights to it.
+RO for macOS is **source-available** and **free for everyone**: at home and at work, for
+companies and freelancers alike. The licensor is **Rummeyer Consulting GmbH**, which holds the
+rights to it.
 
-| Use | License | Cost |
-|---|---|---|
-| Private, non-commercial — at home, a hobby, a charity, a school, research | [PolyForm Noncommercial 1.0.0](LICENSE) | free |
-| For a business — a freelancer's, a company's, an agency's work | Commercial license | 20 € per user, once, plus VAT |
+The license is the [PolyForm Shield License 1.0.0](LICENSE). In short:
 
-A commercial license is for one user: one person, on all of their Macs. It covers every
-version up to 1.x; version 2.0 and later need a new one.
+- You may use RO for any purpose, private or commercial, on as many Macs as you like.
+- You may change it and pass it on, with the license and the Required Notice.
+- You may not offer RO, a changed version of it or a product built on it as a competitor to
+  RO, sold or free. That rules out selling it.
 
-Using RO for work is commercial use, also for a freelancer's own business. For a commercial
-license, or an offer for several users, open a
-[license request](https://github.com/rummeyer/macOS-RO/issues/new?title=Commercial%20license)
-or contact Rummeyer Consulting GmbH.
+If RO is useful to you, you can [buy me a coffee](https://buymeacoffee.com/rummeyer).
 
 ## Third-party parts
 
