@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.1 – 2026-12-10
 
 - Status messages, the information bar and the progress window in German
   when RO runs in German (system language, or *Language* in the settings),
