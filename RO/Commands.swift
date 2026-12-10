@@ -28,10 +28,7 @@ extension AppModel {
         let source = workspace.active
         let ctx = commandContext
         let selected = explicit ?? source.selectedEntries.map(\.url)
-        if template.isPerFile && selected.isEmpty {
-            workspace.status = "Nothing selected"
-            return
-        }
+        if template.isPerFile && !requireSelection(selected) { return }
         Task {
             var once: String?
             if template.asksOnce {
@@ -121,7 +118,7 @@ extension AppModel {
     func archive(extract: Bool) {
         let matcher = FileTypeMatcher(config)
         let selected = workspace.active.selectedEntries.filter { !$0.isFolder }
-        guard !selected.isEmpty else { workspace.status = "Nothing selected"; return }
+        guard requireSelection(selected) else { return }
         var unknown: [String] = []
         for e in selected {
             guard let type = matcher.archive(e.url) else { unknown.append(e.name); continue }

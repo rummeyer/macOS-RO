@@ -23,7 +23,7 @@ extension AppModel {
     /// BYTES: counts the selection recursively.
     func bytes() {
         let urls = workspace.active.selectedEntries.map(\.url)
-        guard !urls.isEmpty else { workspace.status = "Nothing selected"; return }
+        guard requireSelection(urls) else { return }
         workspace.status = "Counting…"
         Task {
             let m = await Task.detached { FileOperations.measure(urls) }.value
@@ -34,7 +34,7 @@ extension AppModel {
     /// FIT: does the selection fit into the target volume?
     func fit() {
         let urls = workspace.active.selectedEntries.map(\.url)
-        guard !urls.isEmpty else { workspace.status = "Nothing selected"; return }
+        guard requireSelection(urls) else { return }
         guard let target = workspace.target.url, let volume = VolumeInfo.of(target) else {
             workspace.status = "No target directory"; return
         }
@@ -51,7 +51,7 @@ extension AppModel {
 
     func info() {
         let selected = workspace.active.selectedEntries
-        guard !selected.isEmpty else { workspace.status = "Nothing selected"; return }
+        guard requireSelection(selected) else { return }
         Task {
             for e in selected {
                 let text = await Task.detached { Self.infoText(e.url) }.value
@@ -114,7 +114,7 @@ extension AppModel {
     func protect() {
         let pane = workspace.active
         let selected = pane.selectedEntries
-        guard !selected.isEmpty else { workspace.status = "Nothing selected"; return }
+        guard requireSelection(selected) else { return }
         Task {
             for e in selected {
                 let prompt = Prompt(title: "Protect", message: "Permissions for \(e.name) (rwxr-xr-x or 755):",
@@ -141,7 +141,7 @@ extension AppModel {
     func editTags() {
         let pane = workspace.active
         let selected = pane.selectedEntries
-        guard !selected.isEmpty else { workspace.status = "Nothing selected"; return }
+        guard requireSelection(selected) else { return }
         Task {
             let current = FileOperations.tags(of: selected[0].url).joined(separator: ", ")
             let what = selected.count == 1 ? selected[0].name : "\(selected.count) items"

@@ -16,6 +16,14 @@ final class RunningOperation: Identifiable {
 }
 
 extension AppModel {
+    /// False, with "Nothing selected" in the status bar, if `entries` is empty.
+    func requireSelection(_ entries: some Collection) -> Bool {
+        if entries.isEmpty { workspace.status = "Nothing selected" }
+        return !entries.isEmpty
+    }
+}
+
+extension AppModel {
     // MARK: Running
 
     /// Runs one file operation at a time; later ones wait for earlier ones.
@@ -129,7 +137,7 @@ extension AppModel {
     func copySelection(move: Bool, askNames: Bool) {
         let source = workspace.active
         let selected = source.selectedEntries
-        guard !selected.isEmpty else { workspace.status = "Nothing selected"; return }
+        guard requireSelection(selected) else { return }
         guard let target = workspace.target.url else { workspace.status = "No target directory"; return }
         Task {
             var names: [URL: String] = [:]
@@ -148,7 +156,7 @@ extension AppModel {
     /// - Parameter permanently: ⌥ was held (from the key event); nil = ask the keyboard now.
     func deleteSelection(permanently: Bool? = nil) {
         let selected = workspace.active.selectedEntries
-        guard !selected.isEmpty else { workspace.status = "Nothing selected"; return }
+        guard requireSelection(selected) else { return }
         // ⌥ deletes for real instead of moving to the Trash.
         let forReal = (permanently ?? NSEvent.modifierFlags.contains(.option)) || !config.delete.toTrash
         Task {
@@ -168,7 +176,7 @@ extension AppModel {
     func renameSelection() {
         let pane = workspace.active
         let selected = pane.selectedEntries
-        guard !selected.isEmpty else { workspace.status = "Nothing selected"; return }
+        guard requireSelection(selected) else { return }
         Task {
             var renamed: [String] = []
             for e in selected {
@@ -206,7 +214,7 @@ extension AppModel {
 
     func duplicateSelection() {
         let urls = workspace.active.selectedEntries.map(\.url)
-        guard !urls.isEmpty else { workspace.status = "Nothing selected"; return }
+        guard requireSelection(urls) else { return }
         runOperation("DUP", reload: [workspace.activeSide]) { ops in await ops.duplicate(urls) }
     }
 
@@ -240,7 +248,7 @@ extension AppModel {
     func setDate() {
         let pane = workspace.active
         let selected = pane.selectedEntries
-        guard !selected.isEmpty else { workspace.status = "Nothing selected"; return }
+        guard requireSelection(selected) else { return }
         Task {
             guard let date = await askDate("Set Date", "Modification date for \(selected.count == 1 ? selected[0].name : "\(selected.count) items"):",
                                            initial: currentDate(of: selected[0])) else { return }
