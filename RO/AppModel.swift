@@ -57,7 +57,7 @@ final class AppModel {
     }
 
     var active: Pane { workspace.active }
-    var theme: Theme { config.general.theme == .retro ? .retro(pixelFont: config.general.pixelFont) : .modern }
+    var theme: Theme { Theme.named(config.general.theme) }
 
     func register(_ table: ROTableView, for side: Side) { tables[side] = WeakTable(table: table) }
 

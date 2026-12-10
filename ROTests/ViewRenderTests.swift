@@ -42,10 +42,10 @@ struct ViewRenderTests {
         return h
     }
 
-    @Test(arguments: ["modern", "retro"])
-    func mainWindow(themeID: String) async {
+    @Test(arguments: ThemeName.allCases)
+    func mainWindow(themeName: ThemeName) async {
         let h = await filled()
-        let theme = themeID == "retro" ? Theme.retro : Theme.modern
+        let theme = Theme.named(themeName)
         #expect(render(MainView(), model: h.model, theme: theme) != nil)
         h.leftPane.page = .buffers
         h.rightPane.page = .volumes
@@ -59,10 +59,10 @@ struct ViewRenderTests {
         render(MainView(), model: h.model, theme: theme)
     }
 
-    @Test(arguments: ["modern", "retro"])
-    func panesAndBars(themeID: String) async {
+    @Test(arguments: ThemeName.allCases)
+    func panesAndBars(themeName: ThemeName) async {
         let h = await filled()
-        let theme = themeID == "retro" ? Theme.retro : Theme.modern
+        let theme = Theme.named(themeName)
         render(PaneView(pane: h.leftPane), model: h.model, theme: theme, size: CGSize(width: 450, height: 500))
         render(DriveBar(side: .left), model: h.model, theme: theme)
         render(DriveBar(side: nil), model: h.model, theme: theme)

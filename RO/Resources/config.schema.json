@@ -59,12 +59,10 @@
         "theme": {
           "enum": [
             "modern",
-            "retro"
-          ]
-        },
-        "pixelFont": {
-          "type": "boolean",
-          "description": "The retro theme uses the bundled Topaz-style pixel font (Workbench, SIL OFL 1.1). false = the system monospaced font."
+            "retro",
+            "magicwb"
+          ],
+          "description": "Appearance: modern = the Mac look, retro = classic Amiga (Workbench 2 pens, Topaz-style pixel font), magicwb = MagicWB Amiga (MagicWB palette, a readable monospaced font)."
         },
         "language": {
           "enum": [

@@ -21,13 +21,50 @@ struct RetroFontTests {
         #expect(font.ascender - font.descender + font.leading <= 20)
     }
 
-    @Test func pixelFontCanBeTurnedOff() {
-        let plain = Theme.retro(pixelFont: false)
-        #expect(plain.listNSFont.fontName != RetroFont.postScriptName)
-        #expect(plain.listNSFont.isFixedPitch)
-        #expect(plain.id != Theme.retro.id)  // lists refit their columns on the switch
-        #expect(plain.bevels && plain.amigaDates)
-        #expect(Theme.retro(pixelFont: true).id == Theme.retro.id)
+    @Test func magicWBHasItsPaletteAndAReadableFont() {
+        let mwb = Theme.named(.magicwb)
+        #expect(mwb.listNSFont.fontName != RetroFont.postScriptName)
+        #expect(mwb.listNSFont.isFixedPitch)
+        #expect(mwb.id != Theme.retro.id)  // lists refit their columns on the switch
+        #expect(mwb.bevels && mwb.amigaDates && mwb.retroIcons)
+        let rgb = { (c: NSColor) in c.usingColorSpace(.sRGB).map { [Int(round($0.redComponent * 255)), Int(round($0.greenComponent * 255)), Int(round($0.blueComponent * 255))] } }
+        #expect(rgb(mwb.backgroundPen) == [0x95, 0x95, 0x95])
+        #expect(rgb(mwb.fillPen) == [0x3B, 0x67, 0xA2])
+        #expect(mwb.fillTextPen == .white)  // white on the dark blue
+        #expect(Theme.retro.fillTextPen == nil)
+        #expect(Theme.named(.retro).id == Theme.retro.id && Theme.named(.modern).id == Theme.modern.id)
+    }
+
+    @Test func alertCentresOnTheWindowInsideTheScreen() {
+        let size = NSSize(width: 260, height: 120)
+        let o = NSAlert.origin(for: size, centeredOn: NSRect(x: 100, y: 100, width: 800, height: 600), within: nil)
+        #expect(o == NSPoint(x: 370, y: 340))
+        // A window half off the screen: the alert stays on it.
+        let kept = NSAlert.origin(for: size, centeredOn: NSRect(x: -700, y: 0, width: 800, height: 600),
+                                  within: NSRect(x: 0, y: 0, width: 1440, height: 900))
+        #expect(kept.x == 0)
+    }
+
+    @Test func alertAppearsCentredOnAVisibleWindow() {
+        let window = NSWindow(contentRect: NSRect(x: 200, y: 150, width: 700, height: 500),
+                              styleMask: [.titled], backing: .buffered, defer: false)
+        window.orderFront(nil)
+        defer { window.orderOut(nil) }
+        let alert = NSAlert()
+        alert.messageText = "Quit RO?"
+        alert.addButton(withTitle: "OK")
+        var shown: NSRect?
+        let timer = Timer(timeInterval: 0.05, repeats: false) { _ in
+            MainActor.assumeIsolated {
+                shown = alert.window.isVisible ? alert.window.frame : nil
+                NSApp.stopModal(withCode: .alertFirstButtonReturn)
+            }
+        }
+        RunLoop.main.add(timer, forMode: .modalPanel)
+        alert.runModal(centeredOn: window)
+        let frame = try? #require(shown)
+        #expect(frame.map { abs($0.midX - window.frame.midX) <= 1 } == true)
+        #expect(frame.map { abs($0.midY - window.frame.midY) <= 1 } == true)
     }
 
     @Test func pixelFontCoversLatin1() throws {

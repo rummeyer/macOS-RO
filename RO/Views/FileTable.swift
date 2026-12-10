@@ -52,6 +52,7 @@ struct FileTable: NSViewRepresentable {
         let c = context.coordinator
         c.parent = self
         scroll.retro = theme.bevels
+        scroll.retroBackground = theme.backgroundPen
         // MUI listviews have no column titles; sort with CHANGE.
         if let table = c.table, (table.headerView == nil) != theme.bevels {
             table.headerView = theme.bevels ? nil : c.headerView
@@ -183,9 +184,9 @@ struct FileTable: NSViewRepresentable {
                 cell.textField?.attributedStringValue = drawer
             }
             cell.textField?.font = NSFont(theme.listNSFont, bold: column == .name && e.isFolder && theme.boldDirectories)
-            cell.textField?.textColor = column == .name
+            cell.setTextColor(column == .name
                 ? NSColor(e.isFolder ? theme.directoryForeground : theme.fileForeground)
-                : NSColor(theme.secondaryForeground)
+                : NSColor(theme.secondaryForeground), selected: theme.fillTextPen)
             cell.textField?.alignment = column == .size ? .right : .left
             if column == .name {
                 cell.imageView?.image = theme.showsIcons ? Icons.icon(for: e) : nil
@@ -325,6 +326,24 @@ final class ThemedRowView: NSTableRowView {
 final class FileCell: NSTableCellView {
     private var iconWidth: NSLayoutConstraint?
     private var iconGap: NSLayoutConstraint?
+    private var normalColor: NSColor?
+    private var selectedColor: NSColor?
+
+    /// The text colour, and the one on a selected row (nil = the same).
+    func setTextColor(_ color: NSColor, selected: NSColor?) {
+        normalColor = color
+        selectedColor = selected
+        updateTextColor()
+    }
+
+    override var backgroundStyle: NSView.BackgroundStyle {
+        didSet { updateTextColor() }
+    }
+
+    private func updateTextColor() {
+        guard let normalColor else { return }
+        textField?.textColor = backgroundStyle == .emphasized ? (selectedColor ?? normalColor) : normalColor
+    }
 
     /// Without an icon the name starts at the left edge.
     func showIcon(_ show: Bool) {

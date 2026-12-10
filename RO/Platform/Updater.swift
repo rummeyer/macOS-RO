@@ -48,7 +48,7 @@ final class Updater {
                 let alert = NSAlert()
                 alert.messageText = String(localized: "RO is up to date.")
                 alert.informativeText = String(localized: "Version \(Self.current.description) is the newest.")
-                alert.runModal()
+                alert.runModal(centeredOn: model?.mainWindow)
             }
         } catch {
             if !quietly { fail(error) }
@@ -62,7 +62,7 @@ final class Updater {
         alert.addButton(withTitle: String(localized: "Install and Relaunch"))
         alert.addButton(withTitle: String(localized: "Release Notes"))
         alert.addButton(withTitle: String(localized: "Later"))
-        switch alert.runModal() {
+        switch alert.runModal(centeredOn: model?.mainWindow) {
         case .alertFirstButtonReturn: Task { await install(update) }
         case .alertSecondButtonReturn: NSWorkspace.shared.open(update.page)
         default: break
@@ -108,6 +108,6 @@ final class Updater {
         alert.informativeText = message
         alert.addButton(withTitle: String(localized: "OK"))
         alert.addButton(withTitle: String(localized: "Open Releases Page"))
-        if alert.runModal() == .alertSecondButtonReturn { NSWorkspace.shared.open(Updates.releasesPage) }
+        if alert.runModal(centeredOn: model?.mainWindow) == .alertSecondButtonReturn { NSWorkspace.shared.open(Updates.releasesPage) }
     }
 }

@@ -260,13 +260,19 @@ final class ArchiveFixture {
         #expect(!back.general.enterArchives)
     }
 
-    @Test func pixelFontDefaultsToTrueAndRoundTrips() throws {
-        let old = try JSONDecoder().decode(ROConfig.self, from: Data(#"{"general": {"theme": "retro"}}"#.utf8))
-        #expect(old.general.pixelFont)
+    @Test func appearancesDecodeAndTheOldPixelFontSwitchMapsToMagicWB() throws {
+        func theme(_ json: String) throws -> ThemeName {
+            try JSONDecoder().decode(ROConfig.self, from: Data(json.utf8)).general.theme
+        }
+        #expect(try theme(#"{"general": {"theme": "retro"}}"#) == .retro)
+        #expect(try theme(#"{"general": {"theme": "retro", "pixelFont": true}}"#) == .retro)
+        #expect(try theme(#"{"general": {"theme": "retro", "pixelFont": false}}"#) == .magicwb)
+        #expect(try theme(#"{"general": {"theme": "modern", "pixelFont": false}}"#) == .modern)
         var c = ROConfig.defaults
-        c.general.pixelFont = false
-        let back = try JSONDecoder().decode(ROConfig.self, from: JSONEncoder().encode(c))
-        #expect(!back.general.pixelFont)
+        c.general.theme = .magicwb
+        let data = try JSONEncoder().encode(c)
+        #expect(try JSONDecoder().decode(ROConfig.self, from: data).general.theme == .magicwb)
+        #expect(!String(decoding: data, as: UTF8.self).contains("pixelFont"))
     }
 
     @Test func functionsThatChangeTheSource() {

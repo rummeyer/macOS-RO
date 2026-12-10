@@ -6,8 +6,8 @@
 #   scripts/screenshots.sh            builds the Debug app first
 #
 # Writes docs/screenshot-<variant>.png (README, English, 2x) and
-# docs/site-<variant>-<lang>.png (website, 1200 px wide). Variants: modern,
-# retro (with the pixel font) and retro-plain (retro, pixel font off).
+# docs/site-<variant>-<lang>.png (website, 1200 px wide). Variants are the
+# appearances: modern (Mac look), retro (Classic Amiga), magicwb (MagicWB).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT=$PWD
@@ -35,11 +35,10 @@ TAG=$(python3 -c 'import plistlib,sys; sys.stdout.write(plistlib.dumps(["Red\n6"
 xattr -wx com.apple.metadata:_kMDItemUserTags "$TAG" "$HOME_DIR/Work/README.md"
 
 shot() { # shot <variant> <lang> <locale> <out>
-  local config=$DEMO/config-$1.json theme=${1%-plain} pixel=true
-  [[ $1 == *-plain ]] && pixel=false
+  local config=$DEMO/config-$1.json
   cat > "$config" <<EOF
 { "version": 1,
-  "general": { "theme": "$theme", "pixelFont": $pixel },
+  "general": { "theme": "$1" },
   "panes": { "left": { "load": "~/Work" }, "right": { "load": "~/Downloads" } } }
 EOF
   CFFIXED_USER_HOME=$HOME_DIR HOME=$HOME_DIR RO_CONFIG=$config \
@@ -54,7 +53,7 @@ EOF
   [[ -s $4 ]] || { echo "no snapshot: $4" >&2; exit 1; }
 }
 
-for theme in modern retro retro-plain; do
+for theme in modern retro magicwb; do
   for lang in en de; do
     locale=$([[ $lang == de ]] && echo de_DE || echo en_US)
     out=$DEMO/$theme-$lang.png

@@ -230,7 +230,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if running { alert.informativeText = "A file operation is still running and will be cancelled." }
         alert.addButton(withTitle: String(localized: "Quit"))
         alert.addButton(withTitle: String(localized: "Cancel"))
-        guard alert.runModal() == .alertFirstButtonReturn else { return .terminateCancel }
+        guard alert.runModal(centeredOn: model.mainWindow) == .alertFirstButtonReturn else { return .terminateCancel }
         model.operations.forEach { $0.cancel() }
         return .terminateNow
     }

@@ -63,7 +63,9 @@ public struct ROConfig: Codable, Hashable, Sendable {
 public enum OutputMode: String, Codable, CaseIterable, Sendable { case off, on, auto }
 public enum CompletedMode: String, Codable, CaseIterable, Sendable { case quiet, flash, popup }
 public enum DriveButtonMode: String, Codable, CaseIterable, Sendable { case normal, active }
-public enum ThemeName: String, Codable, CaseIterable, Sendable { case modern, retro }
+/// The appearance: the Mac look, the classic Amiga look (Workbench 2 pens and
+/// the Topaz-style pixel font) or MagicWB (its palette, a readable font).
+public enum ThemeName: String, Codable, CaseIterable, Sendable { case modern, retro, magicwb }
 
 /// The app's language: the system's, or English or German whatever the system says.
 public enum LanguageName: String, Codable, CaseIterable, Sendable {
@@ -104,9 +106,6 @@ public struct General: Codable, Hashable, Sendable {
     public var driveButtons: DriveButtonMode = .normal
     public var hotDirs: DriveButtonMode = .active
     public var theme: ThemeName = .modern
-    /// The retro theme uses the bundled Topaz-style pixel font; false = the
-    /// system monospaced font.
-    public var pixelFont = true
     public var language: LanguageName = .system
     public var terminal = "Terminal"
     public var clock = ClockSettings()
@@ -125,12 +124,16 @@ public struct General: Codable, Hashable, Sendable {
         driveButtons = try c.decodeIfPresent(DriveButtonMode.self, forKey: .driveButtons) ?? d.driveButtons
         hotDirs = try c.decodeIfPresent(DriveButtonMode.self, forKey: .hotDirs) ?? d.hotDirs
         theme = try c.decodeIfPresent(ThemeName.self, forKey: .theme) ?? d.theme
-        pixelFont = try c.decodeIfPresent(Bool.self, forKey: .pixelFont) ?? d.pixelFont
+        // 1.2.0 had a pixel font switch; retro without it is now MagicWB.
+        let legacy = try decoder.container(keyedBy: LegacyKeys.self)
+        if theme == .retro, try legacy.decodeIfPresent(Bool.self, forKey: .pixelFont) == false { theme = .magicwb }
         language = try c.decodeIfPresent(LanguageName.self, forKey: .language) ?? d.language
         terminal = try c.decodeIfPresent(String.self, forKey: .terminal) ?? d.terminal
         clock = try c.decodeIfPresent(ClockSettings.self, forKey: .clock) ?? d.clock
     }
 }
+
+private enum LegacyKeys: String, CodingKey { case pixelFont }
 
 public struct CopySettings: Codable, Hashable, Sendable {
     public var keepDates = true

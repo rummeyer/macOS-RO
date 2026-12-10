@@ -78,6 +78,7 @@ struct PageTable: NSViewRepresentable {
         let c = context.coordinator
         c.parent = self
         scroll.retro = theme.bevels
+        scroll.retroBackground = theme.backgroundPen
         guard let table = c.table else { return }
         let themeChanged = c.themeID != theme.id
         if rows.map({ [$0.url.path, $0.title, $0.detail] }) != c.rows.map({ [$0.url.path, $0.title, $0.detail] }) || themeChanged {
@@ -111,7 +112,7 @@ struct PageTable: NSViewRepresentable {
             cell.textField?.stringValue = isTitle ? r.title : r.detail
             cell.textField?.font = theme.listNSFont
             cell.textField?.alignment = isTitle ? .left : .right
-            cell.textField?.textColor = NSColor(isTitle ? theme.fileForeground : theme.secondaryForeground)
+            cell.setTextColor(NSColor(isTitle ? theme.fileForeground : theme.secondaryForeground), selected: theme.fillTextPen)
             if isTitle {
                 if theme.retroIcons {
                     // Volumes get RO's drive image, directories (Buffers) its drawer.

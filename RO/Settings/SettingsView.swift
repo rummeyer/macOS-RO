@@ -158,12 +158,11 @@ struct GeneralSettings: View {
                 Toggle("Show hidden files", isOn: $config.general.showHidden)
                 Toggle("Enter archives like folders", isOn: $config.general.enterArchives)
                 Stepper("Buffers (history): \(config.general.history)", value: $config.general.history, in: 1...500)
-                Picker("Theme", selection: $config.general.theme) {
-                    Text("Modern").tag(ThemeName.modern)
-                    Text("Retro (Amiga)").tag(ThemeName.retro)
+                Picker("Appearance", selection: $config.general.theme) {
+                    Text("Mac look").tag(ThemeName.modern)
+                    Text("Classic Amiga").tag(ThemeName.retro)
+                    Text("MagicWB Amiga").tag(ThemeName.magicwb)
                 }
-                Toggle("Pixel font (retro theme)", isOn: $config.general.pixelFont)
-                    .disabled(config.general.theme != .retro)
                 Picker("Language", selection: $config.general.language) {
                     Text("System").tag(LanguageName.system)
                     Text(verbatim: "English").tag(LanguageName.en)
