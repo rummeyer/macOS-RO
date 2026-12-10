@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Settings: Save, Use and Cancel close the window, as in RO-Prefs; Esc is
+  Cancel.
+- Settings › Switches › Language: English or German whatever the system's
+  language is, or the system's; it changes when RO is restarted.
 - Free for everyone, at work too: the licence is now PolyForm Shield 1.0.0
   instead of PolyForm Noncommercial; no commercial license any more. Not to
   be sold or offered as a competing product. A coffee is welcome:

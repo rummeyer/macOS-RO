@@ -58,6 +58,13 @@
             "retro"
           ]
         },
+        "language": {
+          "enum": [
+            "system",
+            "en",
+            "de"
+          ]
+        },
         "terminal": {
           "type": "string",
           "description": "App for TERMINAL, e.g. Terminal or iTerm"

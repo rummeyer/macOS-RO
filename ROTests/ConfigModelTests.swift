@@ -63,12 +63,23 @@ struct ConfigModelTests {
         #expect(h.leftPane.historyLimit == 7)
     }
 
+    @Test func saveSaysWhenTheLanguageChanges() async throws {
+        let h = await Harness()
+        var c = h.model.config
+        c.general.language = .de
+        #expect(h.model.saveConfig(c))
+        #expect(h.model.workspace.status == "Settings saved – the language changes when RO is restarted")
+        #expect(try ConfigStore.load(from: h.model.configURL).general.language == .de)
+        #expect(h.model.saveConfig(c))
+        #expect(h.model.workspace.status == "Settings saved")
+    }
+
     @Test func saveReportsWriteErrors() async throws {
         let s = Scratch()
         let blocker = s.file("blocker")   // a file where the config's folder should be
         let m = AppModel(configURL: blocker.appendingPathComponent("config.json"), loadStartDirectories: false,
                          system: SystemSpy().actions)
-        m.saveConfig(ROConfig.defaults)
+        #expect(!m.saveConfig(ROConfig.defaults))
         #expect(m.workspace.status.hasPrefix("Cannot save settings"))
     }
 

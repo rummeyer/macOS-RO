@@ -1,9 +1,10 @@
+import AppKit
 import SwiftUI
 import ROCore
 
 /// RO Prefs inside the app: edits a draft of the config.
 /// Save writes config.json and applies it, Use applies it for this session,
-/// Cancel throws the changes away (as in the original RO Prefs).
+/// Cancel throws the changes away; each closes the window (as in the original RO Prefs).
 struct SettingsView: View {
     @Environment(AppModel.self) private var model
     @State private var draft = ROConfig.defaults
@@ -25,16 +26,16 @@ struct SettingsView: View {
             .padding(.top, 8)
             Divider()
             HStack {
-                Button("Save") { model.saveConfig(draft) }
+                Button("Save") { if model.saveConfig(draft) { close() } }
                     .keyboardShortcut("s", modifiers: .command)
                     .help("Write config.json and use it")
                 Spacer()
-                Button("Use") { model.useConfig(draft) }
+                Button("Use") { model.useConfig(draft); close() }
                     .help("Use these settings until RO quits, without saving")
                 Spacer()
-                Button("Cancel") { draft = model.config }
+                Button("Cancel") { draft = model.config; close() }
+                    .keyboardShortcut(.cancelAction)
                     .help("Discard the changes")
-                    .disabled(draft == model.config)
             }
             .padding(12)
         }
@@ -46,6 +47,11 @@ struct SettingsView: View {
             // Reload Config from the file replaces the draft if it was not edited.
             if loaded { draft = new }
         }
+    }
+
+    /// Closes the Settings window: the one the button was clicked in, key at that moment.
+    private func close() {
+        NSApp.keyWindow?.close()
     }
 }
 
@@ -155,6 +161,12 @@ struct GeneralSettings: View {
                     Text("Modern").tag(ThemeName.modern)
                     Text("Retro (Amiga)").tag(ThemeName.retro)
                 }
+                Picker("Language", selection: $config.general.language) {
+                    Text("System").tag(LanguageName.system)
+                    Text(verbatim: "English").tag(LanguageName.en)
+                    Text(verbatim: "Deutsch").tag(LanguageName.de)
+                }
+                .help("Takes effect when RO is restarted")
                 Picker("Drive buttons", selection: $config.general.driveButtons) {
                     Text("Normal – load into the pane above").tag(DriveButtonMode.normal)
                     Text("Active – load into the active pane").tag(DriveButtonMode.active)

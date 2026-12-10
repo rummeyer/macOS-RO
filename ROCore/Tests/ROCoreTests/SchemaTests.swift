@@ -34,6 +34,7 @@ import Testing
         var config = ROConfig.defaults
         // Exercise optional and rarely set fields too.
         config.general.theme = .retro
+        config.general.language = .de
         config.banks[0][0] = nil
         let json = try JSONSerialization.jsonObject(with: ConfigStore.encode(config))
         #expect(check(json, schema, "config") == [])

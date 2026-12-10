@@ -64,6 +64,14 @@ public enum OutputMode: String, Codable, CaseIterable, Sendable { case off, on, 
 public enum CompletedMode: String, Codable, CaseIterable, Sendable { case quiet, flash, popup }
 public enum DriveButtonMode: String, Codable, CaseIterable, Sendable { case normal, active }
 public enum ThemeName: String, Codable, CaseIterable, Sendable { case modern, retro }
+
+/// The app's language: the system's, or English or German whatever the system says.
+public enum LanguageName: String, Codable, CaseIterable, Sendable {
+    case system, en, de
+
+    /// The value for the `AppleLanguages` default; nil = remove it and follow the system.
+    public var appleLanguages: [String]? { self == .system ? nil : [rawValue] }
+}
 public enum OverwritePolicy: String, Codable, CaseIterable, Sendable { case always, never, older, verify }
 
 public struct ClockSettings: Codable, Hashable, Sendable {
@@ -93,6 +101,7 @@ public struct General: Codable, Hashable, Sendable {
     public var driveButtons: DriveButtonMode = .normal
     public var hotDirs: DriveButtonMode = .active
     public var theme: ThemeName = .modern
+    public var language: LanguageName = .system
     public var terminal = "Terminal"
     public var clock = ClockSettings()
 
@@ -109,6 +118,7 @@ public struct General: Codable, Hashable, Sendable {
         driveButtons = try c.decodeIfPresent(DriveButtonMode.self, forKey: .driveButtons) ?? d.driveButtons
         hotDirs = try c.decodeIfPresent(DriveButtonMode.self, forKey: .hotDirs) ?? d.hotDirs
         theme = try c.decodeIfPresent(ThemeName.self, forKey: .theme) ?? d.theme
+        language = try c.decodeIfPresent(LanguageName.self, forKey: .language) ?? d.language
         terminal = try c.decodeIfPresent(String.self, forKey: .terminal) ?? d.terminal
         clock = try c.decodeIfPresent(ClockSettings.self, forKey: .clock) ?? d.clock
     }

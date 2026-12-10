@@ -76,6 +76,7 @@ final class AppModel {
         do {
             let new = try ConfigStore.loadOrCreate(at: configURL)
             apply(new)
+            applyLanguage()
             if !initial { workspace.status = "Config reloaded" }
         } catch {
             // Keep the last good config.
@@ -91,15 +92,33 @@ final class AppModel {
         reloadBoth()
     }
 
-    /// Settings window "Save": write config.json and apply.
-    func saveConfig(_ new: ROConfig) {
+    /// Settings window "Save": write config.json and apply. False if it could not be written.
+    @discardableResult
+    func saveConfig(_ new: ROConfig) -> Bool {
         do {
+            let language = config.general.language
             try ConfigStore.save(new, to: configURL)
             apply(new)
-            workspace.status = "Settings saved"
+            applyLanguage()
+            workspace.status = new.general.language == language
+                ? "Settings saved" : "Settings saved – the language changes when RO is restarted"
             reloadBoth()
+            return true
         } catch {
             workspace.status = "Cannot save settings: \(Format.error(error))"
+            return false
+        }
+    }
+
+    /// The saved language for the next start: macOS picks the app's language once, as it
+    /// launches, by the `AppleLanguages` default. Not while hosting tests: that is the real
+    /// app's defaults.
+    private func applyLanguage() {
+        guard !Self.isRunningTests else { return }
+        if let languages = config.general.language.appleLanguages {
+            UserDefaults.standard.set(languages, forKey: "AppleLanguages")
+        } else {
+            UserDefaults.standard.removeObject(forKey: "AppleLanguages")
         }
     }
 

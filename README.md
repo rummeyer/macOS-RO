@@ -275,6 +275,10 @@ every part of the configuration. At the bottom, as in RO-Prefs:
 - **Use** uses the settings until RO quits, without writing the file.
 - **Cancel** throws the changes away.
 
+Each of them closes the window. *Switches › Language* sets RO to English
+or German whatever the system's language is; it changes when RO is
+restarted.
+
 #### The config file
 
 All settings are in one JSON file:
