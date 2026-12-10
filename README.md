@@ -46,6 +46,16 @@ SwiftUI with `NSTableView` lists. English and German.
   info, disk, permissions and locked flag, Finder tags (RO's filenotes),
   swap / copy / fold panes, buffers (history) and live volumes page, user
   menu and hot keys.
+- Archives as folders: Return enters a zip, tar(.gz/.bz2/.xz) or 7z
+  archive read-only; COPY takes files and folders out.
+- COMPARE selects in both panes what differs; RENAME with several entries
+  selected takes a pattern pair like `IMG_#?.jpg` → `Holiday_#?.jpg`, with
+  a live preview.
+- Global hot keys, like RO's commodity hotkeys: ⌃⌥R brings RO to the front
+  from any app.
+- Scripting instead of ARexx: Shortcuts actions (load a directory, get
+  paths and selection, select by pattern, run a function or command) and
+  `ro://` links.
 - **Settings…** (⌘,) is RO Prefs: switches, copy & delete, listviews,
   drives, hot dirs, buttons, filetypes, archives, menu & keys – with
   Save / Use / Cancel like the original.
@@ -72,6 +82,13 @@ gadgets, 3D buttons and fields, register tabs, the active information bar
 in MUI's raster, scrollbars with arrow buttons, drawer and drive images,
 dates like `24.Nov 95 18:56:00`, listviews without column titles, and a
 Topaz-style pixel font (see [Credits](#credits)).
+
+Rather without the pixel font? *Settings › Switches › Pixel font (retro
+theme)* off keeps the Amiga look with the system's monospaced font:
+
+<p align="center">
+  <img src="docs/screenshot-retro-plain.png" width="900" alt="RO on macOS – retro theme without the pixel font">
+</p>
 
 <!-- manual -->
 ## Manual
