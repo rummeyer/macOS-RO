@@ -56,6 +56,9 @@ final class AppModel {
 
     func register(_ table: ROTableView, for side: Side) { tables[side] = WeakTable(table: table) }
 
+    /// The window with the listviews.
+    var mainWindow: NSWindow? { Side.allCases.lazy.compactMap { self.tables[$0]?.table?.window }.first }
+
     /// Moves keyboard focus to the active pane's list.
     func focusActivePane() {
         let side = workspace.activeSide

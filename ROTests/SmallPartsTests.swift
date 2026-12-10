@@ -35,6 +35,19 @@ struct SmallPartsTests {
         #expect(await choice == nil)
     }
 
+    /// Closing the main window asks to quit once; Cancel brings the window back
+    /// (it used to ask again and again, because the requester was the last window).
+    @Test func closingTheMainWindowQuitsOrComesBack() async {
+        let delegate = AppDelegate()
+        var quits = 0, reopened = 0
+        delegate.terminate = { quits += 1 }
+        delegate.reopenMain = { reopened += 1 }
+        #expect(!delegate.applicationShouldTerminateAfterLastWindowClosed(NSApp))
+        delegate.mainWindowClosed()
+        for _ in 0..<50 where quits == 0 { await Task.yield(); try? await Task.sleep(for: .milliseconds(10)) }
+        #expect(quits == 1 && reopened == 1)
+    }
+
     @Test func keyComboShortcuts() {
         func sc(_ s: String) -> KeyboardShortcut? { KeyCombo(s)?.shortcut }
         #expect(sc("cmd+shift+t") == KeyboardShortcut("t", modifiers: [.command, .shift]))

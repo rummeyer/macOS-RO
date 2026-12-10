@@ -164,7 +164,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let model { model.openExternal(urls) } else { pending += urls }
     }
 
-    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { !AppModel.isRunningTests }
+    /// Asks the app to quit; returns only if the quit was cancelled. Replaced in tests.
+    var terminate: @MainActor () -> Void = { NSApp.terminate(nil) }
+    /// Brings the main window back. Replaced in tests.
+    lazy var reopenMain: @MainActor () -> Void = { [weak self] in self?.model?.openWindowAction?(id: "main") }
+    /// The quit requester is up.
+    private var asking = false
+    private var closeObserver: NSObjectProtocol?
+
+    /// Not "quit after the last window closed": the requester's own window is the last
+    /// one to close after *Cancel*, and that asked again, endlessly. The main window
+    /// quits RO instead (`mainWindowClosed`).
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
+
+    /// Closing the main window quits RO, as on the Amiga – asking first with QUITVERIFY.
+    /// If the quit is cancelled, the window comes back.
+    func mainWindowClosed() {
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            terminate()
+            reopenMain()
+        }
+    }
 
     /// While hosting unit tests: no Dock icon, no windows, no stolen focus.
     func applicationWillFinishLaunching(_ notification: Notification) {
@@ -172,7 +193,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        guard AppModel.isRunningTests else { return }
+        guard AppModel.isRunningTests else {
+            closeObserver = NotificationCenter.default.addObserver(
+                forName: NSWindow.willCloseNotification, object: nil, queue: .main) { [weak self] note in
+                let window = note.object as? NSWindow
+                MainActor.assumeIsolated {
+                    guard let self, let window, window === self.model?.mainWindow else { return }
+                    self.mainWindowClosed()
+                }
+            }
+            return
+        }
         DispatchQueue.main.async { NSApp.windows.forEach { $0.orderOut(nil) } }
     }
 
@@ -180,6 +211,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         guard let model else { return .terminateNow }
         let running = !model.operations.isEmpty
         guard model.config.general.quitVerify || running else { return .terminateNow }
+        guard !asking else { return .terminateCancel }
+        asking = true
+        defer { asking = false }
         let alert = NSAlert()
         alert.messageText = String(localized: "Quit RO?")
         if running { alert.informativeText = "A file operation is still running and will be cancelled." }

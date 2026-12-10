@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Closing the main window with *Ask before quitting* on: *Cancel* no
+  longer brings the question back again and again; the window stays.
 - Settings: Save, Use and Cancel close the window, as in RO-Prefs; Esc is
   Cancel.
 - Settings › Switches › Language: English or German whatever the system's
