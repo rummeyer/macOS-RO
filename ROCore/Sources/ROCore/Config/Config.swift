@@ -96,6 +96,9 @@ public struct General: Codable, Hashable, Sendable {
     public var quitVerify = true
     public var history = 50
     public var showHidden = false
+    /// Return and double-click on an archive (zip, tar, 7z, …) show its contents
+    /// like a directory; false = they run its filetype action (⌥ still enters).
+    public var enterArchives = true
     public var output: OutputMode = .auto
     public var completed: CompletedMode = .flash
     public var driveButtons: DriveButtonMode = .normal
@@ -113,6 +116,7 @@ public struct General: Codable, Hashable, Sendable {
         quitVerify = try c.decodeIfPresent(Bool.self, forKey: .quitVerify) ?? d.quitVerify
         history = try c.decodeIfPresent(Int.self, forKey: .history) ?? d.history
         showHidden = try c.decodeIfPresent(Bool.self, forKey: .showHidden) ?? d.showHidden
+        enterArchives = try c.decodeIfPresent(Bool.self, forKey: .enterArchives) ?? d.enterArchives
         output = try c.decodeIfPresent(OutputMode.self, forKey: .output) ?? d.output
         completed = try c.decodeIfPresent(CompletedMode.self, forKey: .completed) ?? d.completed
         driveButtons = try c.decodeIfPresent(DriveButtonMode.self, forKey: .driveButtons) ?? d.driveButtons

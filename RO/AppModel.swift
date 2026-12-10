@@ -266,9 +266,13 @@ final class AppModel {
         go(target, to: url)
     }
 
-    /// Double-click / Return on an entry: enter folders, run the filetype action on files.
+    /// Double-click / Return on an entry: enter folders and archives (general.enterArchives;
+    /// with ⌥ always), run the filetype action on files.
     func open(_ side: Side, _ entry: Entry, enterPackages: Bool = false) {
+        let pane = workspace.pane(side)
         if entry.isFolder || (enterPackages && entry.isDirectory) {
+            go(side, to: entry.url)
+        } else if !pane.isInArchive, config.general.enterArchives || enterPackages, ArchiveReader.isBrowsable(entry.url) {
             go(side, to: entry.url)
         } else {
             activate(side)

@@ -40,10 +40,15 @@ public enum PathResolver {
     }
 
     /// Expand and complete; returns the directory to load, or `nil` if there is none.
+    /// An archive RO can browse, or a path inside one (`~/x.zip/docs`), counts as a
+    /// directory; whether the path exists in the archive is checked when it is loaded.
     public static func resolve(_ input: String, relativeTo base: URL?,
                                home: URL = FileManager.default.homeDirectoryForCurrentUser,
                                fileManager: FileManager = .default) -> URL? {
-        let url = complete(expand(input, relativeTo: base, home: home), fileManager: fileManager)
+        let expanded = expand(input, relativeTo: base, home: home)
+        if ArchiveReader.isInsideArchive(expanded) { return expanded.standardizedFileURL }
+        let url = complete(expanded, fileManager: fileManager)
+        if ArchiveReader.isInsideArchive(url) { return url.standardizedFileURL }
         var isDir: ObjCBool = false
         guard fileManager.fileExists(atPath: url.path, isDirectory: &isDir), isDir.boolValue else { return nil }
         return url.standardizedFileURL

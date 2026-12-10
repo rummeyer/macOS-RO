@@ -25,10 +25,12 @@ public final class Pane {
     public private(set) var history: [URL] = []
     public var historyLimit: Int
     public private(set) var volume: VolumeInfo?
+    /// Set while the pane shows the inside of an archive (read-only).
+    public private(set) var archive: ArchiveLocation?
     public private(set) var isLoading = false
     /// Reload automatically when the directory changes on disk.
     public var autoRefresh = false {
-        didSet { if autoRefresh != oldValue { watch(autoRefresh ? url : nil) } }
+        didSet { if autoRefresh != oldValue { watch(autoRefresh ? watchedDirectory : nil) } }
     }
     private var generation = 0
     /// Target of the load in progress, if any.
@@ -51,6 +53,7 @@ public final class Pane {
     public func load(_ newURL: URL) async throws {
         let target = newURL.standardizedFileURL
         let showHidden = self.showHidden
+        let cached = archive
         generation += 1
         let myGeneration = generation
         isLoading = true
@@ -64,8 +67,12 @@ public final class Pane {
                 waiters.forEach { $0.resume() }
             }
         }
-        let loaded = try await Task.detached(priority: .userInitiated) {
-            (try DirectoryLoader.load(target, showHidden: showHidden), VolumeInfo.of(target))
+        let loaded = try await Task.detached(priority: .userInitiated) { () throws -> ([Entry], VolumeInfo?, ArchiveLocation?) in
+            // A real directory, or a path inside an archive.
+            if let location = try ArchiveReader.locate(target, cached: cached) {
+                return (ArchiveReader.entries(location, showHidden: showHidden), VolumeInfo.of(location.file), location)
+            }
+            return (try DirectoryLoader.load(target, showHidden: showHidden), VolumeInfo.of(target), nil)
         }.value
         guard myGeneration == generation else {
             // A newer load won: return once it is done, so callers see the final state.
@@ -76,16 +83,20 @@ public final class Pane {
         url = target
         entries = sort.sorted(loaded.0)
         volume = loaded.1
+        archive = loaded.2
         if same {
             let names = Set(entries.map(\.id))
             selection = selection.intersection(names)
         } else {
             selection = []
             remember(target)
-            if autoRefresh { watch(target) }
+            if autoRefresh { watch(watchedDirectory) }
         }
         page = .directory
     }
+
+    /// The directory to watch: none inside an archive (it is read-only).
+    private var watchedDirectory: URL? { archive == nil ? url : nil }
 
     private func watch(_ dir: URL?) {
         watcher = dir.map { url in
@@ -123,14 +134,18 @@ public final class Pane {
         if up != url, entries.contains(where: { $0.name == previous }) { selection = [previous] }
     }
 
+    /// ROOT: the volume's root; inside an archive first the archive's root.
     public func root() async throws {
         guard let url else { return }
-        try await load(VolumeInfo.of(url)?.url ?? URL(fileURLWithPath: "/"))
+        if let archive, !archive.inner.isEmpty { return try await load(archive.file) }
+        let real = archive?.file ?? url
+        try await load(VolumeInfo.of(real)?.url ?? URL(fileURLWithPath: "/"))
     }
 
     /// Sets the listing directly (used by tests and by fast in-memory updates).
     public func setListing(_ url: URL, entries: [Entry]) {
         self.url = url.standardizedFileURL
+        archive = nil
         self.entries = sort.sorted(entries)
         selection = selection.intersection(Set(self.entries.map(\.id)))
     }
@@ -190,10 +205,31 @@ public final class Pane {
 
     public func entry(named name: String) -> Entry? { entries.first { $0.name == name } }
 
+    // MARK: Archives
+
+    /// True while the pane shows the inside of an archive.
+    public var isInArchive: Bool { archive != nil }
+
+    /// A real directory for things that need one (Terminal, commands, DISK):
+    /// inside an archive the directory that holds the archive.
+    public var realDirectory: URL? { archive?.file.deletingLastPathComponent() ?? url }
+
+    /// The path field: inside an archive with a trailing slash (`~/x.zip/docs/`).
+    public var displayPath: String {
+        guard let url else { return "" }
+        return Format.path(url) + (archive != nil ? "/" : "")
+    }
+
     /// Info text: the selection summary, or the volume when nothing is selected.
     public var infoText: String {
         let sel = selectedEntries
-        guard !sel.isEmpty else { return url == nil ? L10n.text("No Directory") : Format.volume(volume) }
+        guard !sel.isEmpty else {
+            if let archive {
+                return L10n.text("%@  %@, read-only", archive.file.lastPathComponent,
+                                 Format.count(archive.tree.count, "item", "items"))
+            }
+            return url == nil ? L10n.text("No Directory") : Format.volume(volume)
+        }
         let dirs = sel.filter(\.isFolder).count
         let files = sel.count - dirs
         let bytes = sel.compactMap { $0.isFolder ? nil : $0.size }.reduce(0, +)

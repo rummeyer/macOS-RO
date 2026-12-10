@@ -156,6 +156,7 @@ struct GeneralSettings: View {
             Section("General") {
                 Toggle("Ask before quitting", isOn: $config.general.quitVerify)
                 Toggle("Show hidden files", isOn: $config.general.showHidden)
+                Toggle("Enter archives like folders", isOn: $config.general.enterArchives)
                 Stepper("Buffers (history): \(config.general.history)", value: $config.general.history, in: 1...500)
                 Picker("Theme", selection: $config.general.theme) {
                     Text("Modern").tag(ThemeName.modern)

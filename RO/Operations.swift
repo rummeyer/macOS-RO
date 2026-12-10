@@ -111,7 +111,7 @@ extension AppModel {
 
     /// Copies or moves URLs into a directory (COPY, MOVE, drag & drop).
     func transfer(_ urls: [URL], to directory: URL, move: Bool, names: [URL: String] = [:]) {
-        guard !urls.isEmpty else { return }
+        guard !urls.isEmpty, !refuseReadOnly(directory: directory) else { return }
         let title = move ? "MOVE" : "COPY"
         let checkFit = config.copy.checkFit && !move
         runOperation(title) { [weak self] ops in
@@ -124,6 +124,10 @@ extension AppModel {
     /// CHECKFIT: asks before copying more than fits on the target volume.
     func fits(_ urls: [URL], in directory: URL) async -> Bool {
         let bytes = await Task.detached { FileOperations.measure(urls).bytes }.value
+        return await fits(bytes: bytes, in: directory)
+    }
+
+    func fits(bytes: Int64, in directory: URL) async -> Bool {
         guard let volume = VolumeInfo.of(directory), bytes > volume.available else { return true }
         return await confirm("Not enough space",
                              String(ro: "\(Format.bytes(bytes)) to copy, \(Format.bytes(volume.available)) free on \(volume.name)."),
@@ -134,7 +138,11 @@ extension AppModel {
         let source = workspace.active
         let selected = source.selectedEntries
         guard requireSelection(selected) else { return }
+        // Out of an archive copies (extracts); nothing goes into one.
+        if move && refuseReadOnly(source) { return }
         guard let target = workspace.target.url else { workspace.status = String(ro: "No target directory"); return }
+        if refuseReadOnly(workspace.target) { return }
+        let archive = source.archive
         Task {
             var names: [URL: String] = [:]
             if askNames {
@@ -145,14 +153,18 @@ extension AppModel {
                     names[e.url] = name
                 }
             }
-            transfer(selected.map(\.url), to: target, move: move, names: names)
+            if let archive {
+                copyOutOfArchive(archive, selected, to: target, names: names)
+            } else {
+                transfer(selected.map(\.url), to: target, move: move, names: names)
+            }
         }
     }
 
     /// - Parameter permanently: ⌥ was held (from the key event); nil = ask the keyboard now.
     func deleteSelection(permanently: Bool? = nil) {
         let selected = workspace.active.selectedEntries
-        guard requireSelection(selected) else { return }
+        guard requireSelection(selected), !refuseReadOnly(workspace.active) else { return }
         // ⌥ deletes for real instead of moving to the Trash.
         let forReal = (permanently ?? NSEvent.modifierFlags.contains(.option)) || !config.delete.toTrash
         Task {
