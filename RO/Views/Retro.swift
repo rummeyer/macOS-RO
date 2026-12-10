@@ -303,3 +303,25 @@ final class RetroScroller: NSScroller {
         }
     }
 }
+
+// MARK: - Fillback
+
+/// MUI's "Fillback" raster: fill and background pen in a checkerboard, one
+/// Amiga pixel (one point) each – the active listview's information bar.
+struct FillbackRaster: View {
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        Canvas { ctx, size in
+            ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Color(nsColor: theme.backgroundPen)))
+            var dots = Path()
+            for y in 0..<Int(size.height.rounded(.up)) {
+                for x in stride(from: y % 2, to: Int(size.width.rounded(.up)), by: 2) {
+                    dots.addRect(CGRect(x: x, y: y, width: 1, height: 1))
+                }
+            }
+            ctx.fill(dots, with: .color(Color(nsColor: theme.fillPen)))
+        }
+        .allowsHitTesting(false)
+    }
+}

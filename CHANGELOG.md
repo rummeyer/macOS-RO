@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Retro theme closer to RO on the Amiga, with colours measured from an
+  original screenshot: the active information bar in MUI's "Fillback"
+  raster with black text, a frame around the active listview, black
+  directory names with RO's drawer image in the size column, a drive image
+  on the Volumes page, black button labels and a light grey status bar.
+- Listviews without icons start names at the left edge; the size column
+  fits "999 bytes".
 - Extracting archives (UNARC): the default commands put the target
   directory in quotes – a target with a space in its name extracted into
   the wrong directory – and keep files that are already there instead of

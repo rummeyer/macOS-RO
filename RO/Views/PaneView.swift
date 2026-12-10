@@ -50,6 +50,12 @@ struct PaneView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .padding(theme.bevels ? 1 : 0)
+            .overlay {
+                // MUI marks the active listview with a frame inside its bevel.
+                if isActive, let frame = theme.activeListFrame {
+                    Rectangle().strokeBorder(frame, lineWidth: 1).padding(1).allowsHitTesting(false)
+                }
+            }
             .bevel(.recessed, theme: theme)
 
             PathField(pane: pane)
@@ -76,8 +82,14 @@ struct InfoBar: View {
             .padding(.horizontal, 8)
             .padding(.vertical, 3)
             .frame(maxWidth: .infinity)
-            .background(isActive ? theme.activeInfoBackground : theme.inactiveInfoBackground,
-                        in: .rect(cornerRadius: theme.bevels ? 0 : 5))
+            .background {
+                if isActive && theme.fillback {
+                    FillbackRaster()
+                } else {
+                    (isActive ? theme.activeInfoBackground : theme.inactiveInfoBackground)
+                        .clipShape(.rect(cornerRadius: theme.bevels ? 0 : 5))
+                }
+            }
             .bevel(.recessed, theme: theme)
             .contentShape(.rect)
         }
