@@ -14,6 +14,7 @@ struct ROApp: App {
                 .preferredColorScheme(model.theme.colorScheme)
                 .onAppear {
                     appDelegate.model = model
+                    if !AppModel.isRunningTests { model.updater.launchCheck() }
                     #if DEBUG
                     DebugSnapshot.scheduleIfRequested()
                     #endif
@@ -45,6 +46,11 @@ struct ROCommands: Commands {
     let model: AppModel
 
     var body: some Commands {
+        CommandGroup(after: .appInfo) {
+            Button("Check for Updates…") { Task { await model.updater.check() } }
+                .disabled(model.updater.busy)
+            Toggle("Check for Updates Automatically", isOn: Bindable(model.updater).automatic)
+        }
         CommandGroup(after: .appSettings) {
             Button("Open Config File") { model.openConfigFile() }
                 .keyboardShortcut(",", modifiers: [.command, .option])
@@ -211,7 +217,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        guard let model else { return .terminateNow }
+        guard let model, !model.updater.installing else { return .terminateNow }
         let running = !model.operations.isEmpty
         guard model.config.general.quitVerify || running else { return .terminateNow }
         guard !asking else { return .terminateCancel }

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Updates: *RO › Check for Updates…* finds a newer release on GitHub and
+  installs it with *Install and Relaunch* – downloaded, checked (RO, the
+  announced version, a valid signature of the same team), swapped in for
+  the running copy once RO has quit, and started again. RO also looks once
+  a day at start (*Check for Updates Automatically*, on by default).
 - Retro theme: a Workbench title bar of its own – blue while the window is
   active, grey otherwise, with the close gadget on the left and the zoom and
   depth gadgets on the right (depth sends the window to the Dock). Drag the
