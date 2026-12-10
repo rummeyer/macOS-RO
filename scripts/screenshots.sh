@@ -27,13 +27,18 @@ file Work/Demo.lha 4;   file Work/Intro.mod 37;  file Work/notes.txt 16
 file Work/README.md 21; file Work/Workbench.adf 94
 file Downloads/Archive.zip 143; file Downloads/Manual.pdf 98; file Downloads/Photo.jpg 83
 file Downloads/Song.mod 18;     file Downloads/Startup-Sequence 99
+# A red tag on README.md.
+TAG=$(python3 -c 'import plistlib,sys; sys.stdout.write(plistlib.dumps(["Red\n6"], fmt=plistlib.FMT_BINARY).hex())')
+xattr -wx com.apple.metadata:_kMDItemUserTags "$TAG" "$HOME_DIR/Work/README.md"
 STAMP=$(date +%Y%m%d)
 find "$HOME_DIR/Work" "$HOME_DIR/Downloads" -mindepth 1 -exec touch -t "${STAMP}1518" {} +
 touch -t "${STAMP}1521" "$HOME_DIR/Work/Projects"
 
 shot() { # shot <variant> <lang> <locale> <out>
-  # No tags column: name, size, date and time fit every appearance.
+  # The Mac look shows the tags column (README.md is tagged Red); the Amiga
+  # looks leave it out, so name, size, date and time fit.
   local config=$DEMO/config-$1.json cols='"name", "size", "date", "time"'
+  [[ $1 == modern ]] && cols="$cols, \"tags\""
   cat > "$config" <<EOF
 { "version": 1,
   "general": { "theme": "$1" },
@@ -42,7 +47,7 @@ shot() { # shot <variant> <lang> <locale> <out>
 EOF
   CFFIXED_USER_HOME=$HOME_DIR HOME=$HOME_DIR RO_CONFIG=$config \
   RO_SNAPSHOT=$4 RO_SNAPSHOT_DELAY=3 RO_SNAPSHOT_ACTIVE=1 \
-  RO_SNAPSHOT_SIZE=1100x720 \
+  RO_SNAPSHOT_SIZE=1200x785 \
     "$APP/Contents/MacOS/RO" -AppleLanguages "($2)" -AppleLocale "$3" >/dev/null 2>&1 &
   local pid=$!
   for _ in {1..80}; do [[ -s $4 ]] && break; sleep 0.1; done
