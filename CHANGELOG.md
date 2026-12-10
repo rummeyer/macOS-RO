@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.0.0 – 2026-12-10
+
+The first stable release, after a run through every function of the app.
 
 - Retro theme closer to RO on the Amiga, with colours measured from an
   original screenshot: the active information bar in MUI's "Fillback"
