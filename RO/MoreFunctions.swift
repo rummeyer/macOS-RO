@@ -21,6 +21,16 @@ extension AppModel {
             : String(ro: "\(n) entries are new or newer than in the target")
     }
 
+    /// COMPARE: selects in both panes what differs (ROCore's `Compare`).
+    func compare() {
+        guard workspace.left.url != nil, workspace.right.url != nil else {
+            workspace.status = String(ro: "No target directory"); return
+        }
+        let n = workspace.compare()
+        workspace.status = n.left + n.right == 0 ? String(ro: "No differences")
+            : String(ro: "\(n.left) differ left, \(n.right) right")
+    }
+
     /// BYTES: counts the selection recursively.
     func bytes() {
         let urls = workspace.active.selectedEntries.map(\.url)

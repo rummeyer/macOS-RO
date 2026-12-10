@@ -29,6 +29,49 @@ import Testing
         #expect(p.selection == ["newer", "missing", "dir"])
     }
 
+    @Test func compareListings() {
+        func file(_ name: String, size: Int64 = 1, date: TimeInterval = 100) -> Entry {
+            Entry(url: URL(fileURLWithPath: "/x/\(name)"), isDirectory: false, size: size,
+                  modified: Date(timeIntervalSince1970: date))
+        }
+        let left = [file("same"), file("rounded", date: 100), file("bigger", size: 2), file("newer", date: 200),
+                    file("onlyleft"), entry("bothdirs", dir: true), entry("dironlyleft", dir: true),
+                    file("kind"), file("Case")]
+        let right = [file("same"), file("rounded", date: 100.9), file("bigger"), file("newer"),
+                     file("onlyright"), entry("bothdirs", dir: true, date: 500), entry("dironlyright", dir: true),
+                     entry("kind", dir: true), file("case")]
+        let d = Compare.differences(left, right)
+        #expect(d.left == ["bigger", "newer", "onlyleft", "dironlyleft", "kind"])
+        #expect(d.right == ["bigger", "newer", "onlyright", "dironlyright", "kind"])
+        #expect(Compare.differences([], []).left.isEmpty)
+        // Older on the other side counts too (unlike UPDATE).
+        #expect(Compare.differing([file("a", date: 50)], from: [file("a", date: 100)]) == ["a"])
+    }
+
+    @Test func compareSelectsInBothPanes() async throws {
+        let t = try TempDir()
+        let old = Date(timeIntervalSinceNow: -3600)
+        try t.file("a/same", "x", modified: old)
+        try t.file("b/same", "x", modified: old)
+        try t.file("a/size", "xx", modified: old)
+        try t.file("b/size", "x", modified: old)
+        try t.file("a/date", "x", modified: old)
+        try t.file("b/date", "x", modified: Date())
+        try t.file("a/onlya")
+        try t.file("b/onlyb")
+        try t.file("a/dir/inner", "1")
+        try t.file("b/dir/inner", "different")   // not compared: no recursion
+        try t.dir("b/onlybdir")
+        let ws = Workspace()
+        try await ws.left.load(t.url.appendingPathComponent("a"))
+        try await ws.right.load(t.url.appendingPathComponent("b"))
+        ws.left.selection = ["same"]
+        let n = ws.compare()
+        #expect(n.left == 3 && n.right == 4)
+        #expect(ws.left.selection == ["size", "date", "onlya"])
+        #expect(ws.right.selection == ["size", "date", "onlyb", "onlybdir"])
+    }
+
     @Test func swapAndCopy() async throws {
         let t = try TempDir()
         let a = try t.dir("a"), b = try t.dir("b")

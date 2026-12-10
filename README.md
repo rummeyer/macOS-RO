@@ -268,7 +268,7 @@ Buffers and Volumes pages to load them.
   *Switch Active Pane*, *Previous Directory* and the **hot directories**
   with ⌘1 … ⌘0.
 - **Functions**: the internal functions – copy, move, make directory,
-  delete, rename, duplicate, select, info, permissions, tags, date,
+  delete, rename, duplicate, select, compare, info, permissions, tags, date,
   archives, panes, Quick Look, Finder, Terminal.
 - **User**: your own menu items and hot keys (see *Menu & Keys*).
 - **Window**: *Output* (⇧⌘O), the output of shell commands.
@@ -557,6 +557,14 @@ the status bar.
 **CHANGE** – sorts the active listview by the next key: name, size,
 date, type, then name again.
 
+**COMPARE** (new) – compares the two listviews and selects in both what
+differs: entries missing on the other side, a file on one side and a
+directory on the other, and files with a different size or a modification
+date more than a second apart. Directories on both sides count as equal –
+their contents are not compared, so COMPARE stays fast on big trees. The
+status bar says e.g. *3 differ left, 2 right*. Also in *Functions ›
+Compare Panes*.
+
 **COPY** – copies the selected entries into the target directory. Dates,
 permissions, Finder tags and extended attributes are kept (see *Copy &
 Delete*). **COPYAS** asks for a new name for each entry.
@@ -663,7 +671,7 @@ the target up to date.
   EXPAND, SHRINK (ARCHandler), ICON (`.info` files), RELABEL and REBOOT.
   A config that still uses them loads; such a button only says so in the
   status bar.
-- **New**: QUICKLOOK, TERMINAL, REVEAL, drag & drop with the Finder, the
+- **New**: QUICKLOOK, TERMINAL, REVEAL, COMPARE, drag & drop with the Finder, the
   Trash, Finder tags instead of file notes, live updating listviews,
   ⌘-shortcuts in the menus.
 - **File notes** are Finder tags, **protection bits** are Unix

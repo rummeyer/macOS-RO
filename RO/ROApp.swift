@@ -105,6 +105,7 @@ struct ROCommands: Commands {
             Divider()
             Button("Select by Name…") { model.runFunction(.byname) }.keyboardShortcut("=", modifiers: .command)
             Button("Select Updates") { model.runFunction(.update) }
+            Button("Compare Panes") { model.runFunction(.compare) }
             Button("Invert Selection") { model.runFunction(.toggle) }.keyboardShortcut("i", modifiers: [.command, .shift])
             Button("Count Bytes") { model.runFunction(.bytes) }.keyboardShortcut("b", modifiers: [.command, .shift])
             Button("Fits on Target?") { model.runFunction(.fit) }

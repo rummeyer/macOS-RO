@@ -61,6 +61,7 @@ extension AppModel {
         case .reveal: reveal()
         case .byname: selectByName()
         case .update: selectUpdates()
+        case .compare: compare()
         case .bytes: bytes()
         case .fit: fit()
         case .info: info()

@@ -22,6 +22,8 @@ struct LocalizationTests {
             #expect(h.model.workspace.status == "Unbekannte Funktion: frobnicate")
             h.model.runFunction(.copy)
             #expect(h.model.workspace.status == "Nichts ausgewählt")
+            h.model.runFunction(.compare)
+            #expect(h.model.workspace.status == "Unterschiede: 1 links, 0 rechts")
             h.leftPane.selectAll()
             #expect(h.leftPane.infoText.hasPrefix("1 Datei, "))
             #expect(h.leftPane.infoText.hasSuffix(" ausgewählt"))

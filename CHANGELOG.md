@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- COMPARE (*Functions › Compare Panes*, or the function `compare` on a
+  button, menu item or hot key) selects in both panes what differs:
+  entries missing on the other side, and files with a different size or
+  date. Directories on both sides count as equal (no recursion, so it
+  stays fast). The status bar says e.g. "3 differ left, 2 right".
+
 ## 1.1.1 – 2026-12-10
 
 - Status messages, the information bar and the progress window in German
