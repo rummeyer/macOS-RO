@@ -36,19 +36,21 @@ struct TitleBarTests {
         w.sendEvent(event(.leftMouseDown))
     }
 
-    @Test func zoomGadgetZooms() async throws {
+    @Test func zoomGadgetFillsTheScreenAndGoesBack() async throws {
         let w = window()
         w.orderFront(nil)
         defer { w.orderOut(nil) }
         try await Task.sleep(for: .milliseconds(200))
         let before = w.frame
-        w.zoom(nil)
-        let zoomed = w.frame
-        w.setFrame(before, display: true)
-        try await Task.sleep(for: .milliseconds(200))
+        let full = try #require(w.screen ?? NSScreen.main).visibleFrame
         click(w, x: w.frame.width - 40)
-        try await Task.sleep(for: .milliseconds(300))
-        #expect(w.frame == zoomed, "gadget zoomed to \(w.frame), expected \(zoomed)")
+        try await Task.sleep(for: .milliseconds(600))
+        #expect(w.frame == full, "zoomed to \(w.frame), usable screen \(full)")
+        #expect(WindowZoom.isFull(w))
+        // Already full: back to the size before, not "bigger" again.
+        click(w, x: w.frame.width - 40)
+        try await Task.sleep(for: .milliseconds(600))
+        #expect(w.frame == before, "back to \(w.frame), was \(before)")
     }
 
     @Test func closeGadgetCloses() async throws {

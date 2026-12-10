@@ -71,7 +71,7 @@ struct RetroTitleBar: View {
                     .allowsHitTesting(false)
             }
             Separator()
-            Gadget(kind: .zoom, fill: fill) { $0.zoom(nil) }
+            Gadget(kind: .zoom, fill: fill) { WindowZoom.toggle($0) }
                 .help("Zoom")
             Separator()
             Gadget(kind: .depth, fill: fill) { $0.miniaturize(nil) }
@@ -184,7 +184,7 @@ private struct TitleDragArea: NSViewRepresentable {
     final class DragView: NSView {
         override func mouseDown(with event: NSEvent) {
             if event.clickCount == 2 {
-                window?.zoom(nil)
+                if let window { WindowZoom.toggle(window) }
             } else {
                 window?.performDrag(with: event)
             }
@@ -193,3 +193,34 @@ private struct TitleDragArea: NSViewRepresentable {
     }
 }
 
+
+/// The zoom gadget: fills the usable screen (without menu bar and Dock), and
+/// from there goes back to the size before. NSWindow.zoom does not see a
+/// window without a title bar as zoomed, so it would only grow it again.
+@MainActor
+enum WindowZoom {
+    private static var before: [Int: NSRect] = [:]
+
+    static func isFull(_ window: NSWindow) -> Bool {
+        guard let screen = window.screen ?? NSScreen.main else { return false }
+        let f = window.frame, v = screen.visibleFrame
+        return abs(f.minX - v.minX) < 2 && abs(f.minY - v.minY) < 2
+            && abs(f.width - v.width) < 2 && abs(f.height - v.height) < 2
+    }
+
+    static func toggle(_ window: NSWindow) {
+        guard let screen = window.screen ?? NSScreen.main else { return }
+        if isFull(window) {
+            let v = screen.visibleFrame
+            var back = before[window.windowNumber]
+                ?? NSRect(x: 0, y: 0, width: v.width * 0.75, height: v.height * 0.75)
+            if before[window.windowNumber] == nil || !v.intersects(back) {
+                back.origin = NSPoint(x: v.midX - back.width / 2, y: v.midY - back.height / 2)
+            }
+            window.setFrame(back, display: true, animate: true)
+        } else {
+            before[window.windowNumber] = window.frame
+            window.setFrame(screen.visibleFrame, display: true, animate: true)
+        }
+    }
+}
