@@ -43,7 +43,7 @@ shot() { # shot <variant> <lang> <locale> <out>
 EOF
   CFFIXED_USER_HOME=$HOME_DIR HOME=$HOME_DIR RO_CONFIG=$config \
   RO_SNAPSHOT=$4 RO_SNAPSHOT_DELAY=3 RO_SNAPSHOT_ACTIVE=1 \
-  RO_SNAPSHOT_SIZE=1100x720 \
+  RO_SNAPSHOT_SIZE=1060x720 \
     "$APP/Contents/MacOS/RO" -AppleLanguages "($2)" -AppleLocale "$3" >/dev/null 2>&1 &
   local pid=$!
   for _ in {1..80}; do [[ -s $4 ]] && break; sleep 0.1; done
