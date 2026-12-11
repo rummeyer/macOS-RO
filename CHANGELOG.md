@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.4.0 – 2026-12-11
+
+- *Classic Amiga* now looks like Kickstart 3.1 without MUI: the default
+  Workbench blue (`#6688BB`), *Directory*/*Buffers*/*Volumes* as page
+  buttons instead of register tabs, a solid blue active information bar,
+  raised listviews with GadTools scrollers, a ridged path field and a
+  recessed status bar.
+- *MagicWB Amiga* keeps RO's MUI look and now uses MagicWB's own system
+  font XEN (XEN/11, © Martin Huttenloher) in the official MagicWB palette.
+- With a wider font the name column shrinks so the list never scrolls
+  sideways; Amiga buttons keep less padding so their labels fit.
+- New screenshots; README and website describe the looks.
+
 ## 1.3.1 – 2026-12-10
 
 - The scrollbar in the Amiga looks no longer leaves a smeared trail of
