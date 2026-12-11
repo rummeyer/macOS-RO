@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.5.0 – 2026-12-11
+
+- The status bar is centred, as on the Amiga, and shows the free memory
+  after the clock – like RO's SHOWMEMORY (*Settings › Switches › Status
+  bar*, `clock.memory`).
+- Archives are also recognised by their contents (zip, 7z, tar) when the
+  name has no extension, an unknown one or an archive type such as `.jar`;
+  documents that are zips inside (`.docx`, `.pages`, `.epub`) stay
+  documents.
+- Drop files on a command button to run it on exactly those files.
+- *Icons on drive buttons* (`driveIcons`, off by default): Finder icons in
+  the Mac look, Workbench drawers and drives in the Amiga looks.
+- New Shortcuts action *Activate Pane* and `ro://activate?side=…`, like
+  ARexx `SIDE`.
+- Website: the original RO for AmigaOS, © 1994–1998 Oliver Rummeyer.
+
 ## 1.4.0 – 2026-12-11
 
 - *Classic Amiga* now looks like Kickstart 3.1 without MUI: the default
