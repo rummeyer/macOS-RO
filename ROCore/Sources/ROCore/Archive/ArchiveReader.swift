@@ -1,5 +1,6 @@
 import Darwin
 import Foundation
+import UniformTypeIdentifiers
 
 /// Where a pane is inside an archive: the archive file, the directory in it,
 /// and the archive's contents.
@@ -36,10 +37,32 @@ public enum ArchiveReader {
     /// File name endings of the archives RO can enter, longest first.
     public static let extensions = ["tar.bz2", "tar.gz", "tar.xz", "tbz2", "tbz", "tgz", "txz", "tar", "zip", "7z"]
 
-    /// True if the name says it is an archive RO can browse.
+    /// True if `url` is an archive RO can browse: its name says so, or – as
+    /// MorphOS RO does with xadmaster – its first bytes are those of a zip,
+    /// 7z or tar archive. Content only counts for files without an extension,
+    /// with one macOS doesn't know (apk, cbz, whl, …) or with an archive type
+    /// (jar): documents that are zips inside (docx, pages, epub) stay documents.
     public static func isBrowsable(_ url: URL) -> Bool {
         let name = url.lastPathComponent.lowercased()
-        return extensions.contains { name.hasSuffix("." + $0) && name.count > $0.count + 1 }
+        if extensions.contains(where: { name.hasSuffix("." + $0) && name.count > $0.count + 1 }) { return true }
+        let ext = url.pathExtension
+        if !ext.isEmpty, let type = UTType(filenameExtension: ext), !type.isDynamic, !type.conforms(to: .archive) {
+            return false
+        }
+        return hasArchiveSignature(url)
+    }
+
+    /// The first bytes are a zip, 7z or (POSIX/GNU) tar header.
+    static func hasArchiveSignature(_ url: URL) -> Bool {
+        let fd = open(url.path, O_RDONLY)
+        guard fd >= 0 else { return false }
+        defer { close(fd) }
+        var head = [UInt8](repeating: 0, count: 263)
+        let n = read(fd, &head, head.count)
+        guard n >= 6 else { return false }
+        if head.starts(with: [0x50, 0x4B, 0x03, 0x04]) || head.starts(with: [0x50, 0x4B, 0x05, 0x06]) { return true }
+        if head.starts(with: [0x37, 0x7A, 0xBC, 0xAF, 0x27, 0x1C]) { return true }
+        return n >= 262 && Array(head[257..<262]) == Array("ustar".utf8)
     }
 
     /// Splits a URL below an archive file into the archive and the path inside

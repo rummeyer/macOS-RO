@@ -113,6 +113,29 @@ final class ArchiveFixture {
         }
     }
 
+    @Test func recognisesArchivesByContent() throws {
+        let f = try ArchiveFixture()
+        func renamed(_ archive: String, _ name: String) throws -> URL {
+            let dst = f.t.url.appendingPathComponent(name)
+            try FileManager.default.moveItem(at: try f.archive(archive), to: dst)
+            return dst
+        }
+        // No extension, an unknown one, or an archive type: the content decides.
+        #expect(ArchiveReader.isBrowsable(try renamed("a.zip", "zipped")))
+        #expect(ArchiveReader.isBrowsable(try renamed("b.7z", "comic.cbz")))
+        #expect(ArchiveReader.isBrowsable(try renamed("c.tar", "backup.bak")))
+        #expect(ArchiveReader.isBrowsable(try renamed("d.zip", "lib.jar")))
+        // Documents that are zips inside stay documents.
+        #expect(!ArchiveReader.isBrowsable(try renamed("e.zip", "letter.docx")))
+        #expect(!ArchiveReader.isBrowsable(try renamed("f.zip", "book.epub")))
+        // Other files without an extension are no archives.
+        try f.t.file("notes", "just text")
+        #expect(!ArchiveReader.isBrowsable(f.t.url.appendingPathComponent("notes")))
+        // And a pane can go into one.
+        let zipped = f.t.url.appendingPathComponent("zipped")
+        #expect(ArchiveReader.split(zipped.appendingPathComponent("docs"))?.inner == "docs")
+    }
+
     @Test func escapesPatterns() {
         #expect(ArchiveReader.pattern("a [1]*?.txt") == "a \\[1]\\*\\?.txt")
         #expect(ArchiveReader.pattern("back\\slash") == "back\\\\slash")

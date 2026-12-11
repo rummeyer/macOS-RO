@@ -97,12 +97,15 @@ extension ROFunction {
 ///     ro://load?side=left&path=~/Downloads
 ///     ro://select?side=active&pattern=*.jpg
 ///     ro://function?name=reload
+///     ro://activate?side=right
 ///
 /// `side` is optional (default: the active pane). Shell commands can't be run from a link.
 public enum ScriptURLRequest: Equatable, Sendable {
     case load(ScriptSide, path: String)
     case select(ScriptSide, pattern: String)
     case function(ROFunction)
+    /// SIDE: makes a pane the active one.
+    case activate(ScriptSide)
 
     public static let scheme = "ro"
 
@@ -131,6 +134,8 @@ public enum ScriptURLRequest: Equatable, Sendable {
             let f = try ROFunction.scripted(try required("name"))
             guard f.allowedFromURL else { throw .notFromURL(f.rawValue) }
             self = .function(f)
+        case "activate":
+            self = .activate(try ScriptSide(name: try required("side")))
         default:
             throw .unknownURL(url.absoluteString)
         }

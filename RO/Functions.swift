@@ -20,6 +20,32 @@ extension AppModel {
         }
     }
 
+    /// Files dropped on a command button: a shell command runs on exactly
+    /// those files; a function (COPY, DELETE, …) runs on them as the
+    /// selection of the active pane, which shows their folder for that.
+    func runDropped(_ action: ButtonAction, files: [URL]) async {
+        guard !files.isEmpty else { return }
+        switch action {
+        case .command(let command):
+            _ = await runCommand(command, files: files)?.value
+        case .function(let name):
+            let folders = Set(files.map { $0.standardizedFileURL.deletingLastPathComponent() })
+            guard folders.count == 1, let folder = folders.first else {
+                workspace.status = String(ro: "Drop files from one folder on \(name.uppercased())")
+                return
+            }
+            let side = workspace.activeSide
+            if workspace.active.url?.standardizedFileURL != folder.standardizedFileURL {
+                await load(side, folder)
+            }
+            let pane = workspace.pane(side)
+            pane.selection = Set(files.map(\.lastPathComponent)).intersection(pane.entries.map(\.id))
+            run(action)
+        case .none:
+            break
+        }
+    }
+
     func runFunction(_ f: ROFunction) {
         let side = workspace.activeSide
         let pane = workspace.active

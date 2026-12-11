@@ -238,7 +238,11 @@ Return to load it:
 Return or a double-click on an archive – zip, tar, tar.gz (tgz),
 tar.bz2, tar.xz (txz) or 7z – shows its contents in the listview, like a
 directory. RO reads them with the `tar` built into macOS, so nothing
-needs to be installed. Inside the archive:
+needs to be installed. RO also recognises zip, 7z and tar archives by
+their contents when the name doesn't say so – no extension, one macOS
+doesn't know (`.apk`, `.cbz`, `.whl`, …) or an archive type such as
+`.jar`. Documents that are zip files inside (`.docx`, `.pages`, `.epub`)
+stay documents. Inside the archive:
 
 - Directories open with Return or a double-click, ⌫ or a click on the
   information bar goes up – at the archive's top out of it, with the
@@ -271,7 +275,10 @@ each listview has its own row of drive buttons below its path field, and
 a button loads into the listview above it. In **active** mode there is
 one row across the window, and a button loads into the active listview.
 Set the mode in *Settings › Switches*, the buttons in *Settings ›
-Drives*.
+Drives*. *Icons on drive buttons* (`driveIcons`) puts the folder's or
+volume's icon before each label – the Finder's icon in the Mac look, a
+Workbench drawer or drive in the Amiga looks; a button too narrow for
+both shows just its label.
 
 #### Command buttons
 
@@ -284,6 +291,11 @@ listview.
 - **Black** buttons run a *shell command* (see *Commands*).
 - The **underlined letter** is the button's shortcut: press that key
   while a listview has the focus.
+- **Drop files on a button** – from a listview or the Finder – to run
+  it on exactly those files. A shell command gets them instead of the
+  selection; for an internal function (COPY, DELETE, …) the active
+  listview loads their folder and selects them first, so they must come
+  from one folder.
 
 **Switch banks** by clicking the status bar, with ⌘] and ⌘[ (*View*
 menu) or ⌥Tab.
@@ -411,6 +423,7 @@ A small example:
 | Enter archives like folders | `enterArchives` | `true` (Return and double-click show an archive's contents, see *Archives as folders*) / `false` (they run its filetype command) |
 | Appearance | `theme` | `modern` (Mac look), `retro` (Classic Amiga: Kickstart 3.1 without MUI – the default Workbench pens grey, black, white and blue, a Workbench title bar, page buttons, GadTools listviews, scrollers and string gadgets, 3D buttons, Amiga dates, and the Topaz-style pixel font Workbench by Jens Kutílek, SIL Open Font License 1.1), `magicwb` (MagicWB Amiga: RO's original MUI look – register tabs, MUI scrollbars – in the official MagicWB palette – grey, dark blue, light grey, pink – with MagicWB's system font XEN, © Martin Huttenloher) |
 | Drive buttons | `driveButtons` | `normal`, `active` (see *Drive buttons*) |
+| Icons on drive buttons | `driveIcons` | `false` / `true` (see *Drive buttons*) |
 | Hot dirs | `hotDirs` | `normal`, `active`: into which side a hot directory is loaded |
 | Terminal app | `terminal` | the app for TERMINAL, e.g. `Terminal`, `iTerm`, `Ghostty` |
 | Output window | `output` | `off` (only with `&w`), `on` (for every command), `auto` (as soon as a command prints something) |
@@ -779,6 +792,7 @@ AppleScript (`tell application "Shortcuts Events" to run shortcut
 | Action | ARexx | What it does |
 |---|---|---|
 | **Load Directory** (*Directory*, *Pane*) | `LOAD SIDE DIR` | Loads a directory into a pane and returns its path. `~` is your home folder; a relative path is taken from that pane's directory. Brings RO to the front. |
+| **Activate Pane** (*Pane*) | `SIDE` | Makes a pane the active one – the source of COPY, MOVE and the commands – and returns `left` or `right`. |
 | **Get Pane Path** (*Pane*) | `PATH SIDE` | Returns the path of the directory a pane shows. |
 | **Get Selected Entries** (*Pane*, *Entries*) | `GETENTRY SIDE TYPE` | Returns the paths of the selected entries: files and folders, files only or folders only. Unlike ARexx, all of them at once, and the selection stays. |
 | **Select by Pattern** (*Pattern*, *Pane*, *Files Only*) | `FUNCTION BYNAME` | Adds the entries matching a pattern (as in BYNAME: `*.jpg`, `*.{md,txt}`, `#?.info`) to the selection; returns how many match. |
@@ -795,6 +809,7 @@ the right one – ARexx's `Active`, `Inactive`, `Left` and `Right`.
 open "ro://load?side=left&path=~/Downloads"
 open "ro://select?side=active&pattern=*.jpg"
 open "ro://function?name=reload"
+open "ro://activate?side=right"
 ```
 
 `side` is optional (default: the active pane). As a link can come from

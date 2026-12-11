@@ -177,6 +177,7 @@ import Testing
         let c = try ConfigStore.decode(Data(json.utf8))
         #expect(c.general.clock == ClockSettings())
         #expect(c.general.clock.memory)  // on by default, as SHOWMEMORY
+        #expect(!c.general.driveIcons)
         #expect(c.copy == CopySettings())
         #expect(c.delete == DeleteSettings())
         #expect(c.fileTypes.text == ROConfig.defaults.fileTypes.text)

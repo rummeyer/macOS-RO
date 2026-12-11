@@ -36,6 +36,15 @@ extension AppModel {
         return loaded
     }
 
+    /// SIDE: makes a pane the active one and returns which it is.
+    @discardableResult
+    func scriptActivate(_ side: ScriptSide) -> Side {
+        let s = resolve(side)
+        activate(s)
+        focusActivePane()
+        return s
+    }
+
     /// PATH: the directory a pane shows.
     func scriptPath(_ side: ScriptSide) throws -> URL {
         guard let url = workspace.pane(resolve(side)).url else { throw ScriptError.noDirectory }
@@ -96,6 +105,7 @@ extension AppModel {
             case .load(let side, let path): _ = try? await scriptLoad(side, path: path)
             case .select(let side, let pattern): scriptSelect(side, pattern: pattern)
             case .function(let f): runFunction(f)
+            case .activate(let side): scriptActivate(side)
             }
         }
     }
