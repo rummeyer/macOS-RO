@@ -78,21 +78,33 @@ SwiftUI with `NSTableView` lists. English and German.
   <img src="docs/screenshot-retro.png" width="900" alt="RO on macOS – Classic Amiga">
 </p>
 
-**Classic Amiga**: the MUI look of the
-original – Workbench grey, blue, black and white pens with colours taken
-from the original, a Workbench title bar with close, zoom and depth
-gadgets, 3D buttons and fields, register tabs, the active information bar
-in MUI's raster, scrollbars with arrow buttons, drawer and drive images,
-dates like `24.Nov 95 18:56:00`, listviews without column titles, and a
-Topaz-style pixel font (see [Credits](#credits)).
+**Classic Amiga**: Workbench as Kickstart 3.1 shipped it, without MUI –
+the four default pens (grey `#AAAAAA`, black, white and blue `#6688BB`)
+and the Intuition/GadTools gadgets:
+
+- a Workbench title bar with close, zoom and depth gadgets, blue while
+  the window is active;
+- *Directory*, *Buffers* and *Volumes* as three buttons, the current page
+  pressed in (3.1 has no register tabs);
+- the active pane's information bar in solid blue, like an active title
+  bar;
+- raised listviews with GadTools scrollers: a raised container, a raised
+  knob and two arrow buttons with Intuition's stepped arrows;
+- the path field as a ridged string gadget, 3D buttons that turn blue
+  while pressed, a recessed status bar;
+- drawer and drive images, dates like `24.Nov 95 18:56:00`, listviews
+  without column titles, and a Topaz-style pixel font (see
+  [Credits](#credits)).
 
 <p align="center">
   <img src="docs/screenshot-magicwb.png" width="900" alt="RO on macOS – MagicWB Amiga">
 </p>
 
-**MagicWB Amiga**: the same MUI look in the MagicWB palette – a darker
-grey, dark blue with white text, pink for the active list – with an
-easy-to-read monospaced font instead of the pixel font.
+**MagicWB Amiga**: RO's original MUI look in the official MagicWB
+palette – grey `#959595`, dark blue `#3B67A2` with white text, light grey
+`#AFAFAF` and pink `#FFA997` for the active list, plus black and white –
+with register tabs, MUI's raster on the active information bar and MUI
+scrollbars, and an easy-to-read monospaced font instead of the pixel font.
 
 <!-- manual -->
 ## Manual
@@ -394,7 +406,7 @@ A small example:
 | Ask before quitting | `quitVerify` | `true` / `false` |
 | Show hidden files | `showHidden` | `true` / `false` |
 | Enter archives like folders | `enterArchives` | `true` (Return and double-click show an archive's contents, see *Archives as folders*) / `false` (they run its filetype command) |
-| Appearance | `theme` | `modern` (Mac look), `retro` (Classic Amiga: the MUI look – Workbench grey, blue, black and white, a Workbench title bar, 3D buttons, register tabs and scrollbars with arrow buttons, Amiga dates, and the Topaz-style pixel font Workbench by Jens Kutílek, SIL Open Font License 1.1), `magicwb` (MagicWB Amiga: the same MUI look in the MagicWB palette – grey, dark blue, pink – with a readable monospaced font) |
+| Appearance | `theme` | `modern` (Mac look), `retro` (Classic Amiga: Kickstart 3.1 without MUI – the default Workbench pens grey, black, white and blue, a Workbench title bar, page buttons, GadTools listviews, scrollers and string gadgets, 3D buttons, Amiga dates, and the Topaz-style pixel font Workbench by Jens Kutílek, SIL Open Font License 1.1), `magicwb` (MagicWB Amiga: RO's original MUI look – register tabs, MUI scrollbars – in the official MagicWB palette – grey, dark blue, light grey, pink – with a readable monospaced font) |
 | Drive buttons | `driveButtons` | `normal`, `active` (see *Drive buttons*) |
 | Hot dirs | `hotDirs` | `normal`, `active`: into which side a hot directory is loaded |
 | Terminal app | `terminal` | the app for TERMINAL, e.g. `Terminal`, `iTerm`, `Ghostty` |
@@ -832,7 +844,7 @@ certificate and a `notarytool` profile, see the script).
 `scripts/make-icon.swift` makes the app icon from `docs/icon-source.png`.
 `scripts/sync-manual.py` copies the manual (`RO/Resources/Manual.md`)
 into this README. `scripts/screenshots.sh` makes the README and website
-screenshots (both themes, English and German) from demo files in a
+screenshots (all three looks, English and German) from demo files in a
 throwaway home folder.
 
 RO needs no sandbox; for the Desktop, Documents, Downloads and external

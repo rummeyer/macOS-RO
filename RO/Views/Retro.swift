@@ -2,8 +2,10 @@ import AppKit
 import SwiftUI
 import ROCore
 
-// MUI look for the retro theme: 3D bevels in the shine (white) and shadow
-// (black) pens, register tabs and prop-gadget scrollbars with arrow buttons.
+// The Amiga looks: 3D bevels in the shine (white) and shadow (black) pens and
+// prop-gadget scrollbars with arrow buttons – in MUI's style (register tabs,
+// recessed scroller) or, with `theme.gadTools`, Kickstart 3.1's
+// Intuition/GadTools style (page buttons, raised scroller, ridged fields).
 // Everything here only draws when `theme.bevels` is on.
 
 enum BevelKind {
@@ -13,6 +15,8 @@ enum BevelKind {
     case recessed
     /// A raised group whose top edge is drawn by the register tabs above it.
     case raisedOpenTop
+    /// Kickstart 3.1 string gadget: a raised bevel around a recessed one.
+    case ridge
 }
 
 struct BevelBorder: View {
@@ -20,6 +24,17 @@ struct BevelBorder: View {
     @Environment(\.theme) private var theme
 
     var body: some View {
+        if kind == .ridge {
+            ZStack {
+                BevelBorder(kind: .raised)
+                BevelBorder(kind: .recessed).padding(1)
+            }
+        } else {
+            edges
+        }
+    }
+
+    private var edges: some View {
         Canvas { ctx, size in
             let shine = Color(nsColor: theme.shinePen), shadow = Color(nsColor: theme.shadowPen)
             let (topLeft, bottomRight) = kind == .recessed ? (shadow, shine) : (shine, shadow)
@@ -79,6 +94,39 @@ struct RetroRegister: View {
     }
 }
 
+/// Kickstart 3.1 has no register tabs: three GadTools buttons choose the
+/// page, the current one pressed in (recessed, fill pen) like a toggle.
+struct GadToolsPageButtons: View {
+    @Binding var page: PanePage
+    @Environment(\.theme) private var theme
+
+    private static let pages: [(PanePage, LocalizedStringKey)] = [
+        (.directory, "Directory"), (.buffers, "Buffers"), (.volumes, "Volumes"),
+    ]
+
+    var body: some View {
+        HStack(spacing: 4) {
+            ForEach(Self.pages, id: \.0) { p, title in
+                let active = p == page
+                Button { page = p } label: {
+                    Text(title)
+                        .font(theme.buttonFont)
+                        .foregroundStyle(Color(nsColor: active ? theme.fillTextPen ?? theme.textPen : theme.textPen))
+                        .lineLimit(1)
+                        .padding(.vertical, theme.buttonVerticalPadding)
+                        .frame(maxWidth: .infinity)
+                        .offset(x: active ? 1 : 0, y: active ? 1 : 0)
+                        .background(Color(nsColor: active ? theme.fillPen : theme.backgroundPen))
+                        .bevel(active ? .recessed : .raised, theme: theme)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(active ? .isSelected : [])
+            }
+        }
+    }
+}
+
 private struct RetroTab: View {
     let active: Bool
     @Environment(\.theme) private var theme
@@ -128,6 +176,14 @@ final class ROScrollView: NSScrollView {
             installScroller()
         }
     }
+    /// Kickstart 3.1's GadTools scroller instead of MUI's prop gadget.
+    var gadTools = false {
+        didSet {
+            guard let scroller = verticalScroller as? RetroScroller, scroller.gadTools != gadTools else { return }
+            scroller.gadTools = gadTools
+            scroller.needsDisplay = true
+        }
+    }
     /// The theme's background pen for the MUI scrollbar's slot.
     var retroBackground: NSColor = Theme.retro.backgroundPen {
         didSet {
@@ -158,6 +214,7 @@ final class ROScrollView: NSScrollView {
         if retro {
             let scroller = RetroScroller()
             scroller.background = retroBackground
+            scroller.gadTools = gadTools
             verticalScroller = scroller
             autohidesScrollers = false
             scrollerStyle = .legacy
@@ -171,16 +228,19 @@ final class ROScrollView: NSScrollView {
 }
 
 /// MUI's prop gadget: a recessed slot with a raised knob, and the up and
-/// down arrow buttons below it.
+/// down arrow buttons below it. With `gadTools`, Kickstart 3.1's GadTools
+/// scroller: a raised container with a narrower raised knob and pixel arrows.
 final class RetroScroller: NSScroller {
     static let width: CGFloat = 16
     private static let arrowLength: CGFloat = 15
 
     /// Theme pens; the background follows the theme, the rest is black and white.
     var background = Theme.retro.backgroundPen
+    var gadTools = false
     private let shinePen = Theme.retro.shinePen
     private let shadowPen = Theme.retro.shadowPen
     private let text = Theme.retro.textPen
+    private let fillPen = Theme.retro.fillPen
     private var pressedArrow: Int?
 
     override class var isCompatibleWithOverlayScrollers: Bool { false }
@@ -212,8 +272,13 @@ final class RetroScroller: NSScroller {
         NSRect(x: 0, y: bounds.height - CGFloat(2 - i) * Self.arrowLength, width: bounds.width, height: Self.arrowLength)
     }
 
+    /// The knob's track inside the slot's frame.
+    private var track: NSRect {
+        slotRect.insetBy(dx: gadTools ? 3 : 2, dy: 2)
+    }
+
     private var knobRect: NSRect {
-        let slot = slotRect.insetBy(dx: 2, dy: 2)
+        let slot = track
         guard isEnabled, knobProportion < 1 else { return slot }
         let length = max(12, slot.height * knobProportion)
         let y = slot.minY + (slot.height - length) * doubleValue
@@ -225,12 +290,20 @@ final class RetroScroller: NSScroller {
     override func draw(_ dirtyRect: NSRect) {
         background.setFill()
         bounds.fill()
-        bevel(slotRect, raised: false)
+        bevel(slotRect, raised: gadTools)
         bevel(knobRect, raised: true)
         for i in 0..<2 {
             let r = arrowRect(i)
+            if gadTools && pressedArrow == i {
+                fillPen.setFill()
+                r.fill()
+            }
             bevel(r, raised: pressedArrow != i)
-            triangle(in: r.insetBy(dx: 4, dy: 4), up: i == 0)
+            if gadTools {
+                pixelArrow(in: r, up: i == 0, pressed: pressedArrow == i)
+            } else {
+                triangle(in: r.insetBy(dx: 4, dy: 4), up: i == 0)
+            }
         }
     }
 
@@ -242,6 +315,18 @@ final class RetroScroller: NSScroller {
         let bottomRight = NSBezierPath(); bottomRight.move(to: c); bottomRight.line(to: d); bottomRight.line(to: a)
         (raised ? shinePen : shadowPen).setStroke(); topLeft.stroke()
         (raised ? shadowPen : shinePen).setStroke(); bottomRight.stroke()
+    }
+
+    /// Intuition's arrow image: a stepped triangle, 7 pixels wide, each row
+    /// two points high like the pixel font.
+    private func pixelArrow(in r: NSRect, up: Bool, pressed: Bool) {
+        let x = (r.midX - 3.5).rounded(.down) + (pressed ? 1 : 0)
+        let y = (r.midY - 4).rounded(.down) + (pressed ? 1 : 0)
+        text.setFill()
+        for i in 0..<4 {
+            let row = up ? i : 3 - i
+            NSRect(x: x + CGFloat(3 - i), y: y + CGFloat(row * 2), width: CGFloat(2 * i + 1), height: 2).fill()
+        }
     }
 
     private func triangle(in r: NSRect, up: Bool) {
@@ -313,7 +398,7 @@ final class RetroScroller: NSScroller {
         let grab = start.y - knobRect.minY
         while let e = window?.nextEvent(matching: [.leftMouseUp, .leftMouseDragged]), e.type != .leftMouseUp {
             let p = convert(e.locationInWindow, from: nil)
-            let slot = slotRect.insetBy(dx: 2, dy: 2)
+            let slot = track
             let travel = slot.height - knobRect.height
             guard travel > 0 else { continue }
             let value = min(1, max(0, (p.y - grab - slot.minY) / travel))

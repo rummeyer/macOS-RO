@@ -52,6 +52,7 @@ struct FileTable: NSViewRepresentable {
         let c = context.coordinator
         c.parent = self
         scroll.retro = theme.bevels
+        scroll.gadTools = theme.gadTools
         scroll.retroBackground = theme.backgroundPen
         // MUI listviews have no column titles; sort with CHANGE.
         if let table = c.table, (table.headerView == nil) != theme.bevels {
