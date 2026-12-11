@@ -37,6 +37,25 @@ struct FunctionDispatchTests {
         #expect(h.model.workspace.status == "unchanged")
     }
 
+    @Test func filesDroppedOnButtons() async throws {
+        let h = await filled()
+        // A command runs on exactly the dropped files.
+        let a = h.left.appendingPathComponent("a.txt")
+        await h.model.runDropped(.command("touch %f.done"), files: [a])
+        #expect(FileManager.default.fileExists(atPath: a.path + ".done"))
+        // A function: the active pane shows their folder and selects them.
+        h.scratch.file("other/x.txt")
+        h.scratch.file("other/y.txt")
+        let other = h.scratch.url.appendingPathComponent("other")
+        await h.model.runDropped(.function("none"), files: [other.appendingPathComponent("x.txt")])
+        #expect(h.leftPane.url?.standardizedFileURL == other.standardizedFileURL)
+        await h.model.runDropped(.function("toggle"), files: [other.appendingPathComponent("x.txt")])
+        #expect(h.leftPane.selection == ["y.txt"])  // x was selected, TOGGLE reversed it
+        // Files from two folders can't be one selection.
+        await h.model.runDropped(.function("copy"), files: [a, other.appendingPathComponent("y.txt")])
+        #expect(h.model.workspace.status == "Drop files from one folder on COPY")
+    }
+
     @Test func pagesAndSort() async {
         let h = await filled()
         h.model.runFunction(.buffers); #expect(h.leftPane.page == .buffers)

@@ -29,6 +29,12 @@ import Testing
         #expect(throws: ScriptError.unknownFunction("frob")) { try ROFunction.scripted("frob") }
     }
 
+    @Test func urlActivate() throws {
+        #expect(try ScriptURLRequest(URL(string: "ro://activate?side=right")!) == .activate(.right))
+        #expect(try ScriptURLRequest(URL(string: "ro://activate?side=inactive")!) == .activate(.inactive))
+        #expect(throws: ScriptError.missingParameter("side")) { try ScriptURLRequest(URL(string: "ro://activate")!) }
+    }
+
     @Test func urlLoad() throws {
         #expect(try ScriptURLRequest(URL(string: "ro://load?side=left&path=~/Down%20loads")!)
                 == .load(.left, path: "~/Down loads"))

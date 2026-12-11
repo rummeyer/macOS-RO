@@ -27,6 +27,15 @@ struct ScriptingTests {
         #expect(same(h.leftPane.url, h.left))
     }
 
+    @Test func activatePane() async {
+        let h = await Harness()
+        #expect(h.model.workspace.activeSide == .left)
+        #expect(h.model.scriptActivate(.inactive) == .right)
+        #expect(h.model.workspace.activeSide == .right)
+        #expect(h.model.scriptActivate(.right) == .right)
+        #expect(h.model.scriptActivate(.left) == .left && h.model.workspace.activeSide == .left)
+    }
+
     @Test func selectionAndPattern() async {
         let h = await Harness()
         h.scratch.file("left/a.jpg")

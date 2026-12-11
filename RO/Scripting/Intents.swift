@@ -70,6 +70,25 @@ struct LoadDirectoryIntent: AppIntent {
     }
 }
 
+/// SIDE – which pane is the active one (the source of COPY, MOVE, …).
+struct ActivatePaneIntent: AppIntent {
+    static let title: LocalizedStringResource = "Activate Pane"
+    static let description = IntentDescription("Makes a pane of RO the active one, the source for its functions and commands. Returns which pane is active: left or right.")
+    static let supportedModes: IntentModes = .background
+
+    @Parameter(title: "Pane", default: .inactive)
+    var pane: PaneParameter
+
+    static var parameterSummary: some ParameterSummary {
+        Summary("Activate \(\.$pane)")
+    }
+
+    @MainActor func perform() async throws -> some IntentResult & ReturnsValue<String> {
+        let model = try await AppModel.forScripting()
+        return .result(value: model.scriptActivate(pane.side) == .left ? "left" : "right")
+    }
+}
+
 /// PATH side
 struct GetPanePathIntent: AppIntent {
     static let title: LocalizedStringResource = "Get Pane Path"

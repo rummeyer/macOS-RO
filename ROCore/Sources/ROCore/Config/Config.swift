@@ -107,6 +107,8 @@ public struct General: Codable, Hashable, Sendable {
     public var output: OutputMode = .auto
     public var completed: CompletedMode = .flash
     public var driveButtons: DriveButtonMode = .normal
+    /// Drive buttons show an icon before their label (as in MorphOS RO).
+    public var driveIcons = false
     public var hotDirs: DriveButtonMode = .active
     public var theme: ThemeName = .modern
     public var language: LanguageName = .system
@@ -125,6 +127,7 @@ public struct General: Codable, Hashable, Sendable {
         output = try c.decodeIfPresent(OutputMode.self, forKey: .output) ?? d.output
         completed = try c.decodeIfPresent(CompletedMode.self, forKey: .completed) ?? d.completed
         driveButtons = try c.decodeIfPresent(DriveButtonMode.self, forKey: .driveButtons) ?? d.driveButtons
+        driveIcons = try c.decodeIfPresent(Bool.self, forKey: .driveIcons) ?? d.driveIcons
         hotDirs = try c.decodeIfPresent(DriveButtonMode.self, forKey: .hotDirs) ?? d.hotDirs
         theme = try c.decodeIfPresent(ThemeName.self, forKey: .theme) ?? d.theme
         // 1.2.0 had a pixel font switch; retro without it is now MagicWB.

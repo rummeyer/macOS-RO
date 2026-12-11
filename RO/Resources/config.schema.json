@@ -50,6 +50,9 @@
             "active"
           ]
         },
+        "driveIcons": {
+          "type": "boolean"
+        },
         "hotDirs": {
           "enum": [
             "normal",

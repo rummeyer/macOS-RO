@@ -66,6 +66,10 @@ struct ViewRenderTests {
         render(PaneView(pane: h.leftPane), model: h.model, theme: theme, size: CGSize(width: 450, height: 500))
         render(DriveBar(side: .left), model: h.model, theme: theme)
         render(DriveBar(side: nil), model: h.model, theme: theme)
+        var c = h.model.config
+        c.general.driveIcons = true
+        h.model.useConfig(c)
+        render(DriveBar(side: .left), model: h.model, theme: theme)
         render(StatusBar(), model: h.model, theme: theme)
         render(ButtonBank(), model: h.model, theme: theme)
         render(BuffersList(pane: h.leftPane), model: h.model, theme: theme)

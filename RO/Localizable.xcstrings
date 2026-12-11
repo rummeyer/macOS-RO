@@ -222,6 +222,26 @@
         }
       }
     },
+    "Activate ${pane}": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${pane} aktivieren"
+          }
+        }
+      }
+    },
+    "Activate Pane": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liste aktivieren"
+          }
+        }
+      }
+    },
     "Active Pane": {
       "localizations": {
         "de": {
@@ -962,6 +982,16 @@
         }
       }
     },
+    "Drop files from one folder on %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für %@ nur Dateien aus einem Ordner ablegen"
+          }
+        }
+      }
+    },
     "Duplicate": {
       "localizations": {
         "de": {
@@ -1422,6 +1452,16 @@
         }
       }
     },
+    "Icons on drive buttons": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Icons auf Laufwerksknöpfen"
+          }
+        }
+      }
+    },
     "Inactive Pane": {
       "localizations": {
         "de": {
@@ -1708,6 +1748,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Neues Verzeichnis"
+          }
+        }
+      }
+    },
+    "Makes a pane of RO the active one, the source for its functions and commands. Returns which pane is active: left or right.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Macht eine Liste von RO zur aktiven, der Quelle für Funktionen und Befehle. Gibt zurück, welche Liste aktiv ist: left oder right."
           }
         }
       }

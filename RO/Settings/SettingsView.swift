@@ -173,6 +173,7 @@ struct GeneralSettings: View {
                     Text("Normal – load into the pane above").tag(DriveButtonMode.normal)
                     Text("Active – load into the active pane").tag(DriveButtonMode.active)
                 }
+                Toggle("Icons on drive buttons", isOn: $config.general.driveIcons)
                 Picker("Hot dirs", selection: $config.general.hotDirs) {
                     Text("Normal – ⌘1–5 left, ⌘6–0 right").tag(DriveButtonMode.normal)
                     Text("Active – into the active pane").tag(DriveButtonMode.active)
