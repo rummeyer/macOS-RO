@@ -407,7 +407,7 @@ A small example:
 | Ask before quitting | `quitVerify` | `true` / `false` |
 | Show hidden files | `showHidden` | `true` / `false` |
 | Enter archives like folders | `enterArchives` | `true` (Return and double-click show an archive's contents, see *Archives as folders*) / `false` (they run its filetype command) |
-| Appearance | `theme` | `modern` (Mac look), `retro` (Classic Amiga: Kickstart 3.1 without MUI – the default Workbench pens grey, black, white and blue, a Workbench title bar, page buttons, GadTools listviews, scrollers and string gadgets, 3D buttons, Amiga dates, and the Topaz-style pixel font Workbench by Jens Kutílek, SIL Open Font License 1.1), `magicwb` (MagicWB Amiga: RO's original MUI look – register tabs, MUI scrollbars – in the official MagicWB palette – grey, dark blue, light grey, pink – with MagicWB's system font XEN by Martin Huttenloher, used with his permission) |
+| Appearance | `theme` | `modern` (Mac look), `retro` (Classic Amiga: Kickstart 3.1 without MUI – the default Workbench pens grey, black, white and blue, a Workbench title bar, page buttons, GadTools listviews, scrollers and string gadgets, 3D buttons, Amiga dates, and the Topaz-style pixel font Workbench by Jens Kutílek, SIL Open Font License 1.1), `magicwb` (MagicWB Amiga: RO's original MUI look – register tabs, MUI scrollbars – in the official MagicWB palette – grey, dark blue, light grey, pink – with MagicWB's system font XEN, © Martin Huttenloher) |
 | Drive buttons | `driveButtons` | `normal`, `active` (see *Drive buttons*) |
 | Hot dirs | `hotDirs` | `normal`, `active`: into which side a hot directory is loaded |
 | Terminal app | `terminal` | the app for TERMINAL, e.g. `Terminal`, `iTerm`, `Ghostty` |
@@ -871,11 +871,10 @@ Workbench look-alike, unmodified. It is licensed under the
 which is separate from RO's own licence.
 
 The MagicWB look uses **XEN** (XEN/11), the system font of MagicWB,
-© 1992–97 Martin "XEN" Huttenloher, all rights reserved. It is bundled
-with his kind permission ([note](RO/Resources/Fonts/XEN-PERMISSION.txt)),
-converted from the Amiga bitmap font of MagicWB 2.1p to TrueType with
-`scripts/amiga-font-to-ttf.py`. This permission covers RO only; the font
-is not under RO's licence.
+© 1992–97 Martin "XEN" Huttenloher, all rights reserved
+([note](RO/Resources/Fonts/XEN-COPYRIGHT.txt)). It is converted from the
+Amiga bitmap font of MagicWB 2.1p to TrueType with
+`scripts/amiga-font-to-ttf.py` and is not under RO's licence.
 
 ---
 

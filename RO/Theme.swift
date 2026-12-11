@@ -215,8 +215,8 @@ enum RetroFont {
     }
 }
 
-/// MagicWB's system font XEN by Martin "XEN" Huttenloher (bundled with his
-/// permission, Resources/Fonts/XEN-PERMISSION.txt): the 11-pixel XEN/11,
+/// MagicWB's system font XEN, © Martin "XEN" Huttenloher
+/// (Resources/Fonts/XEN-COPYRIGHT.txt): the 11-pixel XEN/11,
 /// converted to TrueType by scripts/amiga-font-to-ttf.py. Its pixels are
 /// square (MagicWB was drawn for hires-interlaced screens).
 enum XENFont {

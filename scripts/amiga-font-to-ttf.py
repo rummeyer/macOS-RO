@@ -5,7 +5,7 @@ whole multiples of their size. Latin-1 printable characters only.
 
     python3 -m venv /tmp/v && /tmp/v/bin/pip install fonttools
     /tmp/v/bin/python scripts/amiga-font-to-ttf.py FONTS/XEN/11 RO/Resources/Fonts/XEN.ttf XEN \\
-        "© 1992-97 Martin Huttenloher. Used in RO with his permission."
+        "© 1992-97 Martin Huttenloher. All rights reserved."
 
 Used for XEN/11 from MagicWB 2.1p (Aminet util/wb/MagicWB21p.lha).
 """
