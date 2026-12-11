@@ -1,0 +1,7 @@
+XEN (XEN/11)
+
+The bitmap font XEN is part of MagicWB.
+© 1992-97 Martin "XEN" Huttenloher. All rights reserved.
+
+Converted to TrueType (scripts/amiga-font-to-ttf.py) from MagicWB 2.1p
+(Aminet: util/wb/MagicWB21p.lha). The font is not covered by RO's licence.

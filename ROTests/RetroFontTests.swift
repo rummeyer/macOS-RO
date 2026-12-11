@@ -8,7 +8,7 @@ struct RetroFontTests {
         #expect(Bundle.main.url(forResource: "Workbench", withExtension: "ttf") != nil)
         #expect(Bundle.main.url(forResource: "Workbench-OFL", withExtension: "txt") != nil)
         #expect(Bundle.main.url(forResource: "XEN", withExtension: "ttf") != nil)
-        #expect(Bundle.main.url(forResource: "XEN-PERMISSION", withExtension: "txt") != nil)
+        #expect(Bundle.main.url(forResource: "XEN-COPYRIGHT", withExtension: "txt") != nil)
     }
 
     @Test func pixelFontIsRegisteredAndUsedByTheRetroTheme() throws {
