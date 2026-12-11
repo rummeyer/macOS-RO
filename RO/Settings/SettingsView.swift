@@ -191,11 +191,12 @@ struct GeneralSettings: View {
                     Text("Bounce until noticed").tag(CompletedMode.popup)
                 }
             }
-            Section("Clock") {
+            Section("Status bar") {
                 Toggle("Day", isOn: $config.general.clock.day)
                 Toggle("Date", isOn: $config.general.clock.date)
                 Toggle("Time", isOn: $config.general.clock.time)
                 Toggle("Seconds", isOn: $config.general.clock.seconds).disabled(!config.general.clock.time)
+                Toggle("Free memory", isOn: $config.general.clock.memory)
             }
         }
         .formStyle(.grouped)

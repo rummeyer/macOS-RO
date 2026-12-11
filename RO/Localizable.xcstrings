@@ -52,6 +52,16 @@
         }
       }
     },
+    "%@ free memory": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Speicher frei"
+          }
+        }
+      }
+    },
     "%@ in %@, %@": {
       "localizations": {
         "de": {
@@ -1198,6 +1208,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Format:"
+          }
+        }
+      }
+    },
+    "Free memory": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Freier Speicher"
           }
         }
       }
@@ -2838,6 +2858,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nach Typ sortiert"
+          }
+        }
+      }
+    },
+    "Status bar": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statuszeile"
           }
         }
       }

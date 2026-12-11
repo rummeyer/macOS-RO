@@ -294,9 +294,11 @@ RO tells you when it is done (see *When done in the background*).
 
 #### Status bar
 
-The bar at the bottom shows what RO is doing or why something failed,
-the clock (day, date, time, seconds – configurable) and the bank number.
-Click it to switch to the next bank.
+The bar at the bottom shows, centred, what RO is doing or why something
+failed, the clock (day, date, time, seconds), the free memory – like the
+Workbench memory display of RO's SHOWMEMORY – and the bank number. Clock
+and memory are set in *Settings › Switches › Status bar*. Click the bar to
+switch to the next bank.
 
 ### Keyboard and mouse
 
@@ -413,7 +415,7 @@ A small example:
 | Terminal app | `terminal` | the app for TERMINAL, e.g. `Terminal`, `iTerm`, `Ghostty` |
 | Output window | `output` | `off` (only with `&w`), `on` (for every command), `auto` (as soon as a command prints something) |
 | When done in the background | `completed` | what RO does when an operation finishes while another app is in front: `quiet` (nothing), `flash` (the Dock icon bounces once), `popup` (it bounces until you switch to RO) |
-| Clock | `clock` | `day`, `date`, `time`, `seconds` (`true` / `false` each) |
+| Status bar | `clock` | `day`, `date`, `time`, `seconds`, `memory` (free memory) – `true` / `false` each |
 | Buffers | `history` | how many directories the Buffers page keeps |
 
 #### Copy & Delete (`copy`, `delete`)

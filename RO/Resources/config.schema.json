@@ -90,6 +90,9 @@
             },
             "seconds": {
               "type": "boolean"
+            },
+            "memory": {
+              "type": "boolean"
             }
           }
         }

@@ -72,18 +72,25 @@ struct StatusBar: View {
         Button {
             model.nextBank()
         } label: {
+            // Centred, as RO's status line on the Amiga.
             HStack(spacing: 12) {
-                Text(model.workspace.status.isEmpty ? " " : model.workspace.status)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-                Spacer()
+                Spacer(minLength: 0)
+                if !model.workspace.status.isEmpty {
+                    Text(model.workspace.status)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                }
                 ForEach(model.operations.filter(\.inBackground), id: \.id) { op in
                     BackgroundActivity(operation: op)
                 }
                 ClockText(settings: model.config.general.clock)
+                if model.config.general.clock.memory {
+                    MemoryText()
+                }
                 if model.banks.count > 1 {
                     Text("Bank \(model.bank + 1)/\(model.banks.count)")
                 }
+                Spacer(minLength: 0)
             }
             .font(theme.statusFont)
             .foregroundStyle(theme.inactiveInfoForeground)
@@ -95,6 +102,17 @@ struct StatusBar: View {
         }
         .buttonStyle(.plain)
         .help("Click to switch the button bank (⌥⇥)")
+    }
+}
+
+/// Free memory, like the Workbench memory display RO showed in its status line.
+struct MemoryText: View {
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 5)) { _ in
+            if let free = SystemMemory.available() {
+                Text("\(Format.bytes(free)) free memory")
+            }
+        }
     }
 }
 
