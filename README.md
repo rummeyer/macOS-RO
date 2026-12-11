@@ -104,7 +104,8 @@ and the Intuition/GadTools gadgets:
 palette – grey `#959595`, dark blue `#3B67A2` with white text, light grey
 `#AFAFAF` and pink `#FFA997` for the active list, plus black and white –
 with register tabs, MUI's raster on the active information bar and MUI
-scrollbars, and an easy-to-read monospaced font instead of the pixel font.
+scrollbars, and MagicWB's own system font **XEN** (XEN/11, each pixel
+1.5 points square) – a crisp, easy-to-read pixel font of fixed width.
 
 <!-- manual -->
 ## Manual
@@ -406,7 +407,7 @@ A small example:
 | Ask before quitting | `quitVerify` | `true` / `false` |
 | Show hidden files | `showHidden` | `true` / `false` |
 | Enter archives like folders | `enterArchives` | `true` (Return and double-click show an archive's contents, see *Archives as folders*) / `false` (they run its filetype command) |
-| Appearance | `theme` | `modern` (Mac look), `retro` (Classic Amiga: Kickstart 3.1 without MUI – the default Workbench pens grey, black, white and blue, a Workbench title bar, page buttons, GadTools listviews, scrollers and string gadgets, 3D buttons, Amiga dates, and the Topaz-style pixel font Workbench by Jens Kutílek, SIL Open Font License 1.1), `magicwb` (MagicWB Amiga: RO's original MUI look – register tabs, MUI scrollbars – in the official MagicWB palette – grey, dark blue, light grey, pink – with a readable monospaced font) |
+| Appearance | `theme` | `modern` (Mac look), `retro` (Classic Amiga: Kickstart 3.1 without MUI – the default Workbench pens grey, black, white and blue, a Workbench title bar, page buttons, GadTools listviews, scrollers and string gadgets, 3D buttons, Amiga dates, and the Topaz-style pixel font Workbench by Jens Kutílek, SIL Open Font License 1.1), `magicwb` (MagicWB Amiga: RO's original MUI look – register tabs, MUI scrollbars – in the official MagicWB palette – grey, dark blue, light grey, pink – with MagicWB's system font XEN by Martin Huttenloher, used with his permission) |
 | Drive buttons | `driveButtons` | `normal`, `active` (see *Drive buttons*) |
 | Hot dirs | `hotDirs` | `normal`, `active`: into which side a hot directory is loaded |
 | Terminal app | `terminal` | the app for TERMINAL, e.g. `Terminal`, `iTerm`, `Ghostty` |
@@ -842,6 +843,8 @@ xcodebuild -scheme RO test   # the app's own tests (ROTests, hosted in RO)
 `scripts/release.sh` builds a Developer ID signed, notarized zip (needs a
 certificate and a `notarytool` profile, see the script).
 `scripts/make-icon.swift` makes the app icon from `docs/icon-source.png`.
+`scripts/amiga-font-to-ttf.py` turns an Amiga bitmap font into a
+pixel-exact TrueType font (used for XEN).
 `scripts/sync-manual.py` copies the manual (`RO/Resources/Manual.md`)
 into this README. `scripts/screenshots.sh` makes the README and website
 screenshots (all three looks, English and German) from demo files in a
@@ -860,12 +863,19 @@ The planning mockups are in [`docs/`](docs/) (`mockup.html`).
 
 ## Credits
 
-The retro theme uses the pixel font **Workbench** by Jens Kutílek
+The Classic Amiga look uses the pixel font **Workbench** by Jens Kutílek
 ([homecomputer-fonts](https://github.com/jenskutilek/homecomputer-fonts),
 [Google Fonts](https://fonts.google.com/specimen/Workbench)), an Amiga
 Workbench look-alike, unmodified. It is licensed under the
 [SIL Open Font License 1.1](RO/Resources/Fonts/Workbench-OFL.txt),
 which is separate from RO's own licence.
+
+The MagicWB look uses **XEN** (XEN/11), the system font of MagicWB,
+© 1992–97 Martin "XEN" Huttenloher, all rights reserved. It is bundled
+with his kind permission ([note](RO/Resources/Fonts/XEN-PERMISSION.txt)),
+converted from the Amiga bitmap font of MagicWB 2.1p to TrueType with
+`scripts/amiga-font-to-ttf.py`. This permission covers RO only; the font
+is not under RO's licence.
 
 ---
 

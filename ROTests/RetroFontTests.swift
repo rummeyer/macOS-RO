@@ -7,6 +7,8 @@ struct RetroFontTests {
     @Test func bundledFontAndLicenceAreInTheApp() {
         #expect(Bundle.main.url(forResource: "Workbench", withExtension: "ttf") != nil)
         #expect(Bundle.main.url(forResource: "Workbench-OFL", withExtension: "txt") != nil)
+        #expect(Bundle.main.url(forResource: "XEN", withExtension: "ttf") != nil)
+        #expect(Bundle.main.url(forResource: "XEN-PERMISSION", withExtension: "txt") != nil)
     }
 
     @Test func pixelFontIsRegisteredAndUsedByTheRetroTheme() throws {
@@ -21,10 +23,14 @@ struct RetroFontTests {
         #expect(font.ascender - font.descender + font.leading <= 20)
     }
 
-    @Test func magicWBHasItsPaletteAndAReadableFont() {
+    @Test func magicWBHasItsPaletteAndXEN() throws {
         let mwb = Theme.named(.magicwb)
-        #expect(mwb.listNSFont.fontName != RetroFont.postScriptName)
+        #expect(XENFont.isAvailable)
+        #expect(mwb.listNSFont.fontName == XENFont.postScriptName)
         #expect(mwb.listNSFont.isFixedPitch)
+        // A row of the directory list (20 points) holds a line.
+        let xen = try #require(XENFont.font())
+        #expect(xen.ascender - xen.descender + xen.leading <= 20)
         #expect(mwb.id != Theme.retro.id)  // lists refit their columns on the switch
         #expect(mwb.bevels && mwb.amigaDates && mwb.retroIcons)
         let rgb = { (c: NSColor) in c.usingColorSpace(.sRGB).map { [Int(round($0.redComponent * 255)), Int(round($0.greenComponent * 255)), Int(round($0.blueComponent * 255))] } }
@@ -72,8 +78,9 @@ struct RetroFontTests {
         #expect(frame.map { abs($0.midY - window.frame.midY) <= 1 } == true)
     }
 
-    @Test func pixelFontCoversLatin1() throws {
-        let font = try #require(RetroFont.font())
+    @Test(arguments: ["Workbench", "XEN"])
+    func pixelFontCoversLatin1(name: String) throws {
+        let font = try #require(name == "XEN" ? XENFont.font() : RetroFont.font())
         let text = "Größe ÄÖÜäöüß éàç ½ © 0123456789"
         var chars = Array(text.utf16)
         var glyphs = [CGGlyph](repeating: 0, count: chars.count)
@@ -84,5 +91,6 @@ struct RetroFontTests {
         let credits = SystemActions.aboutCredits.string
         #expect(credits.contains("Workbench"))
         #expect(credits.contains("SIL Open Font License"))
+        #expect(credits.contains("XEN") && credits.contains("Huttenloher"))
     }
 }

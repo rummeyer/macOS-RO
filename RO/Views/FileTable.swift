@@ -97,6 +97,7 @@ struct FileTable: NSViewRepresentable {
                 default: break
                 }
             }
+            (table as? ROTableView)?.fitNameColumn()
         }
 
         func configureColumns(_ ids: [Column]) {
@@ -282,6 +283,22 @@ struct FileTable: NSViewRepresentable {
 final class ROTableView: NSTableView {
     var side: Side = .left
     weak var model: AppModel?
+
+    override func layout() {
+        super.layout()
+        fitNameColumn()
+    }
+
+    /// Shrinks the name column when the others (e.g. wider in a wider font)
+    /// would push the table past the pane, so nothing scrolls sideways.
+    func fitNameColumn() {
+        guard let clip = enclosingScrollView?.contentView, clip.bounds.width > 0,
+              let name = tableColumns.first(where: { $0.identifier.rawValue == Column.name.rawValue }) else { return }
+        let total = tableColumns.reduce(0) { $0 + $1.width + intercellSpacing.width }
+        let overflow = total - clip.bounds.width
+        guard overflow > 0.5, name.width > name.minWidth else { return }
+        name.width = max(name.minWidth, name.width - overflow)
+    }
 
     override func becomeFirstResponder() -> Bool {
         let ok = super.becomeFirstResponder()
