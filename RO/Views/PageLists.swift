@@ -78,6 +78,7 @@ struct PageTable: NSViewRepresentable {
         let c = context.coordinator
         c.parent = self
         scroll.retro = theme.bevels
+        scroll.gadTools = theme.gadTools
         scroll.retroBackground = theme.backgroundPen
         guard let table = c.table else { return }
         let themeChanged = c.themeID != theme.id

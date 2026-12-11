@@ -32,6 +32,11 @@ struct RetroFontTests {
         #expect(rgb(mwb.fillPen) == [0x3B, 0x67, 0xA2])
         #expect(mwb.fillTextPen == .white)  // white on the dark blue
         #expect(Theme.retro.fillTextPen == nil)
+        // MagicWB keeps RO's MUI look; Classic Amiga is Kickstart 3.1 with its default blue.
+        #expect(!mwb.gadTools && mwb.fillback && mwb.activeListFrame != nil)
+        #expect(Theme.retro.gadTools && !Theme.retro.fillback && Theme.retro.activeListFrame == nil)
+        #expect(rgb(Theme.retro.fillPen) == [0x66, 0x88, 0xBB])
+        #expect(!Theme.modern.gadTools)
         #expect(Theme.named(.retro).id == Theme.retro.id && Theme.named(.modern).id == Theme.modern.id)
     }
 

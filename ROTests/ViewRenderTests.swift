@@ -71,7 +71,7 @@ struct ViewRenderTests {
         render(BuffersList(pane: h.leftPane), model: h.model, theme: theme)
         render(VolumesList(pane: h.leftPane), model: h.model, theme: theme)
         render(OutputWindow(), model: h.model, theme: theme)
-        for kind in [BevelKind.raised, .recessed, .raisedOpenTop] {
+        for kind in [BevelKind.raised, .recessed, .raisedOpenTop, .ridge] {
             render(Color.clear.bevel(kind, theme: theme), model: h.model, theme: theme, size: CGSize(width: 50, height: 20))
         }
         render(WithPage(), model: h.model, theme: theme)
@@ -127,14 +127,23 @@ struct ViewRenderTests {
         scroll.cacheDisplay(in: scroll.bounds, to: rep)
         // The slot is grey, the knob is raised.
         #expect(RetroScroller.scrollerWidth(for: .regular, scrollerStyle: .legacy) == RetroScroller.width)
+        // The GadTools scroller (Classic Amiga) is the same gadget, drawn as in Kickstart 3.1.
+        scroll.gadTools = true
+        #expect((scroll.verticalScroller as? RetroScroller)?.gadTools == true)
+        scroll.cacheDisplay(in: scroll.bounds, to: rep)
         scroll.retro = false
         #expect(!(scroll.verticalScroller is RetroScroller))
         window.contentView = nil
     }
 }
 
-/// The retro register with a live page binding.
+/// The MUI register and the GadTools page buttons with a live page binding.
 private struct WithPage: View {
     @State var page = PanePage.directory
-    var body: some View { RetroRegister(page: $page) }
+    var body: some View {
+        VStack {
+            RetroRegister(page: $page)
+            GadToolsPageButtons(page: $page)
+        }
+    }
 }

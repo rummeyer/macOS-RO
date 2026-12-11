@@ -10,7 +10,10 @@ struct PaneView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if theme.bevels {
+            if theme.gadTools {
+                GadToolsPageButtons(page: $pane.page)
+                group.padding(.top, 4)
+            } else if theme.bevels {
                 RetroRegister(page: $pane.page)
                 group.padding(4).bevel(.raisedOpenTop, theme: theme)
             } else {
@@ -56,7 +59,8 @@ struct PaneView: View {
                     Rectangle().strokeBorder(frame, lineWidth: 1).padding(1).allowsHitTesting(false)
                 }
             }
-            .bevel(.recessed, theme: theme)
+            // A GadTools listview stands out; MUI's is set in.
+            .bevel(theme.gadTools ? .raised : .recessed, theme: theme)
 
             PathField(pane: pane)
         }
@@ -121,14 +125,16 @@ struct PathField: View {
 
     @ViewBuilder private var field: some View {
         if theme.bevels {
-            // MUI string gadget: a recessed field in the background pen.
+            // String gadget in the background pen: recessed in MUI,
+            // ridged in Kickstart 3.1.
             TextField("Path", text: $text)
                 .textFieldStyle(.plain)
                 .foregroundStyle(Color(nsColor: theme.textPen))
                 .padding(.horizontal, 4)
                 .padding(.vertical, 3)
+                .padding(theme.gadTools ? 1 : 0)
                 .background(Color(nsColor: theme.backgroundPen))
-                .bevel(.recessed, theme: theme)
+                .bevel(theme.gadTools ? .ridge : .recessed, theme: theme)
         } else {
             TextField("Path", text: $text).textFieldStyle(.roundedBorder)
         }

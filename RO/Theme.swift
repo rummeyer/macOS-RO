@@ -45,8 +45,12 @@ struct Theme: Sendable {
     /// nil = follow the system (light/dark).
     var colorScheme: ColorScheme?
     var selectionBackground: Color?
-    /// MUI look: 3D bevels, register tabs, prop-gadget scrollbars (views/Retro.swift).
+    /// Amiga look: 3D bevels, Workbench title bar, prop-gadget scrollbars (views/Retro.swift).
     var bevels: Bool
+    /// With bevels: the Kickstart 3.1 gadgets (Intuition/GadTools) instead of
+    /// MUI's – page buttons instead of register tabs, a raised listview, a
+    /// GadTools scroller and a ridged string gadget.
+    var gadTools: Bool
     /// The four Workbench pens, for AppKit drawing and bevels.
     var backgroundPen: NSColor
     var shinePen: NSColor
@@ -102,6 +106,7 @@ struct Theme: Sendable {
         colorScheme: nil,
         selectionBackground: nil,
         bevels: false,
+        gadTools: false,
         backgroundPen: .windowBackgroundColor,
         shinePen: .separatorColor,
         shadowPen: .separatorColor,
@@ -109,17 +114,18 @@ struct Theme: Sendable {
         fillPen: .controlAccentColor,
         lightPen: .quaternaryLabelColor)
 
-    /// Classic Amiga: the Workbench 2 look as in RO's own screenshots – grey,
-    /// black, white and blue pens, square buttons, colours measured from
-    /// docs/amiga.png – with the bundled Topaz-style pixel font (RetroFont),
-    /// or the system monospaced font if that cannot be loaded.
-    static let retro = amiga(id: "retro", grey: 0xAAAAAA, blue: 0x8B8DBC, light: 0xC3C3C3,
-                             frame: 0xFFB9A6, fillText: nil, pixelFont: true)
+    /// Classic Amiga: Kickstart 3.1 as it came – the default Workbench palette
+    /// (grey, black, white, blue) and the Intuition/GadTools gadgets, no MUI –
+    /// with the bundled Topaz-style pixel font (RetroFont), or the system
+    /// monospaced font if that cannot be loaded.
+    static let retro = amiga(id: "retro", grey: 0xAAAAAA, blue: 0x6688BB, light: 0xC3C3C3,
+                             frame: nil, fillText: nil, pixelFont: true, gadTools: true)
 
-    /// MagicWB Amiga: the MagicWB palette (grey, dark blue, light grey, pink)
-    /// and the system monospaced font, easier to read than the pixel font.
+    /// MagicWB Amiga: RO's original MUI look in the MagicWB palette (grey,
+    /// dark blue, light grey, pink) and the system monospaced font, easier to
+    /// read than the pixel font.
     static let magicWB = amiga(id: "magicwb", grey: 0x959595, blue: 0x3B67A2, light: 0xAFAFAF,
-                               frame: 0xFFA997, fillText: .white, pixelFont: false)
+                               frame: 0xFFA997, fillText: .white, pixelFont: false, gadTools: false)
 
     private static func pen(_ rgb: Int) -> NSColor {
         NSColor(srgbRed: CGFloat(rgb >> 16 & 0xFF) / 255, green: CGFloat(rgb >> 8 & 0xFF) / 255,
@@ -127,7 +133,7 @@ struct Theme: Sendable {
     }
 
     private static func amiga(id: String, grey greyRGB: Int, blue blueRGB: Int, light lightRGB: Int,
-                              frame: Int, fillText: NSColor?, pixelFont: Bool) -> Theme {
+                              frame: Int?, fillText: NSColor?, pixelFont: Bool, gadTools: Bool) -> Theme {
         let greyPen = pen(greyRGB)
         let grey = Color(nsColor: greyPen)
         let bluePen = pen(blueRGB)
@@ -155,9 +161,10 @@ struct Theme: Sendable {
             boldDirectories: false,
             amigaDates: true,
             retroIcons: true,
-            fillback: true,
-            activeListFrame: Color(nsColor: pen(frame)),
-            statusBackground: Color(nsColor: lightPen),
+            fillback: !gadTools,
+            activeListFrame: frame.map { Color(nsColor: pen($0)) },
+            // GadTools has no light fill; MUI's status text sits on light grey.
+            statusBackground: gadTools ? grey : Color(nsColor: lightPen),
             windowBackground: grey,
             paneBackground: grey,
             showsIcons: false,
@@ -171,6 +178,7 @@ struct Theme: Sendable {
             colorScheme: .light,
             selectionBackground: blue,
             bevels: true,
+            gadTools: gadTools,
             backgroundPen: greyPen,
             shinePen: .white,
             shadowPen: .black,
