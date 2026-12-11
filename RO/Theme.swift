@@ -119,13 +119,13 @@ struct Theme: Sendable {
     /// with the bundled Topaz-style pixel font (RetroFont), or the system
     /// monospaced font if that cannot be loaded.
     static let retro = amiga(id: "retro", grey: 0xAAAAAA, blue: 0x6688BB, light: 0xC3C3C3,
-                             frame: nil, fillText: nil, pixelFont: true, gadTools: true)
+                             frame: nil, fillText: nil, font: RetroFont.font(), gadTools: true)
 
-    /// MagicWB Amiga: RO's original MUI look in the MagicWB palette (grey,
-    /// dark blue, light grey, pink) and the system monospaced font, easier to
-    /// read than the pixel font.
+    /// MagicWB Amiga: RO's original MUI look in the official MagicWB palette
+    /// (grey, dark blue, light grey, pink) with MagicWB's own system font XEN
+    /// (XENFont), or the system monospaced font if that cannot be loaded.
     static let magicWB = amiga(id: "magicwb", grey: 0x959595, blue: 0x3B67A2, light: 0xAFAFAF,
-                               frame: 0xFFA997, fillText: .white, pixelFont: false, gadTools: false)
+                               frame: 0xFFA997, fillText: .white, font: XENFont.font(), gadTools: false)
 
     private static func pen(_ rgb: Int) -> NSColor {
         NSColor(srgbRed: CGFloat(rgb >> 16 & 0xFF) / 255, green: CGFloat(rgb >> 8 & 0xFF) / 255,
@@ -133,13 +133,12 @@ struct Theme: Sendable {
     }
 
     private static func amiga(id: String, grey greyRGB: Int, blue blueRGB: Int, light lightRGB: Int,
-                              frame: Int?, fillText: NSColor?, pixelFont: Bool, gadTools: Bool) -> Theme {
+                              frame: Int?, fillText: NSColor?, font pixelNSFont: NSFont?, gadTools: Bool) -> Theme {
         let greyPen = pen(greyRGB)
         let grey = Color(nsColor: greyPen)
         let bluePen = pen(blueRGB)
         let blue = Color(nsColor: bluePen)
         let lightPen = pen(lightRGB)
-        let pixelNSFont = pixelFont ? RetroFont.font() : nil
         let pixel = pixelNSFont.map { Font($0 as CTFont) }
         return Theme(
             id: id,
@@ -211,6 +210,28 @@ enum RetroFont {
     }()
 
     /// The pixel font, or nil if it could not be loaded.
+    static func font(size: CGFloat = size) -> NSFont? {
+        isAvailable ? NSFont(name: postScriptName, size: size) : nil
+    }
+}
+
+/// MagicWB's system font XEN by Martin "XEN" Huttenloher (bundled with his
+/// permission, Resources/Fonts/XEN-PERMISSION.txt): the 11-pixel XEN/11,
+/// converted to TrueType by scripts/amiga-font-to-ttf.py. Its pixels are
+/// square (MagicWB was drawn for hires-interlaced screens).
+enum XENFont {
+    static let postScriptName = "XEN-Regular"
+    /// 16.5 pt: each Amiga pixel 1.5 points square, three device pixels on
+    /// a Retina screen, about as tall as the Workbench font.
+    static let size: CGFloat = 16.5
+
+    static let isAvailable: Bool = {
+        if let url = Bundle.main.url(forResource: "XEN", withExtension: "ttf") {
+            CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
+        }
+        return NSFont(name: postScriptName, size: size) != nil
+    }()
+
     static func font(size: CGFloat = size) -> NSFont? {
         isAvailable ? NSFont(name: postScriptName, size: size) : nil
     }

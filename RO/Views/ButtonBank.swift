@@ -81,7 +81,8 @@ struct ThemedButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         let label = configuration.label
             .lineLimit(1)
-            .padding(.horizontal, 6)
+            // Amiga buttons keep their text close to the edges.
+            .padding(.horizontal, theme.bevels ? 2 : 6)
             .padding(.vertical, theme.buttonVerticalPadding)
             .frame(maxWidth: .infinity)
         if theme.bevels {

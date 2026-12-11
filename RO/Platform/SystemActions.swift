@@ -42,10 +42,11 @@ struct SystemActions {
             return plan.invalid + GlobalHotKeys.shared.register(plan.valid, pressed: pressed)
         })
 
-    /// Credits in the About panel: the bundled font and its licence.
+    /// Credits in the About panel: the bundled fonts and their licences.
     @MainActor static var aboutCredits: NSAttributedString {
-        let text = "Retro theme font: Workbench by Jens Kutílek, "
-            + "licensed under the SIL Open Font License 1.1."
+        let text = "Classic Amiga font: Workbench by Jens Kutílek, "
+            + "licensed under the SIL Open Font License 1.1.\n"
+            + "MagicWB font: XEN © 1992-97 Martin Huttenloher, used with his permission."
         let centered = NSMutableParagraphStyle()
         centered.alignment = .center
         return NSAttributedString(string: text, attributes: [
