@@ -81,6 +81,8 @@ public struct ClockSettings: Codable, Hashable, Sendable {
     public var date = true
     public var time = true
     public var seconds = false
+    /// Free memory after the clock, like RO's SHOWMEMORY.
+    public var memory = true
 
     public init() {}
 
@@ -91,6 +93,7 @@ public struct ClockSettings: Codable, Hashable, Sendable {
         date = try c.decodeIfPresent(Bool.self, forKey: .date) ?? d.date
         time = try c.decodeIfPresent(Bool.self, forKey: .time) ?? d.time
         seconds = try c.decodeIfPresent(Bool.self, forKey: .seconds) ?? d.seconds
+        memory = try c.decodeIfPresent(Bool.self, forKey: .memory) ?? d.memory
     }
 }
 

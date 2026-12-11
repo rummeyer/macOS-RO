@@ -378,4 +378,10 @@ struct AmigaDateTests {
         #expect(Format.amigaClock(date, day: false, seconds: true, timeZone: utc) == "24-Nov-95 18:56:00")
         #expect(Format.amigaClock(date, day: false, date: false, time: false, timeZone: utc) == "")
     }
+
+    @Test func memoryDisplay() throws {
+        let free = try #require(SystemMemory.available())
+        #expect(free > 0 && free <= SystemMemory.total)
+        #expect(SystemMemory.total > 1 << 30)
+    }
 }
